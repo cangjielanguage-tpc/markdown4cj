@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct HTMLPage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("025_HTML/")
+    let files = getFileListStr("027_HTML/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "025_HTML"
+    globalThis.rawFilePath = "027_HTML"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()

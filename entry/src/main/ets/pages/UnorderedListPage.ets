@@ -4,16 +4,16 @@ import { getFileListStr } from '../utils/FileUtils'
 
 @Entry
 @Component
-struct ListPage {
+struct UnorderedListPage {
   @StorageProp('safeTop') safeTop: number = 0
   @State fileList: string = ""
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("009_OrderedUnorderedTaskList/")
+    let files = getFileListStr("010_UnorderedList/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "009_OrderedUnorderedTaskList"
+    globalThis.rawFilePath = "010_UnorderedList"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()
@@ -28,7 +28,7 @@ struct ListPage {
             .fontColor(Color.White)
             .margin({ left: 15, right: 15 })
             .onClick(() => router.back())
-          Text("列表配置页面")
+          Text("无序列表配置页面")
             .fontSize(18)
             .fontColor(Color.White)
             .layoutWeight(1)
@@ -43,7 +43,7 @@ struct ListPage {
 
         CJHybridComponentV2({
           library: 'ohos_app_cangjie_entry',
-          component: 'ListPage'
+          component: 'UnorderedListPage'
         })
           .layoutWeight(1)
           .width('100%')

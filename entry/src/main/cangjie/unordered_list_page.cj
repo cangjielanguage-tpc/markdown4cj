@@ -5,7 +5,7 @@ import ohos.hybrid_base.*
 
 @HybridComponentEntry
 @Component
-class ListPage {
+class UnorderedListPage {
     @State
     var fileListStr: String = getGlobalString("fileList")
     @State
@@ -14,10 +14,6 @@ class ListPage {
     var isExpanded2: Bool = false
     @State
     var isExpanded3: Bool = false
-    @State
-    var isExpanded4: Bool = false
-    @State
-    var isExpanded5: Bool = false
     @State
     var mdStr: String = ""
     @State
@@ -43,25 +39,6 @@ class ListPage {
     @State @Watch[onConfigChanged] var cfg_backgroundColor: String = "#00000000"
     @State var cfg_openGestureSwipeTest: String = "false"
     @State @Watch[onConfigChanged] var cfg_openGestureSwipe: String = "false"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarkerTextFontColor: String = "#FF191919"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarkerTextFontSize: String = "14"
-
-    @State @Watch[onConfigChanged] var cfg_orderedListBackgroundColor: String = "undefined"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarginTop: String = "0"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarginRight: String = "0"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarginBottom: String = "0"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarginLeft: String = "8"
-    @State @Watch[onConfigChanged] var cfg_orderedListPaddingTop: String = "0"
-    @State @Watch[onConfigChanged] var cfg_orderedListPaddingRight: String = "0"
-    @State @Watch[onConfigChanged] var cfg_orderedListPaddingBottom: String = "0"
-    @State @Watch[onConfigChanged] var cfg_orderedListPaddingLeft: String = "0"
-    @State @Watch[onConfigChanged] var cfg_orderedListChildSpacing: String = "8"
-    @State @Watch[onConfigChanged] var cfg_orderedListChildChildSpacing: String = "8"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarkerSpacing: String = "8"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarkerTextFontStyle: String = "Normal"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarkerTextFontWeight: String = "Normal"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarkerTextFontFamily: String = "HarmonyOS Sans"
-    @State @Watch[onConfigChanged] var cfg_orderedListMarkerTextLineHeight: String = "22"
     @State @Watch[onConfigChanged] var cfg_bulletListBackgroundColor: String = "undefined"
     @State @Watch[onConfigChanged] var cfg_bulletListMarginTop: String = "0"
     @State @Watch[onConfigChanged] var cfg_bulletListMarginRight: String = "0"
@@ -81,11 +58,6 @@ class ListPage {
     @State @Watch[onConfigChanged] var cfg_bulletListBulletTextFontWeight: String = "Normal"
     @State @Watch[onConfigChanged] var cfg_bulletListBulletTextFontFamily: String = "HarmonyOS Sans"
     @State @Watch[onConfigChanged] var cfg_bulletListBulletTextLineHeight: String = "18"
-    @State @Watch[onConfigChanged] var cfg_bulletListCheckboxSpacing: String = "8"
-    @State @Watch[onConfigChanged] var cfg_bulletListCheckboxWidth: String = "15"
-    @State @Watch[onConfigChanged] var cfg_bulletListCheckboxHeight: String = "15"
-    @State @Watch[onConfigChanged] var cfg_bulletListCheckboxSelectedColor: String = "#FF808080"
-    @State @Watch[onConfigChanged] var cfg_bulletListCheckboxShape: String = "ROUNDED_SQUARE"
     var arr: Array<Rune> = Array<Rune>()
     var scroller: Scroller = Scroller()
     var loadGeneration: Int64 = 0 // 流式加载世代计数：切换文件时使旧的流式循环失效，防止旧内容追加到新文件内容上
@@ -216,32 +188,6 @@ class ListPage {
             globalTheme.backgroundColor = parseColor(cfg_backgroundColor)
         }
 
-        let orderedListTheme = theme.getOrderedListTheme()
-        if (cfg_orderedListMarkerTextFontColor != "undefined") {
-            orderedListTheme.setOrderedListMarkerTextFontColor(parseColor(cfg_orderedListMarkerTextFontColor))
-        }
-        if (cfg_orderedListMarkerTextFontSize != "undefined") {
-            orderedListTheme.setOrderedListMarkerTextFontSize(parseFloat64(cfg_orderedListMarkerTextFontSize))
-        }
-        if (cfg_orderedListBackgroundColor != "undefined") {
-            orderedListTheme.setOrderedListBackgroundColor(parseColor(cfg_orderedListBackgroundColor))
-        }
-        orderedListTheme.setOrderedListChildSpacing(parseInt64(cfg_orderedListChildSpacing))
-        orderedListTheme.setOrderedListChildChildSpacing(parseInt64(cfg_orderedListChildChildSpacing))
-        orderedListTheme.setOrderedListMarkerSpacing(parseFloat64(cfg_orderedListMarkerSpacing))
-        if (cfg_orderedListMarkerTextFontStyle != "undefined") {
-            orderedListTheme.setOrderedListMarkerTextFontStyle(parseFontStyle(cfg_orderedListMarkerTextFontStyle))
-        }
-        orderedListTheme.setOrderedListMarkerTextFontWeight(parseFontWeight(cfg_orderedListMarkerTextFontWeight))
-        if (cfg_orderedListMarkerTextFontFamily != "undefined") {
-            orderedListTheme.setOrderedListMarkerTextFontFamily(cfg_orderedListMarkerTextFontFamily)
-        }
-        if (cfg_orderedListMarkerTextLineHeight != "undefined") {
-            orderedListTheme.setOrderedListMarkerTextLineHeight(parseFloat64(cfg_orderedListMarkerTextLineHeight))
-        }
-        orderedListTheme.setOrderedListMargin(top: parseFloat64(cfg_orderedListMarginTop), right: parseFloat64(cfg_orderedListMarginRight), bottom: parseFloat64(cfg_orderedListMarginBottom), left: parseFloat64(cfg_orderedListMarginLeft))
-        orderedListTheme.setOrderedListPadding(top: parseFloat64(cfg_orderedListPaddingTop), right: parseFloat64(cfg_orderedListPaddingRight), bottom: parseFloat64(cfg_orderedListPaddingBottom), left: parseFloat64(cfg_orderedListPaddingLeft))
-
         let bulletListTheme = theme.getBulletListTheme()
         if (cfg_bulletListBackgroundColor != "undefined") {
             bulletListTheme.setBulletListBackgroundColor(parseColor(cfg_bulletListBackgroundColor))
@@ -266,13 +212,6 @@ class ListPage {
         if (cfg_bulletListBulletTextLineHeight != "undefined") {
             bulletListTheme.setBulletListBulletTextLineHeight(parseFloat64(cfg_bulletListBulletTextLineHeight))
         }
-        bulletListTheme.setBulletListCheckboxSpacing(parseFloat64(cfg_bulletListCheckboxSpacing))
-        bulletListTheme.setBulletListCheckboxWidth(parseFloat64(cfg_bulletListCheckboxWidth))
-        bulletListTheme.setBulletListCheckboxHeight(parseFloat64(cfg_bulletListCheckboxHeight))
-        if (cfg_bulletListCheckboxSelectedColor != "undefined") {
-            bulletListTheme.setBulletListCheckboxSelectedColor(parseColor(cfg_bulletListCheckboxSelectedColor))
-        }
-        bulletListTheme.setBulletListCheckboxShape(parseCheckBoxShape(cfg_bulletListCheckboxShape))
         bulletListTheme.setBulletListMargin(top: parseFloat64(cfg_bulletListMarginTop), right: parseFloat64(cfg_bulletListMarginRight), bottom: parseFloat64(cfg_bulletListMarginBottom), left: parseFloat64(cfg_bulletListMarginLeft))
         bulletListTheme.setBulletListPadding(top: parseFloat64(cfg_bulletListPaddingTop), right: parseFloat64(cfg_bulletListPaddingRight), bottom: parseFloat64(cfg_bulletListPaddingBottom), left: parseFloat64(cfg_bulletListPaddingLeft))
     }
@@ -369,7 +308,7 @@ class ListPage {
 
                     Column {
                         Row {
-                            Text("有序列表设置")
+                            Text("无序和任务列表通用设置")
                                 .fontSize(16.0)
                                 .fontColor(0xFFF5F5F5)
                                 .fontWeight(FontWeight.Bold)
@@ -390,59 +329,6 @@ class ListPage {
                         }
 
                         if (isExpanded2) {
-                            Column {
-                                ConfigTabSelector(title: "有序列表标记文本颜色 - ", options: colorList, defaultValue: "#FF191919", configKey: "", currentValue: cfg_orderedListMarkerTextFontColor, onSelect: { v => cfg_orderedListMarkerTextFontColor = v })
-                                ConfigTabSelector(title: "有序列表标记文本尺寸 - ", options: textSizeList, defaultValue: "14", configKey: "", currentValue: cfg_orderedListMarkerTextFontSize, onSelect: { v => cfg_orderedListMarkerTextFontSize = v })
-                                ConfigTabSelector(title: "有序列表背景颜色 - ", options: colorList, defaultValue: "undefined", configKey: "", currentValue: cfg_orderedListBackgroundColor, onSelect: { v => cfg_orderedListBackgroundColor = v })
-                                ConfigTabSelector(title: "有序列表上外边距 - ", options: marginList, defaultValue: "0", configKey: "", currentValue: cfg_orderedListMarginTop, onSelect: { v => cfg_orderedListMarginTop = v })
-                                ConfigTabSelector(title: "有序列表右外边距 - ", options: marginList, defaultValue: "0", configKey: "", currentValue: cfg_orderedListMarginRight, onSelect: { v => cfg_orderedListMarginRight = v })
-                                ConfigTabSelector(title: "有序列表下外边距 - ", options: marginList, defaultValue: "0", configKey: "", currentValue: cfg_orderedListMarginBottom, onSelect: { v => cfg_orderedListMarginBottom = v })
-                                ConfigTabSelector(title: "有序列表左外边距 - ", options: marginList, defaultValue: "8", configKey: "", currentValue: cfg_orderedListMarginLeft, onSelect: { v => cfg_orderedListMarginLeft = v })
-                                ConfigTabSelector(title: "有序列表上内边距 - ", options: paddingList, defaultValue: "0", configKey: "", currentValue: cfg_orderedListPaddingTop, onSelect: { v => cfg_orderedListPaddingTop = v })
-                                ConfigTabSelector(title: "有序列表右内边距 - ", options: paddingList, defaultValue: "0", configKey: "", currentValue: cfg_orderedListPaddingRight, onSelect: { v => cfg_orderedListPaddingRight = v })
-                                ConfigTabSelector(title: "有序列表下内边距 - ", options: paddingList, defaultValue: "0", configKey: "", currentValue: cfg_orderedListPaddingBottom, onSelect: { v => cfg_orderedListPaddingBottom = v })
-                                ConfigTabSelector(title: "有序列表左内边距 - ", options: paddingList, defaultValue: "0", configKey: "", currentValue: cfg_orderedListPaddingLeft, onSelect: { v => cfg_orderedListPaddingLeft = v })
-                                ConfigTabSelector(title: "有序列表子项间距 - ", options: marginList, defaultValue: "8", configKey: "", currentValue: cfg_orderedListChildSpacing, onSelect: { v => cfg_orderedListChildSpacing = v })
-                                ConfigTabSelector(title: "有序列表子子项间距 - ", options: marginList, defaultValue: "8", configKey: "", currentValue: cfg_orderedListChildChildSpacing, onSelect: { v => cfg_orderedListChildChildSpacing = v })
-                                ConfigTabSelector(title: "有序列表标记间距 - ", options: marginList, defaultValue: "8", configKey: "", currentValue: cfg_orderedListMarkerSpacing, onSelect: { v => cfg_orderedListMarkerSpacing = v })
-                                ConfigTabSelector(title: "有序列表标记文本字体样式 - ", options: fontStyleList, defaultValue: "Normal", configKey: "", currentValue: cfg_orderedListMarkerTextFontStyle, onSelect: { v => cfg_orderedListMarkerTextFontStyle = v })
-                                ConfigTabSelector(title: "有序列表标记文本字体粗细 - ", options: fontWeightList, defaultValue: "Normal", configKey: "", currentValue: cfg_orderedListMarkerTextFontWeight, onSelect: { v => cfg_orderedListMarkerTextFontWeight = v })
-                                ConfigTabSelector(title: "有序列表标记文本字体 - ", options: textTypefaceList, defaultValue: "HarmonyOS Sans", configKey: "", currentValue: cfg_orderedListMarkerTextFontFamily, onSelect: { v => cfg_orderedListMarkerTextFontFamily = v })
-                                ConfigTabSelector(title: "有序列表标记文本行高 - ", options: textLineHeightList, defaultValue: "22", configKey: "", currentValue: cfg_orderedListMarkerTextLineHeight, onSelect: { v => cfg_orderedListMarkerTextLineHeight = v })
-                            }
-                            .width(100.percent)
-                            .padding(bottom: 5.0, left: 5.0, right: 5.0)
-                            .margin(bottom: 5.0, left: 5.0, right: 5.0)
-                        }
-                    }
-                    .width(100.percent)
-                    .margin(5.0)
-                    .borderRadius(5.0)
-                    .backgroundColor(0xFF317AFF)
-
-                    Column {
-                        Row {
-                            Text("无序和任务列表通用设置")
-                                .fontSize(16.0)
-                                .fontColor(0xFFF5F5F5)
-                                .fontWeight(FontWeight.Bold)
-                                .layoutWeight(1)
-                            Text(if (isExpanded3) { "▲" } else { "▼" })
-                                .fontSize(16.0)
-                                .fontColor(0xFFF5F5F5)
-                                .padding(right: 20.0)
-                                .onClick {
-                                    evt => isExpanded3 = !isExpanded3
-                                }
-                        }
-                        .width(100.percent)
-                        .padding(5.0)
-                        .margin(5.0)
-                        .onClick {
-                            evt => isExpanded3 = !isExpanded3
-                        }
-
-                        if (isExpanded3) {
                             Column {
                                 ConfigTabSelector(title: "无序列表背景颜色 - ", options: colorList, defaultValue: "undefined", configKey: "", currentValue: cfg_bulletListBackgroundColor, onSelect: { v => cfg_bulletListBackgroundColor = v })
                                 ConfigTabSelector(title: "无序列表上外边距 - ", options: marginList, defaultValue: "0", configKey: "", currentValue: cfg_bulletListMarginTop, onSelect: { v => cfg_bulletListMarginTop = v })
@@ -473,22 +359,22 @@ class ListPage {
                                 .fontColor(0xFFF5F5F5)
                                 .fontWeight(FontWeight.Bold)
                                 .layoutWeight(1)
-                            Text(if (isExpanded4) { "▲" } else { "▼" })
+                            Text(if (isExpanded3) { "▲" } else { "▼" })
                                 .fontSize(16.0)
                                 .fontColor(0xFFF5F5F5)
                                 .padding(right: 20.0)
                                 .onClick {
-                                    evt => isExpanded4 = !isExpanded4
+                                    evt => isExpanded3 = !isExpanded3
                                 }
                         }
                         .width(100.percent)
                         .padding(5.0)
                         .margin(5.0)
                         .onClick {
-                            evt => isExpanded4 = !isExpanded4
+                            evt => isExpanded3 = !isExpanded3
                         }
 
-                        if (isExpanded4) {
+                        if (isExpanded3) {
                             Column {
                                 ConfigTabSelector(title: "无序列表项目符号间距 - ", options: marginList, defaultValue: "8", configKey: "", currentValue: cfg_bulletListBulletSpacing, onSelect: { v => cfg_bulletListBulletSpacing = v })
                                 ConfigTabSelector(title: "无序列表项目符号是否圆形 - ", options: booleanList, defaultValue: "false", configKey: "", currentValue: cfg_bulletListBulletIsCircle, onSelect: { v => cfg_bulletListBulletIsCircle = v })
@@ -498,46 +384,6 @@ class ListPage {
                                 ConfigTabSelector(title: "无序列表项目符号文本字体粗细 - ", options: fontWeightList, defaultValue: "Normal", configKey: "", currentValue: cfg_bulletListBulletTextFontWeight, onSelect: { v => cfg_bulletListBulletTextFontWeight = v })
                                 ConfigTabSelector(title: "无序列表项目符号文本字体 - ", options: textTypefaceList, defaultValue: "HarmonyOS Sans", configKey: "", currentValue: cfg_bulletListBulletTextFontFamily, onSelect: { v => cfg_bulletListBulletTextFontFamily = v })
                                 ConfigTabSelector(title: "无序列表项目符号文本行高 - ", options: textLineHeightList, defaultValue: "18", configKey: "", currentValue: cfg_bulletListBulletTextLineHeight, onSelect: { v => cfg_bulletListBulletTextLineHeight = v })
-                            }
-                            .width(100.percent)
-                            .padding(bottom: 5.0, left: 5.0, right: 5.0)
-                            .margin(bottom: 5.0, left: 5.0, right: 5.0)
-                        }
-                    }
-                    .width(100.percent)
-                    .margin(5.0)
-                    .borderRadius(5.0)
-                    .backgroundColor(0xFF317AFF)
-
-                    Column {
-                        Row {
-                            Text("任务列表设置")
-                                .fontSize(16.0)
-                                .fontColor(0xFFF5F5F5)
-                                .fontWeight(FontWeight.Bold)
-                                .layoutWeight(1)
-                            Text(if (isExpanded5) { "▲" } else { "▼" })
-                                .fontSize(16.0)
-                                .fontColor(0xFFF5F5F5)
-                                .padding(right: 20.0)
-                                .onClick {
-                                    evt => isExpanded5 = !isExpanded5
-                                }
-                        }
-                        .width(100.percent)
-                        .padding(5.0)
-                        .margin(5.0)
-                        .onClick {
-                            evt => isExpanded5 = !isExpanded5
-                        }
-
-                        if (isExpanded5) {
-                            Column {
-                                ConfigTabSelector(title: "无序列表复选框间距 - ", options: marginList, defaultValue: "8", configKey: "", currentValue: cfg_bulletListCheckboxSpacing, onSelect: { v => cfg_bulletListCheckboxSpacing = v })
-                                ConfigTabSelector(title: "无序列表复选框宽度 - ", options: widthOrHeightList, defaultValue: "15", configKey: "", currentValue: cfg_bulletListCheckboxWidth, onSelect: { v => cfg_bulletListCheckboxWidth = v })
-                                ConfigTabSelector(title: "无序列表复选框高度 - ", options: widthOrHeightList, defaultValue: "15", configKey: "", currentValue: cfg_bulletListCheckboxHeight, onSelect: { v => cfg_bulletListCheckboxHeight = v })
-                                ConfigTabSelector(title: "无序列表复选框选中颜色 - ", options: colorList, defaultValue: "#FF808080", configKey: "", currentValue: cfg_bulletListCheckboxSelectedColor, onSelect: { v => cfg_bulletListCheckboxSelectedColor = v })
-                                ConfigTabSelector(title: "无序列表复选框形状 - ", options: checkBoxShapeList, defaultValue: "ROUNDED_SQUARE", configKey: "", currentValue: cfg_bulletListCheckboxShape, onSelect: { v => cfg_bulletListCheckboxShape = v })
                             }
                             .width(100.percent)
                             .padding(bottom: 5.0, left: 5.0, right: 5.0)

@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct HighlightParagraphPage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("029_Comprehensive/")
+    let files = getFileListStr("033_Comprehensive/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "029_Comprehensive"
+    globalThis.rawFilePath = "033_Comprehensive"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()

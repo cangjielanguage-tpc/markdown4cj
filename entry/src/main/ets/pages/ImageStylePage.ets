@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct ImageStylePage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("020_ImageStyle/")
+    let files = getFileListStr("022_ImageStyle/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "020_ImageStyle"
+    globalThis.rawFilePath = "022_ImageStyle"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()

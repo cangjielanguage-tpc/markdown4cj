@@ -177,7 +177,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("9、列表")
+            Button("9、有序列表")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -185,11 +185,35 @@ struct IndexPage {
               .backgroundColor(0xFFFF0000)
               .margin({ top: 5, bottom: 5 })
               .fontSize(16)
-              .onClick(() => router.pushUrl({ url: 'pages/ListPage' }))
+              .onClick(() => router.pushUrl({ url: 'pages/OrderedListPage' }))
           }
 
           ListItem() {
-            Button("10、内联代码")
+            Button("10、无序列表")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF0000)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/UnorderedListPage' }))
+          }
+
+          ListItem() {
+            Button("11、任务列表")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF0000)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/TaskListPage' }))
+          }
+
+          ListItem() {
+            Button("12、内联代码")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -201,7 +225,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("11、代码块")
+            Button("13、代码块")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -213,7 +237,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("12、组合代码块")
+            Button("14、组合代码块")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -225,7 +249,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("13、单独代码块")
+            Button("15、单独代码块")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -237,7 +261,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("14、音频")
+            Button("16、音频")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -249,7 +273,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("15、视频")
+            Button("17、视频")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -261,7 +285,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("16、图片")
+            Button("18、图片")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -273,7 +297,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("17、加粗")
+            Button("19、加粗")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -285,7 +309,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("18、斜体")
+            Button("20、斜体")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -297,7 +321,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("19、删除线")
+            Button("21、删除线")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -309,7 +333,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("20、图片style")
+            Button("22、图片style")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -321,7 +345,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("21、Toc目录")
+            Button("23、Toc目录")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -333,7 +357,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("22、脚注")
+            Button("24、脚注")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -345,7 +369,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("23、定义列表")
+            Button("25、定义列表")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -357,7 +381,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("24、标题ID")
+            Button("26、标题ID")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -369,7 +393,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("25、HTML")
+            Button("27、HTML")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -381,7 +405,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("26、下标")
+            Button("28、下标")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -393,7 +417,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("27、上标")
+            Button("29、上标")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -405,7 +429,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("28、Emoji")
+            Button("30、Emoji")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -417,19 +441,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("29、综合")
-              .height(40)
-              .width('80%')
-              .type(ButtonType.Capsule)
-              .fontColor(0xFFFFFFFF)
-              .backgroundColor(0xFFFF0000)
-              .margin({ top: 5, bottom: 5 })
-              .fontSize(16)
-              .onClick(() => router.pushUrl({ url: 'pages/AllPage' }))
-          }
-
-          ListItem() {
-            Button("30、Banner")
+            Button("31、Banner")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -441,7 +453,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("31、AB方案")
+            Button("32、高亮文本")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -449,11 +461,11 @@ struct IndexPage {
               .backgroundColor(0xFFFF0000)
               .margin({ top: 5, bottom: 5 })
               .fontSize(16)
-              .onClick(() => router.pushUrl({ url: 'pages/ABCustomPage' }))
+              .onClick(() => router.pushUrl({ url: 'pages/HighlightPage' }))
           }
 
           ListItem() {
-            Button("33、文本全量切换")
+            Button("33、综合")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -461,7 +473,7 @@ struct IndexPage {
               .backgroundColor(0xFFFF0000)
               .margin({ top: 5, bottom: 5 })
               .fontSize(16)
-              .onClick(() => router.pushUrl({ url: 'pages/SwitchDataPage' }))
+              .onClick(() => router.pushUrl({ url: 'pages/AllPage' }))
           }
 
           ListItem() {
@@ -477,7 +489,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("35、高亮文本")
+            Button("35、自定义卡片")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -485,23 +497,11 @@ struct IndexPage {
               .backgroundColor(0xFFFF0000)
               .margin({ top: 5, bottom: 5 })
               .fontSize(16)
-              .onClick(() => router.pushUrl({ url: 'pages/HighlightPage' }))
+              .onClick(() => router.pushUrl({ url: 'pages/CustomCardPage' }))
           }
 
           ListItem() {
-            Button("38、链接曝光功能")
-              .height(40)
-              .width('80%')
-              .type(ButtonType.Capsule)
-              .fontColor(0xFFFFFFFF)
-              .backgroundColor(0xFFFF0000)
-              .margin({ top: 5, bottom: 5 })
-              .fontSize(16)
-              .onClick(() => router.pushUrl({ url: 'pages/LinkExposurePage' }))
-          }
-
-          ListItem() {
-            Button("39、全局文本复制")
+            Button("36、全局文本复制")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -513,7 +513,19 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("40、段落高亮")
+            Button("37、链接曝光功能")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF0000)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LinkExposurePage' }))
+          }
+
+          ListItem() {
+            Button("38、段落高亮")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -524,9 +536,8 @@ struct IndexPage {
               .onClick(() => router.pushUrl({ url: 'pages/HighlightParagraphPage' }))
           }
 
-
           ListItem() {
-            Button("41、自定义卡片")
+            Button("39、文本全量切换")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -534,7 +545,19 @@ struct IndexPage {
               .backgroundColor(0xFFFF0000)
               .margin({ top: 5, bottom: 5 })
               .fontSize(16)
-              .onClick(() => router.pushUrl({ url: 'pages/CustomCardPage' }))
+              .onClick(() => router.pushUrl({ url: 'pages/SwitchDataPage' }))
+          }
+
+          ListItem() {
+            Button("41、AB方案")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF0000)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ABCustomPage' }))
           }
 
           ListItem() {

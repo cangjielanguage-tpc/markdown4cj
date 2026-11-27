@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct CustomCardPage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("040_CustomCard/")
+    let files = getFileListStr("035_CustomCard/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "040_CustomCard"
+    globalThis.rawFilePath = "035_CustomCard"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()

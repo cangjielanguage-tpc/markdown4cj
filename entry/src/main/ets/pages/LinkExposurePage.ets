@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct LinkExposurePage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("038_LinkExposure/")
+    let files = getFileListStr("037_LinkExposure/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "038_LinkExposure"
+    globalThis.rawFilePath = "037_LinkExposure"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()

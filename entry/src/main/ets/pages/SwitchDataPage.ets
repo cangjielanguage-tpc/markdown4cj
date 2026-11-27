@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { getFileListStr } from '../utils/FileUtils'
 
 @Entry
@@ -9,10 +9,10 @@ struct SwitchDataPage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("033_FullTextSwitch/")
+    let files = getFileListStr("039_FullTextSwitch/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "033_FullTextSwitch"
+    globalThis.rawFilePath = "039_FullTextSwitch"
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()
   }

@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct StrikethroughPage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("019_Strikethrough/")
+    let files = getFileListStr("021_Strikethrough/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "019_Strikethrough"
+    globalThis.rawFilePath = "021_Strikethrough"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()

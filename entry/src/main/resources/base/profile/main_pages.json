@@ -34,7 +34,7 @@
     "pages/LineBreakPage",
     "pages/LinkExposurePage",
     "pages/LinkPage",
-    "pages/ListPage",
+    "pages/OrderedListPage",
     "pages/ParagraphPage",
     "pages/QuotePage",
     "pages/StrikethroughPage",
@@ -42,9 +42,11 @@
     "pages/SupPage",
     "pages/SwitchDataPage",
     "pages/TablePage",
+    "pages/TaskListPage",
     "pages/ThematicPage",
     "pages/TitlePage",
     "pages/TocPage",
+    "pages/UnorderedListPage",
     "pages/VideoPage"
   ]
 }

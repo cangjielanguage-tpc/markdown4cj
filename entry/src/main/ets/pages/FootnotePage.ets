@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct FootnotePage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("022_Footnote/")
+    let files = getFileListStr("024_Footnote/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "022_Footnote"
+    globalThis.rawFilePath = "024_Footnote"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()

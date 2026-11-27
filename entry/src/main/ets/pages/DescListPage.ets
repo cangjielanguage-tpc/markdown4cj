@@ -1,4 +1,4 @@
-import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
+﻿import { CJHybridComponentV2 } from '@cangjie/cjhybridview'
 import { router } from '@kit.ArkUI'
 import { getFileListStr } from '../utils/FileUtils'
 
@@ -10,10 +10,10 @@ struct DescListPage {
   @State ready: boolean = false
 
   aboutToAppear(): void {
-    let files = getFileListStr("023_DefinitionList/")
+    let files = getFileListStr("025_DefinitionList/")
     this.fileList = files.join(",")
     globalThis.fileList = this.fileList
-    globalThis.rawFilePath = "023_DefinitionList"
+    globalThis.rawFilePath = "025_DefinitionList"
     globalThis.markdownContent = ""
     this.ready = true
     globalThis.safeTop = this.safeTop.toString()
