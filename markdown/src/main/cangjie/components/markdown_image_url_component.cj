@@ -42,10 +42,6 @@ public class MarkdownImageUrlComponent {
     @State
     var urlThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
     @State
-    var urlPlaceholderHeight: Float64 = 0.0 // 占位图片高度 - 单位px
-    @State
-    var urlPlaceholderWidth: Float64 = 0.0 // 占位图片宽度 - 单位px
-    @State
     var urlComponentImageWidth: Float64 = 0.0 // 图片最大宽度 - 单位px
     @State
     var urlHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
@@ -67,18 +63,6 @@ public class MarkdownImageUrlComponent {
         urlRadiusBottomRight =  radius[3] // 图片右下圆角
         urlThemeWidth = widthHeightLength2FloatPx(urlImageWidth, urlMarkdownTheme.imageTheme.imageWidth, urlComponentImageWidth) // 图片设置宽度
         urlThemeHeight = widthHeightLength2FloatPx(urlImageHeight, urlMarkdownTheme.imageTheme.imageHeight, urlComponentImageWidth) // 图片设置高度
-        // 图片占位图宽度
-        urlPlaceholderWidth = if (urlMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            urlComponentImageWidth * urlMarkdownTheme.imageTheme.imageFixedRatioWidth()
-        } else {
-            urlComponentImageWidth * urlMarkdownTheme.imageTheme.imageMaximumWidth
-        }
-        // 图片占位图高度
-        urlPlaceholderHeight = if (urlMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            urlComponentImageWidth * 9.0 / 16.0 * urlMarkdownTheme.imageTheme.imageFixedRatioWidth()
-        } else {
-            urlComponentImageWidth * 9.0 / 16.0 * urlMarkdownTheme.imageTheme.imageMaximumWidth
-        }
         // 图片对齐
         urlHorizontalAlign = if (urlImageAlign.isSome()) {
             urlImageAlign()
@@ -107,8 +91,8 @@ public class MarkdownImageUrlComponent {
     func build() {
         Column() {
             Column() {
-                if (urlImageType != 2) {
-                    // 加载图片
+                if (urlImageType == 1) {
+                    // 图片加载成功：按 imageWidthAndHeight 重算的最终宽高渲染
                     Image(urlDestination)
                         .borderRadius(topLeft: urlRadiusTopLeft, topRight: urlRadiusTopRight, bottomLeft: urlRadiusBottomLeft, bottomRight: urlRadiusBottomRight)
                         .borderWidth(urlMarkdownTheme.imageTheme.imageBorderWidth)
@@ -144,24 +128,86 @@ public class MarkdownImageUrlComponent {
                                     urlImageType = 1
                                 }
                         }
+                } else if (urlMarkdownTheme.imageTheme.imagePlaceholder.isSome()) {
+                    // 加载中/加载失败：占位图作为alt渲染，对齐ArkUI MarkdownImageBlock的Image(url).alt(placeholder)机制：
+                    // width兜底控件宽*imageMaximumWidth，height不设置由alt按占位图资源真实比例自适应，constraintSize钳制最大宽高
+                    Image(urlDestination)
+                        .alt(urlMarkdownTheme.imageTheme.imagePlaceholder())
+                        .borderRadius(topLeft: urlRadiusTopLeft, topRight: urlRadiusTopRight, bottomLeft: urlRadiusBottomLeft, bottomRight: urlRadiusBottomRight)
+                        .borderWidth(urlMarkdownTheme.imageTheme.imageBorderWidth)
+                        .borderColor(urlMarkdownTheme.imageTheme.imageBorderColor)
+                        .borderStyle(urlMarkdownTheme.imageTheme.imageBorderStyle)
+                        .width(imageBlockDisplayWidth(0.0, urlComponentWidth.vp, urlMarkdownTheme.imageTheme.imageMaximumWidth))
+                        .objectFit(urlMarkdownTheme.imageTheme.imageFitType)
+                        .autoResize(urlMarkdownTheme.imageTheme.imageAutoResize)
+                        .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, urlMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(urlMarkdownTheme.imageTheme.imageMaxHeight))
+                        .onClick {
+                            evt => imageSpanOnClick(urlLink, urlImageCallback, urlLinkCallback, urlLinkUrl, urlDestination)
+                        }
+                        .onComplete {
+                            imageLoadResult =>
+                                let res = imageWidthAndHeight(
+                                    vp2px(urlComponentWidth.vp)().value,
+                                    imageLoadResult.width,
+                                    imageLoadResult.height,
+                                    urlThemeWidth,
+                                    urlThemeHeight,
+                                    urlMarkdownTheme.imageTheme.imageMaxWidth,
+                                    urlMarkdownTheme.imageTheme.imageMaxHeight,
+                                    urlMarkdownTheme.imageTheme.imageFixedRatioWidth,
+                                    urlMarkdownTheme.imageTheme.imageMaximumWidth
+                                )
+                                // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
+                                if (res[0] > 0.0 && res[1] > 0.0) {
+                                    urlWidth = res[0]
+                                    urlHeight = res[1]
+                                    // 对齐ArkUI：原始尺寸与最终显示宽高写回节点缓存，供增量刷新复用
+                                    cacheImageSizeToNode(urlImageNode, imageLoadResult.width, imageLoadResult.height, res[0], res[1])
+                                    urlImageType = 1
+                                }
+                        }
                         .onError {
                             imageError => urlImageType = 2
                         }
-                }
-                if (urlMarkdownTheme.imageTheme.imagePlaceholder.isSome() && urlImageType != 1) {
-                    // 图片占位图
-                    imagePlaceholderComponent(
-                        urlMarkdownTheme.imageTheme.imagePlaceholder(),
-                        urlPlaceholderWidth,
-                        urlPlaceholderHeight,
-                        urlRadiusTopLeft,
-                        urlRadiusTopRight,
-                        urlRadiusBottomLeft,
-                        urlRadiusBottomRight,
-                        urlMarkdownTheme.imageTheme.imageBorderWidth,
-                        urlMarkdownTheme.imageTheme.imageBorderColor,
-                        urlMarkdownTheme.imageTheme.imageBorderStyle
-                    )
+                } else {
+                    // 加载中/加载失败且未配置占位图：维持无alt渲染（兜底宽受constraintSize钳制）
+                    Image(urlDestination)
+                        .borderRadius(topLeft: urlRadiusTopLeft, topRight: urlRadiusTopRight, bottomLeft: urlRadiusBottomLeft, bottomRight: urlRadiusBottomRight)
+                        .borderWidth(urlMarkdownTheme.imageTheme.imageBorderWidth)
+                        .borderColor(urlMarkdownTheme.imageTheme.imageBorderColor)
+                        .borderStyle(urlMarkdownTheme.imageTheme.imageBorderStyle)
+                        .width(imageBlockDisplayWidth(0.0, urlComponentWidth.vp, urlMarkdownTheme.imageTheme.imageMaximumWidth))
+                        .objectFit(urlMarkdownTheme.imageTheme.imageFitType)
+                        .autoResize(urlMarkdownTheme.imageTheme.imageAutoResize)
+                        .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, urlMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(urlMarkdownTheme.imageTheme.imageMaxHeight))
+                        .onClick {
+                            evt => imageSpanOnClick(urlLink, urlImageCallback, urlLinkCallback, urlLinkUrl, urlDestination)
+                        }
+                        .onComplete {
+                            imageLoadResult =>
+                                let res = imageWidthAndHeight(
+                                    vp2px(urlComponentWidth.vp)().value,
+                                    imageLoadResult.width,
+                                    imageLoadResult.height,
+                                    urlThemeWidth,
+                                    urlThemeHeight,
+                                    urlMarkdownTheme.imageTheme.imageMaxWidth,
+                                    urlMarkdownTheme.imageTheme.imageMaxHeight,
+                                    urlMarkdownTheme.imageTheme.imageFixedRatioWidth,
+                                    urlMarkdownTheme.imageTheme.imageMaximumWidth
+                                )
+                                // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
+                                if (res[0] > 0.0 && res[1] > 0.0) {
+                                    urlWidth = res[0]
+                                    urlHeight = res[1]
+                                    // 对齐ArkUI：原始尺寸与最终显示宽高写回节点缓存，供增量刷新复用
+                                    cacheImageSizeToNode(urlImageNode, imageLoadResult.width, imageLoadResult.height, res[0], res[1])
+                                    urlImageType = 1
+                                }
+                        }
+                        .onError {
+                            imageError => urlImageType = 2
+                        }
                 }
             }
             .alignItems(urlHorizontalAlign)
