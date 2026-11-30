@@ -11,6 +11,7 @@ public class MarkdownImageCallbackRawFileComponent {
     var rawFileCallbackMarkdownTheme: MarkdownTheme // markdown配置
     var rawFileCallbackDestination: String // 图片链接
     @Prop
+    @Watch[refreshRawFileCallbackImageSize]
     var rawFileCallbackComponentWidth: Float64 // 控件宽度 - 单位vp
     var rawFileCallbackImageReplaceCallback: (String) -> ?Array<UInt8> // 图片替换事件
     var rawFileCallbackImageDownloadCallback: ?(String) -> Unit // 图片下载的点击事件
@@ -63,6 +64,15 @@ public class MarkdownImageCallbackRawFileComponent {
     var rawFileCallbackHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
 
     protected override func aboutToAppear(): Unit {
+        refreshRawFileCallbackImageSize()
+        imageCallbackPixelmap()
+        localRowImageToPixelMap()
+    }
+
+    /**
+     * 图片尺寸初始化
+     */
+    func refreshRawFileCallbackImageSize(): Unit {
         rawFileCallbackComponentImageWidth = vp2px(rawFileCallbackComponentWidth.vp)().value // 图片最大宽度单位转换
          // 图片圆角
         let radius = imageSpanBorderRadius(rawFileCallbackImageRadius, rawFileCallbackMarkdownTheme.imageTheme.imageRadiusTopLeft, rawFileCallbackMarkdownTheme.imageTheme.imageRadiusTopRight, rawFileCallbackMarkdownTheme.imageTheme.imageRadiusBottomLeft, rawFileCallbackMarkdownTheme.imageTheme.imageRadiusBottomRight)
@@ -103,8 +113,6 @@ public class MarkdownImageCallbackRawFileComponent {
                 rawFileCallbackHeight = cacheHeight
             }
         }
-        imageCallbackPixelmap()
-        localRowImageToPixelMap()
     }
 
     protected override func aboutToDisappear(): Unit {
@@ -188,7 +196,7 @@ public class MarkdownImageCallbackRawFileComponent {
                 if (imagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
                     this.rawFileCallbackReplaceImagePixelMap = imagePixelMap
                     let res = imageWidthAndHeight(
-                        rawFileCallbackComponentImageWidth,
+                        vp2px(rawFileCallbackComponentWidth.vp)().value,
                         imageResWidth(),
                         imageResHeight(),
                         rawFileCallbackThemeWidth,
@@ -225,7 +233,7 @@ public class MarkdownImageCallbackRawFileComponent {
                 if (rawFileCallbackImagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
                     this.rawFileCallbackImagePixelMap = rawFileCallbackImagePixelMap
                     let res = imageWidthAndHeight(
-                        rawFileCallbackComponentImageWidth,
+                        vp2px(rawFileCallbackComponentWidth.vp)().value,
                         imageResWidth(),
                         imageResHeight(),
                         rawFileCallbackThemeWidth,

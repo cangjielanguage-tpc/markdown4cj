@@ -11,6 +11,7 @@ public class MarkdownImageCallbackUrlComponent {
     var urlCallbackMarkdownTheme: MarkdownTheme // markdown配置
     var urlCallbackDestination: String // 图片链接
     @Prop
+    @Watch[refreshUrlCallbackImageSize]
     var urlCallbackComponentWidth: Float64 // 控件宽度 - 单位vp
     var urlCallbackImageReplaceCallback: (String) -> ?Array<UInt8> // 图片替换事件
     var urlCallbackImageDownloadCallback: ?(String) -> Unit // 图片下载的点击事件
@@ -60,6 +61,14 @@ public class MarkdownImageCallbackUrlComponent {
     var urlCallbackHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
 
     protected override func aboutToAppear(): Unit {
+        refreshUrlCallbackImageSize()
+        imageCallbackPixelmap()
+    }
+
+    /**
+     * 图片尺寸初始化
+     */
+    func refreshUrlCallbackImageSize(): Unit {
         urlCallbackComponentImageWidth = vp2px(urlCallbackComponentWidth.vp)().value // 图片最大宽度单位转换
         // 图片圆角
         let radius = imageSpanBorderRadius(urlCallbackImageRadius, urlCallbackMarkdownTheme.imageTheme.imageRadiusTopLeft, urlCallbackMarkdownTheme.imageTheme.imageRadiusTopRight, urlCallbackMarkdownTheme.imageTheme.imageRadiusBottomLeft, urlCallbackMarkdownTheme.imageTheme.imageRadiusBottomRight)
@@ -104,7 +113,6 @@ public class MarkdownImageCallbackUrlComponent {
                 urlCallbackHeight = cacheHeight
             }
         }
-        imageCallbackPixelmap()
     }
 
     protected override func aboutToDisappear(): Unit {
@@ -150,14 +158,8 @@ public class MarkdownImageCallbackUrlComponent {
                             }
                             .onComplete {
                                 imageLoadResult =>
-                                    // 对齐ArkUI：控件宽度未测量时兜底用图片自身渲染宽度（px，函数内部按px处理）
-                                    let urlCallbackBaseWidth = if (urlCallbackComponentWidth > 0.0) {
-                                        urlCallbackComponentImageWidth
-                                    } else {
-                                        imageLoadResult.componentWidth
-                                    }
                                     let res = imageWidthAndHeight(
-                                        urlCallbackBaseWidth,
+                                        vp2px(urlCallbackComponentWidth.vp)().value,
                                         imageLoadResult.width,
                                         imageLoadResult.height,
                                         urlCallbackThemeWidth,
@@ -216,7 +218,7 @@ public class MarkdownImageCallbackUrlComponent {
                 if (imagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
                     this.urlCallbackReplaceImagePixelMap = imagePixelMap
                     let res = imageWidthAndHeight(
-                        urlCallbackComponentImageWidth,
+                        vp2px(urlCallbackComponentWidth.vp)().value,
                         imageResWidth(),
                         imageResHeight(),
                         urlCallbackThemeWidth,

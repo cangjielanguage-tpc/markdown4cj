@@ -11,6 +11,7 @@ public class MarkdownImageRawFileComponent {
     var rawFileMarkdownTheme: MarkdownTheme // markdown配置
     var rawFileDestination: String // 图片链接
     @Prop
+    @Watch[refreshRawFileImageSize]
     var rawFileComponentWidth: Float64 // 控件宽度 - 单位vp
     var rawFileImageDownloadCallback: ?(String) -> Unit // 图片下载的点击事件
     var rawFileImageCallback: (String) -> Unit // 图片点击事件
@@ -53,6 +54,14 @@ public class MarkdownImageRawFileComponent {
     var rawFileFut: ?Future<Unit> = Option<Future<Unit>>.None // 解析子线程
 
     protected override func aboutToAppear(): Unit {
+        refreshRawFileImageSize()
+        imageRawFilePixelMap()
+    }
+
+    /**
+     * 图片尺寸初始化
+     */
+    func refreshRawFileImageSize(): Unit {
         rawFileComponentImageWidth = vp2px(rawFileComponentWidth.vp)().value // 图片最大宽度单位转换
         // 图片圆角
         let radius = imageSpanBorderRadius(rawFileImageRadius, rawFileMarkdownTheme.imageTheme.imageRadiusTopLeft, rawFileMarkdownTheme.imageTheme.imageRadiusTopRight, rawFileMarkdownTheme.imageTheme.imageRadiusBottomLeft, rawFileMarkdownTheme.imageTheme.imageRadiusBottomRight)
@@ -93,7 +102,6 @@ public class MarkdownImageRawFileComponent {
                 rawFileHeight = cacheHeight
             }
         }
-        imageRawFilePixelMap()
     }
 
     protected override func aboutToDisappear(): Unit {
@@ -160,7 +168,7 @@ public class MarkdownImageRawFileComponent {
                 if (rawFileImagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
                     this.rawFileImagePixelMap = rawFileImagePixelMap
                     let res = imageWidthAndHeight(
-                        rawFileComponentImageWidth,
+                        vp2px(rawFileComponentWidth.vp)().value,
                         imageResWidth(),
                         imageResHeight(),
                         rawFileThemeWidth,

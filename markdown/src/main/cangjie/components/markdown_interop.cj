@@ -311,6 +311,20 @@ extend Text {
         } catch (e: Exception) {}
         return this
     }
+
+    func interopOnSizeChange(callback: (CJSizeOptions, CJSizeOptions) -> Unit): Text {
+        try {
+            let global = context.getOrThrow().global
+            let ctx = context.getOrThrow()
+            let text = global["Text"].asObject(ctx)
+            let callBackFunc = getCtx().function {
+                ctx, callInfo => callback(CJSizeOptions.fromJSValue(ctx, callInfo[0]), CJSizeOptions.fromJSValue(ctx, callInfo[1])).toJSValue(ctx)
+            }
+            text.callMethod("onSizeChange", [callBackFunc.toJSValue()])
+        } catch (e: Exception) {
+        }
+        return this
+    }
 }
 
 public func getGlobalString(key: String): String {

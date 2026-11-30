@@ -632,7 +632,7 @@ func spanImageUrlLoadComponent(
             }
             .onComplete {
                 imageLoadResult =>
-                spanImageOnLoadComplete(spanUrlNodeView, spanUrlMarkdownConfiguration.markdownTheme, spanImageOnCompleteBaseWidth(spanUrlCellMaxWidth, spanUrlComponentWidth, imageLoadResult.width), imageLoadResult.width, imageLoadResult.height, spanUrlWidthCallback, spanUrlOnAsyncUpdated)
+                spanImageOnLoadComplete(spanUrlNodeView, spanUrlMarkdownConfiguration.markdownTheme, spanImageOnCompleteBaseWidth(spanUrlCellMaxWidth, spanImageBaseComponentWidth(spanUrlNodeView, spanUrlComponentWidth), imageLoadResult.width), imageLoadResult.width, imageLoadResult.height, spanUrlWidthCallback, spanUrlOnAsyncUpdated)
             }
             .onError {
                 imageError => if (spanUrlNodeView.spanImageLoadType != 2) {
@@ -658,7 +658,7 @@ func spanImageUrlLoadComponent(
             }
             .onComplete {
                 imageLoadResult =>
-                spanImageOnLoadComplete(spanUrlNodeView, spanUrlMarkdownConfiguration.markdownTheme, spanImageOnCompleteBaseWidth(spanUrlCellMaxWidth, spanUrlComponentWidth, imageLoadResult.width), imageLoadResult.width, imageLoadResult.height, spanUrlWidthCallback, spanUrlOnAsyncUpdated)
+                spanImageOnLoadComplete(spanUrlNodeView, spanUrlMarkdownConfiguration.markdownTheme, spanImageOnCompleteBaseWidth(spanUrlCellMaxWidth, spanImageBaseComponentWidth(spanUrlNodeView, spanUrlComponentWidth), imageLoadResult.width), imageLoadResult.width, imageLoadResult.height, spanUrlWidthCallback, spanUrlOnAsyncUpdated)
             }
             .onError {
                 imageError => if (spanUrlNodeView.spanImageLoadType != 2) {
@@ -823,6 +823,20 @@ func spanImageOnCompleteBaseWidth(spanBaseCellMaxWidth: ?Float64, spanBaseCompon
         spanBaseWidth = spanBaseNaturalWidth
     }
     return spanBaseWidth
+}
+
+/**
+ * 行内图片onComplete宽度基准取值（vp）：优先读节点缓存的控件宽度（可能已被段落实测宽度纠正），
+ * 避免闭包捕获的过期宽度写回错误尺寸；节点未初始化时回退传入宽度
+ *
+ * @param spanBaseNodeView 图片节点
+ * @param spanBaseFallbackWidth 传入的控件宽度 - 单位vp
+ */
+func spanImageBaseComponentWidth(spanBaseNodeView: NodeView, spanBaseFallbackWidth: Float64): Float64 {
+    if (spanBaseNodeView.spanImageComponentWidth > 0.0) {
+        return px2vp(spanBaseNodeView.spanImageComponentWidth.px).getOrThrow().value
+    }
+    return spanBaseFallbackWidth
 }
 
 /**
@@ -1071,15 +1085,17 @@ func refreshSpanImage(
         return
     }
     let spanImageAsyncDestination = spanImageAsyncNodeView.imageUrl()
-    // 首次初始化静态渲染参数（组件宽度、圆角、主题宽高、占位图尺寸、缓存宽高）
-    if (spanImageAsyncNodeView.spanImageComponentWidth == 0.0) {
-        var componentImageWidth = vp2px(spanImageAsyncComponentWidth.vp)().value
-        // 表格单元格场景：以单元格最大宽度为图片宽度计算基准（对齐ArkUI tableMaxCellWidth优先逻辑）
-        if (let Some(cellMaxWidth) <- spanImageAsyncCellMaxWidth) {
-            if (cellMaxWidth > 0.0) {
-                componentImageWidth = vp2px(cellMaxWidth.vp)().value
-            }
+    // 首次初始化或宽度基准变化时重算静态渲染参数（组件宽度、圆角、主题宽高、占位图尺寸、缓存宽高）。
+    // LazyForEach子组件的宽度可能在首次布局前以屏幕宽默认值初始化，段落后续以实测宽度
+    // 重新调用本函数时，宽度不一致会触发这里重算（对齐ArkTS在布局完成后才计算宽度的行为）
+    var componentImageWidth = vp2px(spanImageAsyncComponentWidth.vp)().value
+    // 表格单元格场景：以单元格最大宽度为图片宽度计算基准（对齐ArkUI tableMaxCellWidth优先逻辑）
+    if (let Some(cellMaxWidth) <- spanImageAsyncCellMaxWidth) {
+        if (cellMaxWidth > 0.0) {
+            componentImageWidth = vp2px(cellMaxWidth.vp)().value
         }
+    }
+    if (spanImageAsyncNodeView.spanImageComponentWidth != componentImageWidth) {
         spanImageAsyncNodeView.spanImageComponentWidth = componentImageWidth
         // 图片圆角
         let radius = imageSpanBorderRadius(spanImageAsyncNodeView.imageRadius, spanImageAsyncConfiguration.markdownTheme.imageTheme.imageRadiusTopLeft, spanImageAsyncConfiguration.markdownTheme.imageTheme.imageRadiusTopRight, spanImageAsyncConfiguration.markdownTheme.imageTheme.imageRadiusBottomLeft, spanImageAsyncConfiguration.markdownTheme.imageTheme.imageRadiusBottomRight)
@@ -1120,6 +1136,8 @@ func refreshSpanImage(
                 spanImageAsyncNodeView.spanImageHeight = cacheHeight
             }
         }
+        // 宽度基准变化：版本号自增，配合onSpanAsyncUpdated触发item重建以应用新尺寸
+        spanImageAsyncNodeView.spanRenderVersion += 1
     }
     let isCallbackMode = spanImageAsyncConfiguration.imageReplaceCallback.isSome()
     if (isRawFileImageUrl(spanImageAsyncDestination) && !spanImageAsyncNodeView.spanImageTried) {
@@ -1131,7 +1149,7 @@ func refreshSpanImage(
                     spanImageAsyncNodeView.spanImagePixelMap?.Release()
                     spanImageAsyncNodeView.spanImagePixelMap = pixelMap
                     let res = imageWidthAndHeight(
-                        spanImageOnCompleteBaseWidth(spanImageAsyncCellMaxWidth, spanImageAsyncComponentWidth, imageResWidth()),
+                        spanImageOnCompleteBaseWidth(spanImageAsyncCellMaxWidth, spanImageBaseComponentWidth(spanImageAsyncNodeView, spanImageAsyncComponentWidth), imageResWidth()),
                         imageResWidth(),
                         imageResHeight(),
                         spanImageAsyncNodeView.spanImageThemeWidth,
@@ -1166,7 +1184,7 @@ func refreshSpanImage(
             altPixelMap, altWidth, altHeight => launch {
                 if (altPixelMap.isSome() && altWidth.isSome() && altHeight.isSome()) {
                     let res = imageWidthAndHeight(
-                        spanImageOnCompleteBaseWidth(spanImageAsyncCellMaxWidth, spanImageAsyncComponentWidth, altWidth()),
+                        spanImageOnCompleteBaseWidth(spanImageAsyncCellMaxWidth, spanImageBaseComponentWidth(spanImageAsyncNodeView, spanImageAsyncComponentWidth), altWidth()),
                         altWidth(),
                         altHeight(),
                         spanImageAsyncNodeView.spanImageThemeWidth,
@@ -1205,7 +1223,7 @@ func refreshSpanImage(
             replacePixelMap, replaceResWidth, replaceResHeight => launch {
                 if (replacePixelMap.isSome() && replaceResWidth.isSome() && replaceResHeight.isSome()) {
                     let res = imageWidthAndHeight(
-                        spanImageOnCompleteBaseWidth(spanImageAsyncCellMaxWidth, spanImageAsyncComponentWidth, replaceResWidth()),
+                        spanImageOnCompleteBaseWidth(spanImageAsyncCellMaxWidth, spanImageBaseComponentWidth(spanImageAsyncNodeView, spanImageAsyncComponentWidth), replaceResWidth()),
                         replaceResWidth(),
                         replaceResHeight(),
                         spanImageAsyncNodeView.spanImageThemeWidth,

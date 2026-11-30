@@ -12,6 +12,7 @@ class MarkdownHeadingComponent {
     @Prop
     var headingNodeView: NodeView // 标题控件自身节点
     @Prop
+    @Watch[refreshHeadingSpanWidth]
     var headingComponentWidth: Float64 // 控件宽度 - 单位vp
     @BuilderParam
     var headingCustomHeadingLineBuilder: (NodeView, Int64) -> Unit // 自定义行内标题控件
@@ -82,6 +83,42 @@ class MarkdownHeadingComponent {
             newList.append(oldList[i])
         }
         headingNodeViewList = newList
+    }
+
+    /**
+     * 控件宽度同步回调（@Prop框架级父子单向同步触发）。
+     * item创建早于根组件onSizeChange时，宽度初值为屏幕宽默认值；宽度同步后以新值
+     * 重跑span异步资源解析——base侧refreshSpanImage按宽度差异守卫重算尺寸
+     * （用节点缓存原始尺寸，不重复下载），并自增spanRenderVersion触发item重建显示
+     */
+    func refreshHeadingSpanWidth(): Unit {
+        if (headingComponentWidth <= 0.0 || headingNodeViewList.size == 0) {
+            return
+        }
+        // 性能：宽度只影响图片/公式尺寸，纯文本标题跳过重算与数据源刷新（避免无谓的ForEach diff）
+        var hasWidthDependentSpan = false
+        for (i in 0..headingNodeViewList.size) {
+            let nodeType = headingNodeViewList[i].nodeType
+            if (nodeType == "Image" || nodeType == "StyleImage" || nodeType == "ImageHtmlNode" || nodeType == "LatexMathNode") {
+                hasWidthDependentSpan = true
+                break
+            }
+        }
+        if (!hasWidthDependentSpan) {
+            return
+        }
+        refreshSpanAsyncResources(
+            headingNodeViewList,
+            headingMarkdownConfiguration,
+            headingComponentWidth,
+            isOneLink,
+            headingImageCallback,
+            Option<(Float64) -> Unit>.None,
+            Option<Float64>.None,
+            Option<(Float64) -> Unit>.None,
+            onSpanAsyncUpdated
+        )
+        onSpanAsyncUpdated()
     }
 
     /**

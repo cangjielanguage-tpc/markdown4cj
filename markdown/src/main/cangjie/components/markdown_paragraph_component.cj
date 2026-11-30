@@ -12,6 +12,7 @@ class MarkdownParagraphComponent {
     @Prop
     var paragraphNodeView: NodeView // 段落控件自身节点
     @Prop
+    @Watch[refreshParagraphSpanWidth]
     var paragraphComponentWidth: Float64 // 控件宽度 - 单位vp
     @BuilderParam
     var paragraphCustomParagraphLineBuilder: (NodeView, Int64) -> Unit // 自定义行内段落控件
@@ -108,6 +109,42 @@ class MarkdownParagraphComponent {
             newList.append(oldList[i])
         }
         paragraphNodeViewList = newList
+    }
+
+    /**
+     * 控件宽度同步回调（@Prop框架级父子单向同步触发）。
+     * item创建早于根组件onSizeChange时，宽度初值为屏幕宽默认值；宽度同步后以新值
+     * 重跑span异步资源解析——base侧refreshSpanImage按宽度差异守卫重算尺寸
+     * （用节点缓存原始尺寸，不重复下载），并自增spanRenderVersion触发item重建显示
+     */
+    func refreshParagraphSpanWidth(): Unit {
+        if (paragraphComponentWidth <= 0.0 || paragraphNodeViewList.size == 0) {
+            return
+        }
+        // 性能：宽度只影响图片/公式尺寸，纯文本段落跳过重算与数据源刷新（避免无谓的ForEach diff）
+        var hasWidthDependentSpan = false
+        for (i in 0..paragraphNodeViewList.size) {
+            let nodeType = paragraphNodeViewList[i].nodeType
+            if (nodeType == "Image" || nodeType == "StyleImage" || nodeType == "ImageHtmlNode" || nodeType == "LatexMathNode") {
+                hasWidthDependentSpan = true
+                break
+            }
+        }
+        if (!hasWidthDependentSpan) {
+            return
+        }
+        refreshSpanAsyncResources(
+            paragraphNodeViewList,
+            paragraphMarkdownConfiguration,
+            paragraphComponentWidth,
+            isOneLink,
+            paragraphImageCallback,
+            Option<(Float64) -> Unit>.None,
+            Option<Float64>.None,
+            Option<(Float64) -> Unit>.None,
+            onSpanAsyncUpdated
+        )
+        onSpanAsyncUpdated()
     }
 
     /**
