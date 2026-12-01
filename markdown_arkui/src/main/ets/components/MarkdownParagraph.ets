@@ -58,7 +58,6 @@ import { pasteboard } from "@kit.BasicServicesKit"
  */
 @Component
 export struct MarkdownParagraph {
-  @Consume placeholderPixelMap: PixelMap | undefined // 图片占位图
   @Consume isLatexMathEnabled: boolean // 数学公式插件是否启用
   // CJMarkdown 根节点可见矩形（页面坐标系 px）。链接曝光裁剪窗口=段落全局rect与该矩形求交，
   // 替代整屏高度——避免段落被标题栏/面板/系统栏遮挡时仍判可见（过报）。
@@ -832,7 +831,6 @@ export struct MarkdownParagraph {
       // 图片/图片Style/HTML图片
       if (item.imageReplacePixelMap !== undefined || item.imageUrl !== undefined) {
       ImageSpan(item.imageReplacePixelMap ?? imageUrlHandle(item.imageUrl))
-        .alt(this.placeholderPixelMap)
         .margin({
           top: this.theme.imageTheme.imageMarginTop,
           right: this.theme.imageTheme.imageMarginRight,

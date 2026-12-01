@@ -16,7 +16,7 @@ import {
  */
 @Component
 export struct MarkdownImageBlock {
-  @Consume placeholderPixelMap: PixelMap | undefined // 图片占位图
+  @Consume placeholderImage: Resource | undefined // 图片占位图（直接透传资源，渲染链路对齐仓颉Image(resource)按autoResize解码）
   @ObjectLink @Watch('refreshData') item: NodeView // 图片节点数据
   @ObjectLink imageTheme: ImageTheme // 图片样式
   @Prop componentWidth: number = 0.0 // 父布局控件宽度
@@ -149,7 +149,7 @@ export struct MarkdownImageBlock {
       Column() {
         if (this.replacePixelMap !== undefined) {
           Image(this.replacePixelMap)
-            .alt(this.placeholderPixelMap)
+            .alt(this.placeholderImage)
             .margin({
               top: this.imageTheme.imageMarginTop,
               right: this.imageTheme.imageMarginRight,
@@ -185,7 +185,7 @@ export struct MarkdownImageBlock {
         } else if (this.imageReplaceCallback === undefined || this.replaceFailed) {
           // 未配置图片替换 或 替换失败 → 直接用URL加载
           Image(imageUrlHandle(this.item.imageUrl))
-            .alt(this.placeholderPixelMap)
+            .alt(this.placeholderImage)
             .margin({
               top: this.imageTheme.imageMarginTop,
               right: this.imageTheme.imageMarginRight,
@@ -220,8 +220,8 @@ export struct MarkdownImageBlock {
             })
         } else {
           // 图片替换中 → 仅显示占位图，避免先渲染URL图片再切换导致闪屏
-          if (this.placeholderPixelMap !== undefined) {
-            Image(this.placeholderPixelMap)
+          if (this.placeholderImage !== undefined) {
+            Image(this.placeholderImage)
               .margin({
                 top: this.imageTheme.imageMarginTop,
                 right: this.imageTheme.imageMarginRight,

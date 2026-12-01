@@ -72,7 +72,6 @@ import { pasteboard } from "@kit.BasicServicesKit"
  */
 @Component
 export struct MarkdownTableCell {
-  @Consume placeholderPixelMap: PixelMap | undefined // 图片占位图
   @ObjectLink @Watch('refreshData') node: NodeView // 表格格子自身节点数据
   @ObjectLink headingTheme: HeadingTheme // 标题样式
   @ObjectLink globalTheme: GlobalTheme // 整体样式
@@ -910,7 +909,6 @@ export struct MarkdownTableCell {
       // 图片/图片Style/HTML图片
       if (item.imageReplacePixelMap !== undefined || item.imageUrl !== undefined) {
         ImageSpan(item.imageReplacePixelMap ?? imageUrlHandle(item.imageUrl))
-          .alt(this.placeholderPixelMap)
           .margin({
             top: this.imageTheme.imageMarginTop,
             right: this.imageTheme.imageMarginRight,

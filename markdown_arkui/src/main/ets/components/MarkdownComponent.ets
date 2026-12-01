@@ -9,7 +9,6 @@ import { nodeToNodeView, liftCustomTagBlocks, setActiveLinkUrlFilter } from "../
 import { safeString } from "../utils/MarkdownUtils"
 import { MarkdownParagraph } from "./MarkdownParagraph"
 import { MarkdownThematicBreak } from "./MarkdownThematicBreak"
-import { image } from "@kit.ImageKit"
 import { MarkdownAudio } from "./MarkdownAudio"
 import { MarkdownVideo } from "./MarkdownVideo"
 import { MarkdownBanner } from "./MarkdownBanner"
@@ -35,7 +34,7 @@ import { MarkdownThemeHost } from "../theme/MarkdownThemeHost"
 export struct CJMarkdown {
   @Prop @Watch('refreshData') content: string // 外部传入的Markdown文档
   @ObjectLink @Watch('onConfigChanged') config: MarkdownConfiguration // markdown配置项
-  @Provide placeholderPixelMap: PixelMap | undefined = undefined // 图片占位图
+  @Provide placeholderImage: Resource | undefined = undefined // 图片占位图（直接透传资源，渲染链路对齐仓颉Image(resource)按autoResize解码）
   @Provide isLatexMathEnabled: boolean = false // 数学公式插件是否启用（控制是否调用latexStringToImage）
   @Provide('mdStickyHolder') stickyHolder: StickyScrollYHolder = new StickyScrollYHolder() // 引用不变，不触发build()；通过setY+监听器通知MarkdownTable
   // CJMarkdown 根节点可见矩形持有者：根 List 经 onAreaChange（页面矩形逐帧推送）+
@@ -237,14 +236,6 @@ export struct CJMarkdown {
     if (this.parseTimerId !== -1) {
       clearTimeout(this.parseTimerId)
       this.parseTimerId = -1
-    }
-    if (this.placeholderPixelMap !== undefined) {
-      try {
-        this.placeholderPixelMap.release()
-      } catch (e) {
-        console.error('placeholderPixelMap release failed: ' + (e instanceof Error ? e.stack : String(e)))
-      }
-      this.placeholderPixelMap = undefined
     }
     this.releaseDataSourcePixelMaps()
     LatexParseQueue.dispose()
@@ -1004,42 +995,12 @@ export struct CJMarkdown {
   }
 
   /**
-   * 异步处理图片占位图（可等待）
+   * 图片占位图处理（直接透传资源：渲染链路对齐仓颉Image(resource)，由Image按autoResize解码，
+   * 避免PixelMap全尺寸解码后GPU缩放与解码器降采样产生亮度差异）
    */
-  async loadPlaceholderImage(): Promise<void> {
+  loadPlaceholderImage(): void {
     if (this.renderTheme.imageTheme.imagePlaceholder !== undefined) {
-      let imageSource: image.ImageSource | undefined = undefined
-      try {
-        const hostContext = this.getUIContext().getHostContext()
-        if (hostContext !== undefined) {
-          const resourceMgr = hostContext.resourceManager
-          const fileData = await resourceMgr.getMediaContent(this.renderTheme.imageTheme.imagePlaceholder)
-          if (!this.isAlive) {
-            return
-          }
-          imageSource = image.createImageSource(fileData.buffer)
-          const pm = await imageSource.createPixelMap()
-          if (!this.isAlive) {
-            try {
-              pm.release()
-            } catch (e) {
-              console.error('pm release failed: ' + (e instanceof Error ? e.stack : String(e)))
-            }
-            return
-          }
-          this.placeholderPixelMap = pm
-        }
-      } catch (e) {
-        console.error('loadPlaceholderImage failed: ' + (e instanceof Error ? e.stack : String(e)))
-      } finally {
-        if (imageSource !== undefined) {
-          try {
-            imageSource.release()
-          } catch (e) {
-            console.error('imageSource release failed: ' + (e instanceof Error ? e.stack : String(e)))
-          }
-        }
-      }
+      this.placeholderImage = this.renderTheme.imageTheme.imagePlaceholder
     }
   }
 }
