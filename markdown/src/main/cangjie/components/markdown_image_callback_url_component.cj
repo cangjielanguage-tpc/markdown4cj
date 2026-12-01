@@ -43,8 +43,6 @@ public class MarkdownImageCallbackUrlComponent {
     @State
     var urlCallbackThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
     @State
-    var urlCallbackPlaceholderHeight: Float64 = 0.0 // 占位图片高度 - 单位px
-    @State
     var urlCallbackPlaceholderWidth: Float64 = 0.0 // 占位图片宽度 - 单位px
     @State
     var urlCallbackReplaceWidth: ?Float64 = Option<Float64>.None // 替换之后的图片宽度 - 单位px
@@ -78,17 +76,12 @@ public class MarkdownImageCallbackUrlComponent {
         urlCallbackRadiusBottomRight =  radius[3] // 图片右下圆角
         urlCallbackThemeWidth = widthHeightLength2FloatPx(urlCallbackImageWidth, urlCallbackMarkdownTheme.imageTheme.imageWidth, urlCallbackComponentImageWidth) // 图片设置宽度
         urlCallbackThemeHeight = widthHeightLength2FloatPx(urlCallbackImageHeight, urlCallbackMarkdownTheme.imageTheme.imageHeight, urlCallbackComponentImageWidth) // 图片设置高度
-        // 图片占位图宽度
-        urlCallbackPlaceholderWidth = if (urlCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            urlCallbackComponentImageWidth * urlCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth()
+        // 图片占位图宽度（对齐ArkTS alt分支：基准=控件宽×maximumWidth，fixedRatioWidth只作用于加载成功分支，并被imageMaxWidth约束）
+        let urlCallbackPlaceholderBaseWidth = urlCallbackComponentImageWidth * urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth
+        urlCallbackPlaceholderWidth = if (urlCallbackMarkdownTheme.imageTheme.imageMaxWidth.isSome() && vp2px(urlCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value < urlCallbackPlaceholderBaseWidth) {
+            vp2px(urlCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value
         } else {
-            urlCallbackComponentImageWidth * urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth
-        }
-        // 图片占位图高度
-        urlCallbackPlaceholderHeight = if (urlCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            urlCallbackComponentImageWidth * 9.0 / 16.0 * urlCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth()
-        } else {
-            urlCallbackComponentImageWidth * 9.0 / 16.0 * urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth
+            urlCallbackPlaceholderBaseWidth
         }
         // 图片对齐
         urlCallbackHorizontalAlign = if (urlCallbackImageAlign.isSome()) {
@@ -187,14 +180,15 @@ public class MarkdownImageCallbackUrlComponent {
                         imagePlaceholderComponent(
                             urlCallbackMarkdownTheme.imageTheme.imagePlaceholder(),
                             urlCallbackPlaceholderWidth,
-                            urlCallbackPlaceholderHeight,
                             urlCallbackRadiusTopLeft,
                             urlCallbackRadiusTopRight,
                             urlCallbackRadiusBottomLeft,
                             urlCallbackRadiusBottomRight,
                             urlCallbackMarkdownTheme.imageTheme.imageBorderWidth,
                             urlCallbackMarkdownTheme.imageTheme.imageBorderColor,
-                            urlCallbackMarkdownTheme.imageTheme.imageBorderStyle
+                            urlCallbackMarkdownTheme.imageTheme.imageBorderStyle,
+                            urlCallbackMarkdownTheme.imageTheme.imageFitType,
+                            urlCallbackMarkdownTheme.imageTheme.imageMaxHeight
                         )
                     }
                 }

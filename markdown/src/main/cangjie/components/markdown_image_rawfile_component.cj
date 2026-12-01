@@ -44,8 +44,6 @@ public class MarkdownImageRawFileComponent {
     @State
     var rawFileThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
     @State
-    var rawFilePlaceholderHeight: Float64 = 0.0 // 占位图片高度 - 单位px
-    @State
     var rawFilePlaceholderWidth: Float64 = 0.0 // 占位图片宽度 - 单位px
     @State
     var rawFileComponentImageWidth: Float64 = 0.0 // 图片最大宽度 - 单位px
@@ -71,17 +69,12 @@ public class MarkdownImageRawFileComponent {
         rawFileRadiusBottomRight =  radius[3] // 图片右下圆角
         rawFileThemeWidth = widthHeightLength2FloatPx(rawFileImageWidth, rawFileMarkdownTheme.imageTheme.imageWidth, rawFileComponentImageWidth) // 图片设置宽度
         rawFileThemeHeight = widthHeightLength2FloatPx(rawFileImageHeight, rawFileMarkdownTheme.imageTheme.imageHeight, rawFileComponentImageWidth) // 图片设置高度
-        // 图片占位图宽度
-        rawFilePlaceholderWidth = if (rawFileMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            rawFileComponentImageWidth * rawFileMarkdownTheme.imageTheme.imageFixedRatioWidth()
+        // 图片占位图宽度（对齐ArkTS alt分支：基准=控件宽×maximumWidth，fixedRatioWidth只作用于加载成功分支，并被imageMaxWidth约束）
+        let rawFilePlaceholderBaseWidth = rawFileComponentImageWidth * rawFileMarkdownTheme.imageTheme.imageMaximumWidth
+        rawFilePlaceholderWidth = if (rawFileMarkdownTheme.imageTheme.imageMaxWidth.isSome() && vp2px(rawFileMarkdownTheme.imageTheme.imageMaxWidth().vp)().value < rawFilePlaceholderBaseWidth) {
+            vp2px(rawFileMarkdownTheme.imageTheme.imageMaxWidth().vp)().value
         } else {
-            rawFileComponentImageWidth * rawFileMarkdownTheme.imageTheme.imageMaximumWidth
-        }
-        // 图片占位图高度
-        rawFilePlaceholderHeight = if (rawFileMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            rawFileComponentImageWidth * 9.0 / 16.0 * rawFileMarkdownTheme.imageTheme.imageFixedRatioWidth()
-        } else {
-            rawFileComponentImageWidth * 9.0 / 16.0 * rawFileMarkdownTheme.imageTheme.imageMaximumWidth
+            rawFilePlaceholderBaseWidth
         }
         // 图片对齐
         rawFileHorizontalAlign = if (rawFileImageAlign.isSome()) {
@@ -135,14 +128,15 @@ public class MarkdownImageRawFileComponent {
                     imagePlaceholderComponent(
                         rawFileMarkdownTheme.imageTheme.imagePlaceholder(),
                         rawFilePlaceholderWidth,
-                        rawFilePlaceholderHeight,
                         rawFileRadiusTopLeft,
                         rawFileRadiusTopRight,
                         rawFileRadiusBottomLeft,
                         rawFileRadiusBottomRight,
                         rawFileMarkdownTheme.imageTheme.imageBorderWidth,
                         rawFileMarkdownTheme.imageTheme.imageBorderColor,
-                        rawFileMarkdownTheme.imageTheme.imageBorderStyle
+                        rawFileMarkdownTheme.imageTheme.imageBorderStyle,
+                        rawFileMarkdownTheme.imageTheme.imageFitType,
+                        rawFileMarkdownTheme.imageTheme.imageMaxHeight
                     )
                 }
             }

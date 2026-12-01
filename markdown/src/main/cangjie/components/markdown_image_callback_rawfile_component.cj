@@ -45,8 +45,6 @@ public class MarkdownImageCallbackRawFileComponent {
     @State
     var rawFileCallbackThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
     @State
-    var rawFileCallbackPlaceholderHeight: Float64 = 0.0 // 占位图片高度 - 单位px
-    @State
     var rawFileCallbackPlaceholderWidth: Float64 = 0.0 // 占位图片宽度 - 单位px
     @State
     var rawFileCallbackReplaceWidth: ?Float64 = Option<Float64>.None // 替换之后的图片宽度 - 单位px
@@ -82,17 +80,12 @@ public class MarkdownImageCallbackRawFileComponent {
         rawFileCallbackRadiusBottomRight =  radius[3] // 图片右下圆角
         rawFileCallbackThemeWidth = widthHeightLength2FloatPx(rawFileCallbackImageWidth, rawFileCallbackMarkdownTheme.imageTheme.imageWidth, rawFileCallbackComponentImageWidth) // 图片设置宽度
         rawFileCallbackThemeHeight = widthHeightLength2FloatPx(rawFileCallbackImageHeight, rawFileCallbackMarkdownTheme.imageTheme.imageHeight, rawFileCallbackComponentImageWidth) // 图片设置高度
-        // 图片占位图宽度
-        rawFileCallbackPlaceholderWidth = if (rawFileCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            rawFileCallbackComponentImageWidth * rawFileCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth()
+        // 图片占位图宽度（对齐ArkTS alt分支：基准=控件宽×maximumWidth，fixedRatioWidth只作用于加载成功分支，并被imageMaxWidth约束）
+        let rawFileCallbackPlaceholderBaseWidth = rawFileCallbackComponentImageWidth * rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth
+        rawFileCallbackPlaceholderWidth = if (rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth.isSome() && vp2px(rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value < rawFileCallbackPlaceholderBaseWidth) {
+            vp2px(rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value
         } else {
-            rawFileCallbackComponentImageWidth * rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth
-        }
-        // 图片占位图高度
-        rawFileCallbackPlaceholderHeight = if (rawFileCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth.isSome()) {
-            rawFileCallbackComponentImageWidth * 9.0 / 16.0 * rawFileCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth()
-        } else {
-            rawFileCallbackComponentImageWidth * 9.0 / 16.0 * rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth
+            rawFileCallbackPlaceholderBaseWidth
         }
         // 图片对齐
         rawFileCallbackHorizontalAlign = if (rawFileCallbackImageAlign.isSome()) {
@@ -165,14 +158,15 @@ public class MarkdownImageCallbackRawFileComponent {
                         imagePlaceholderComponent(
                             rawFileCallbackMarkdownTheme.imageTheme.imagePlaceholder(),
                             rawFileCallbackPlaceholderWidth,
-                            rawFileCallbackPlaceholderHeight,
                             rawFileCallbackRadiusTopLeft,
                             rawFileCallbackRadiusTopRight,
                             rawFileCallbackRadiusBottomLeft,
                             rawFileCallbackRadiusBottomRight,
                             rawFileCallbackMarkdownTheme.imageTheme.imageBorderWidth,
                             rawFileCallbackMarkdownTheme.imageTheme.imageBorderColor,
-                            rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle
+                            rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageFitType,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageMaxHeight
                         )
                     }
                 }

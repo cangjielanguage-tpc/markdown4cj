@@ -83,8 +83,6 @@ public class NodeView {
     var spanImageRadiusBottomRight: Float64 = 0.0 // 行内图片右下圆角
     var spanImageThemeWidth: Option<Float64> = Option<Float64>.None // 行内图片设置宽度 - 单位px
     var spanImageThemeHeight: Option<Float64> = Option<Float64>.None // 行内图片设置高度 - 单位px
-    var spanImagePlaceholderWidth: Float64 = 0.0 // 行内图片占位图宽度 - 单位px
-    var spanImagePlaceholderHeight: Float64 = 0.0 // 行内图片占位图高度 - 单位px
     var spanImagePixelMap: Option<PixelMap> = Option<PixelMap>.None // 行内图片PixelMap
     var spanImageWidth: Float64 = 0.0 // 行内图片最终宽度 - 单位px
     var spanImageHeight: Float64 = 0.0 // 行内图片最终高度 - 单位px
@@ -94,8 +92,6 @@ public class NodeView {
     var imageReplaceWidth: Option<Float64> = Option<Float64>.None // 行内图片替换之后的宽度 - 单位px
     var imageReplaceHeight: Option<Float64> = Option<Float64>.None // 行内图片替换之后的高度 - 单位px
     var imageReplaceTried: Bool = false // 行内图片替换图是否已发起解析
-    var spanImageAltPixelMap: Option<PixelMap> = Option<PixelMap>.None // 行内图片占位图PixelMap
-    var spanImageAltTried: Bool = false // 行内图片占位图是否已发起解析
 
     /**
      * 释放行内Span异步解析持有的PixelMap并重置解析状态（UI销毁或数据替换时调用，节点复用时重新解析）
@@ -115,9 +111,6 @@ public class NodeView {
         imageReplacePixelMap?.Release()
         imageReplacePixelMap = Option<PixelMap>.None
         imageReplaceTried = false
-        spanImageAltPixelMap?.Release()
-        spanImageAltPixelMap = Option<PixelMap>.None
-        spanImageAltTried = false
     }
 }
 

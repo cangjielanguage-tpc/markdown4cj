@@ -77,31 +77,29 @@ class MarkdownParseImageUtil {
 
     /**
      * 解析本地图片的rawfile路径
-     * 剥离路径中的./、../相对段，按rawfile根路径解析（对齐ArkUI的$rawfile(url.substring(2))行为）
+     * 仅剥离./相对段；路径中含..段的视为非法路径返回空串，不做字符串回退抵消，
+     * 只有真实存在的rawfile路径才允许加载显示，非法路径走占位图分支
      *
      * @param destination 图片相对路径
-     * @return rawfile路径
+     * @return rawfile路径，非法路径返回空串
      */
     static func resolveRawfilePath(destination: String): String {
-        let stack = ArrayList<String>()
+        let segments = ArrayList<String>()
         for (p in destination.split("/")) {
             if (p == "" || p == ".") {
                 continue
             }
             if (p == "..") {
-                if (stack.size > 0) {
-                    stack.remove(at: stack.size - 1)
-                }
-            } else {
-                stack.add(p)
+                return ""
             }
+            segments.add(p)
         }
         let sb = StringBuilder()
-        for (i in 0..stack.size) {
+        for (i in 0..segments.size) {
             if (i > 0) {
                 sb.append("/")
             }
-            sb.append(stack[i])
+            sb.append(segments[i])
         }
         return sb.toString()
     }
@@ -166,75 +164,6 @@ class MarkdownParseImageUtil {
         return fut
     }
 
-    /**
-     * AppResource占位图转换成PixelMap
-     *
-     * @param imagePlaceholder 占位图图片
-     * @param uiAbilityContext UIAbilityContext
-     * @param stageContext StageContext
-     * @param callback PixelMap图片、图片高度、图片宽度
-     * @return Future<Unit> 线程
-     */
-    static func resourceToPixelmap(
-        imagePlaceholder: AppResource,
-        uiAbilityContext: ?UIAbilityContext,
-        stageContext: ?StageContext,
-        callback: (?PixelMap, ?Float64, ?Float64) -> Unit
-    ): Future<Unit> {
-        let fut: Future<Unit> = spawn {
-            var pixelMap: ?PixelMap = Option<PixelMap>.None
-            var height: ?Float64 = Option<Float64>.None
-            var width: ?Float64 = Option<Float64>.None
-            var imageSource: ?ImageSource = Option<ImageSource>.None
-            try (imageLoadLimiter = ImageLoadLimiter()) {
-                var resourceManager: ?ResourceManager = None
-                if (let Some(v) <- uiAbilityContext) {
-                    resourceManager = ResourceManager.getResourceManager(getStageContext(v))
-                } else {
-                    if (let Some(v) <- stageContext) {
-                        resourceManager = ResourceManager.getResourceManager(v)
-                    }
-                }
-                if (let Some(v) <- resourceManager) {
-                    if (Thread.currentThread.hasPendingCancellation) {
-                        return
-                    }
-                    var arrayUInt8: Array<UInt8> = v.getMediaContent(imagePlaceholder, 0)
-                    if (Thread.currentThread.hasPendingCancellation) {
-                        return
-                    }
-                    imageSource = createImageSource(arrayUInt8)
-                    if (Thread.currentThread.hasPendingCancellation) {
-                        return
-                    }
-                    pixelMap = imageSource?.createPixelMap()
-                    if (Thread.currentThread.hasPendingCancellation) {
-                        pixelMap?.Release()
-                        pixelMap = Option<PixelMap>.None
-                        return
-                    }
-                    if (let Some(p) <- pixelMap) {
-                        var size = p.getImageInfo().size
-                        width = Float64(size.width)
-                        height = Float64(size.height)
-                    }
-                }
-            } catch (e: Exception) {
-                pixelMap?.Release()
-                pixelMap = Option<PixelMap>.None
-            } finally {
-                imageSource?.Release()
-                imageSource = Option<ImageSource>.None
-            }
-            if (Thread.currentThread.hasPendingCancellation) {
-                pixelMap?.Release()
-                pixelMap = Option<PixelMap>.None
-                return
-            }
-            callback(pixelMap, width, height)
-        }
-        return fut
-    }
 }
 
 let semaphoreImage: Semaphore = Semaphore(50)
