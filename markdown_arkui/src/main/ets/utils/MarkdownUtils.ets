@@ -1267,6 +1267,78 @@ export function getPrismNodes(block: PrismBlock): Array<PrismNode> {
 }
 
 /**
+ * 按行切分高亮块（逐字对齐仓颉侧 MarkdownParseCodeUtil.splitTokensByLines），
+ * fenced/BlockList/Separate三个代码组件共用：
+ * 桥接层（prism_hybrid index.cj）每遇到恰为"\n"的token就addBlock分块并丢弃该token，
+ * 因此传入块的边界恰好各对应一个被消费的换行，必须在块边界处断行；
+ * 无语言代码高亮走 highlightNoLanguageInfo 返回单个整段token（含全部\n），
+ * 含"\n"的节点则按\n逐行切分。两类边界都不处理时相邻行会被拼进同一个Text
+ * （如有语言JS代码首行注释与function行合并）。空行补空格占位、颜色继承，
+ * 使双端渲染结构一致（每行物理代码一个独立Text）。
+ *
+ * @param blocks 桥接层输出的高亮块列表
+ * @return 每行物理代码一个PrismBlock的列表
+ */
+export function splitBlocksByLines(blocks: Array<PrismBlock>): Array<PrismBlock> {
+  if (blocks.length === 0) {
+    // 与仓颉侧 res.size==0 补兜底 token 前的空列表行为对齐：保持空数组，
+    // 让各组件的 rawText 兜底 Text 正常显示，避免渲染出空白行块
+    return blocks
+  }
+  const result: Array<PrismBlock> = new Array<PrismBlock>()
+  let current: PrismBlock = new PrismBlock()
+  let hasNode = false // 当前行是否已有节点（对齐仓颉 current.size == 0 判断）
+  for (let bi = 0; bi < blocks.length; bi++) {
+    const nodes = getPrismNodes(blocks[bi])
+    for (const node of nodes) {
+      if (!node.text.includes('\n')) {
+        current.list.push(node)
+        current.text += node.text
+        hasNode = true
+        continue
+      }
+      const segments = node.text.split('\n')
+      for (let i = 0; i < segments.length; i++) {
+        if (i > 0) {
+          if (!hasNode) {
+            // 空行补空格占位，保证该行Text有行高
+            current.list.push(new PrismNode('', ' ', undefined, undefined))
+            current.text += ' '
+          }
+          result.push(current)
+          current = new PrismBlock()
+          hasNode = false
+        }
+        const seg = segments[i]
+        if (seg.length > 0) {
+          const segNode = new PrismNode(node.types, seg, node.alias, node.color)
+          current.list.push(segNode)
+          current.text += seg
+          hasNode = true
+        }
+      }
+    }
+    if (bi < blocks.length - 1) {
+      // 块边界 = 桥接层消费掉的恰为"\n"的token，视作行边界
+      if (!hasNode) {
+        current.list.push(new PrismNode('', ' ', undefined, undefined))
+        current.text += ' '
+      }
+      result.push(current)
+      current = new PrismBlock()
+      hasNode = false
+    }
+  }
+  if (!hasNode) {
+    // 尾部残余空行（如token以\n结尾）补空格占位
+    current.list.push(new PrismNode('', ' ', undefined, undefined))
+    current.text += ' '
+  }
+  result.push(current)
+  return result
+}
+
+/**
  * 构造内联节点的ForEach key（段落/标题/单元格共用，统一编码）。
  *
  * 与原20+字段模板拼接信息完全等价：所有影响Span重建的字段仍然逐个读取并编码——

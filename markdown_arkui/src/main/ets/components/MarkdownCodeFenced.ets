@@ -4,7 +4,7 @@ import { NodeView } from "../model/NodeView"
 import { CodeBlockTheme } from "../theme/CodeBlockTheme"
 import { CodeLineComponent } from "./MarkdownCodeLine"
 import { CodeTitleComponent } from "./MarkdownCodeTitle"
-import { getPrismNodes } from "../utils/MarkdownUtils"
+import { getPrismNodes, splitBlocksByLines } from "../utils/MarkdownUtils"
 
 /**
  * 围栏代码块控件
@@ -202,63 +202,6 @@ export struct MarkdownCodeFenced {
   }
 
   /**
-   * 按行切分高亮块（逐字对齐仓颉侧 MarkdownParseCodeUtil.splitTokensByLines）：
-   * 无语言代码高亮走 highlightNoLanguageInfo 返回单个整段token（含全部\n），
-   * 桥接层仅对恰为"\n"的token分块，导致整段代码渲染为单个多行Text；
-   * 仓颉侧则按\n逐行切分为每行一个独立Text。两端排版粒度不同会使部分行的
-   * 子像素步进取整出现1px级漂移。本方法将含"\n"的节点按行切分、空行补空格
-   * 占位、颜色继承，使双端渲染结构一致。
-   */
-  private splitBlocksByLines(blocks: Array<PrismBlock>): Array<PrismBlock> {
-    if (blocks.length === 0) {
-      // 与仓颉侧 res.size==0 补兜底 token 前的空列表行为对齐：保持空数组，
-      // 让 rawText 兜底 Text(this.codeText) 正常显示，避免渲染出空白行块
-      return blocks
-    }
-    const result: Array<PrismBlock> = new Array<PrismBlock>()
-    let current: PrismBlock = new PrismBlock()
-    let hasNode = false // 当前行是否已有节点（对齐仓颉 current.size == 0 判断）
-    for (const block of blocks) {
-      const nodes = getPrismNodes(block)
-      for (const node of nodes) {
-        if (!node.text.includes('\n')) {
-          current.list.push(node)
-          current.text += node.text
-          hasNode = true
-          continue
-        }
-        const segments = node.text.split('\n')
-        for (let i = 0; i < segments.length; i++) {
-          if (i > 0) {
-            if (!hasNode) {
-              // 空行补空格占位，保证该行Text有行高
-              current.list.push(new PrismNode('', ' ', undefined, undefined))
-              current.text += ' '
-            }
-            result.push(current)
-            current = new PrismBlock()
-            hasNode = false
-          }
-          const seg = segments[i]
-          if (seg.length > 0) {
-            const segNode = new PrismNode(node.types, seg, node.alias, node.color)
-            current.list.push(segNode)
-            current.text += seg
-            hasNode = true
-          }
-        }
-      }
-    }
-    if (!hasNode) {
-      // 尾部残余空行（如token以\n结尾）补空格占位
-      current.list.push(new PrismNode('', ' ', undefined, undefined))
-      current.text += ' '
-    }
-    result.push(current)
-    return result
-  }
-
-  /**
    * 异步解析代码高亮（codeBlockParserSync=false时使用）
    * 使用.then()回调，不阻塞UI线程
    */
@@ -289,7 +232,7 @@ export struct MarkdownCodeFenced {
           return
         }
         this.defaultFontColor = prismRes.getDefaultFontColor()
-        this.prismBlocks = this.splitBlocksByLines(Array.from(prismRes.getListColor()))
+        this.prismBlocks = splitBlocksByLines(Array.from(prismRes.getListColor()))
         this.appliedVersion = currentVersion
       }).catch((e: Error) => {
         console.error('CodeFenced codeStringToColorString failed: ' + (e instanceof Error ? e.stack : String(e)))
@@ -325,7 +268,7 @@ export struct MarkdownCodeFenced {
         return
       }
       this.defaultFontColor = prismRes.getDefaultFontColor()
-      this.prismBlocks = this.splitBlocksByLines(Array.from(prismRes.getListColor()))
+      this.prismBlocks = splitBlocksByLines(Array.from(prismRes.getListColor()))
       this.appliedVersion = currentVersion
     } catch (e) {
       console.error('CodeFenced codeStringToColorString sync failed: ' + (e instanceof Error ? e.stack : String(e)))

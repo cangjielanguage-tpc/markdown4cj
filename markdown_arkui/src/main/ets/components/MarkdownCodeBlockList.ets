@@ -2,6 +2,7 @@ import { codeStringToColorString, PrismRes } from "@cangjie-tpc/prism_hybrid"
 import { CodeBlockData } from "../model/CodeBlockData"
 import { NodeView } from "../model/NodeView"
 import { CodeBlockTheme } from "../theme/CodeBlockTheme"
+import { splitBlocksByLines } from "../utils/MarkdownUtils"
 import { MarkdownCodeBlockTextItem } from "./MarkdownCodeBlockTextItem"
 import { CodeLineComponent } from "./MarkdownCodeLine"
 import { CodeTitleComponent } from "./MarkdownCodeTitle"
@@ -312,7 +313,9 @@ export struct MarkdownCodeBlockList {
             return
           }
           // 原地修改CodeBlockData属性，@ObjectLink触发子组件刷新（不重建）
-          this.blocksDataList[idx].blocks = Array.from(prismRes.getListColor())
+          // 按行切分对齐仓颉侧splitTokensByLines：桥接块边界=被消费的换行token，
+          // 不切分会把相邻行拼进同一个Text（Span内嵌\n断行），双端排版粒度不一致
+          this.blocksDataList[idx].blocks = splitBlocksByLines(Array.from(prismRes.getListColor()))
           this.blocksDataList[idx].defaultFontColor = prismRes.getDefaultFontColor()
         }).catch((e: Error) => {
           console.error('CodeBlockList codeStringToColorString failed: ' + (e instanceof Error ? e.stack : String(e)))
@@ -367,7 +370,9 @@ export struct MarkdownCodeBlockList {
           continue
         }
         // 原地修改CodeBlockData属性，@ObjectLink触发子组件刷新（不重建）
-        this.blocksDataList[idx].blocks = Array.from(prismRes.getListColor())
+        // 按行切分对齐仓颉侧splitTokensByLines：桥接块边界=被消费的换行token，
+        // 不切分会把相邻行拼进同一个Text（Span内嵌\n断行），双端排版粒度不一致
+        this.blocksDataList[idx].blocks = splitBlocksByLines(Array.from(prismRes.getListColor()))
         this.blocksDataList[idx].defaultFontColor = prismRes.getDefaultFontColor()
       } catch (e) {
         console.error('CodeBlockList parseChangedCodeSync failed: ' + (e instanceof Error ? e.stack : String(e)))

@@ -2,7 +2,7 @@ import { codeStringToColorString, PrismBlock, PrismNode, PrismRes } from "@cangj
 import { NodeView } from "../model/NodeView"
 import { CodeBlockTheme } from "../theme/CodeBlockTheme"
 import { CodeTitleComponent } from "./MarkdownCodeTitle"
-import { getPrismNodes } from "../utils/MarkdownUtils"
+import { getPrismNodes, splitBlocksByLines } from "../utils/MarkdownUtils"
 
 /**
  * 单独代码块控件
@@ -270,7 +270,9 @@ export struct MarkdownCodeSeparate {
           return
         }
         this.defaultFontColor = prismRes.getDefaultFontColor()
-        this.prismBlocks = Array.from(prismRes.getListColor())
+        // 按行切分对齐仓颉侧splitTokensByLines：桥接块边界=被消费的换行token，
+        // 不切分会把相邻行拼进同一个Text（Span内嵌\n断行），双端排版粒度不一致
+        this.prismBlocks = splitBlocksByLines(Array.from(prismRes.getListColor()))
         this.appliedVersion = currentVersion
         this.scrollChatIfAtBottom()
       }).catch((e: Error) => {
@@ -306,7 +308,9 @@ export struct MarkdownCodeSeparate {
         return
       }
       this.defaultFontColor = prismRes.getDefaultFontColor()
-      this.prismBlocks = Array.from(prismRes.getListColor())
+      // 按行切分对齐仓颉侧splitTokensByLines：桥接块边界=被消费的换行token，
+      // 不切分会把相邻行拼进同一个Text（Span内嵌\n断行），双端排版粒度不一致
+      this.prismBlocks = splitBlocksByLines(Array.from(prismRes.getListColor()))
       this.appliedVersion = currentVersion
       this.scrollChatIfAtBottom()
     } catch (e) {
