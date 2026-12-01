@@ -1474,7 +1474,8 @@ func getLinkString(stringClass: StringClass, commonmarkNode: CommonmarkNode): St
                     } else if (nodeType == "LatexMathNode") {
                         stringClass.addString((commonmarkChildrenNode as LatexMathNode)().latex)
                     } else {
-                        stringClass.addString(getLinkString(stringClass, commonmarkChildrenNode))
+                        // 递归子节点使用独立累加器：共享stringClass会被递归内部写入一次，再把返回值addString会二次累加（图片链接alt文本重复问题）
+                        stringClass.addString(getLinkString(StringClass(), commonmarkChildrenNode))
                     }
             }
         )
