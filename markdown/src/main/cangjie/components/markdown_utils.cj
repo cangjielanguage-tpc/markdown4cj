@@ -1927,7 +1927,10 @@ func parsePicStyle(picStyle: ArrayList<String>): PicStyleObj {
                 }
             } else if (style.size > 15 && style[..15] == ":border-radius=") {
                 let value = style[15..]
-                if (value[value.size - 2..] == "px") {
+                if (value.size <= 1) {
+                    // 单字符数值（如 border-radius:0），先于 px 后缀切片判断，避免 size-2 负下标越界被空catch吞掉导致圆角丢失
+                    picStyleObj.borderRadius = Int64.parse(value).vp
+                } else if (value[value.size - 2..] == "px") {
                     picStyleObj.borderRadius = Int64.parse(value[..value.size - 2]).px
                 } else {
                     picStyleObj.borderRadius = Int64.parse(value).vp
