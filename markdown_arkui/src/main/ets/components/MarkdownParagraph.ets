@@ -785,9 +785,141 @@ export struct MarkdownParagraph {
     } else if (item.nodeType === "Link" || item.nodeType === "HeadLink") {
       if ((item.isBulletList || item.isOrderedList || item.isQuote || item.isDescList) && this.isSingleLinkNode() && !this.theme.linkTheme.linkListIsIcon) {
         Span(item.nodeText)
-          .fontColor(this.theme.linkTheme.linkTextFontColor)
-          .fontSize(this.theme.paragraphTheme.paragraphTextFontSize)
+          .fontFamily(spanFontFamily(
+            item,
+            this.theme.subTheme,
+            this.theme.supTheme,
+            this.theme.inlineCodeTheme,
+            this.theme.boldTheme,
+            this.theme.italicTheme,
+            this.theme.strikethroughTheme,
+            this.theme.highlightTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme,
+            this.theme.headingTheme,
+            this.theme.tableTheme,
+            this.theme.paragraphTheme
+          ))
+          .fontSize(spanFontSize(
+            item,
+            this.theme.subTheme,
+            this.theme.supTheme,
+            this.theme.inlineCodeTheme,
+            this.theme.boldTheme,
+            this.theme.italicTheme,
+            this.theme.strikethroughTheme,
+            this.theme.highlightTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme,
+            this.theme.headingTheme,
+            this.theme.tableTheme,
+            this.theme.paragraphTheme
+          ))
+          .fontWeight(spanFontWeight(
+            item,
+            false,
+            this.theme.subTheme,
+            this.theme.supTheme,
+            this.theme.inlineCodeTheme,
+            this.theme.boldTheme,
+            this.theme.italicTheme,
+            this.theme.strikethroughTheme,
+            this.theme.highlightTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme,
+            this.theme.headingTheme,
+            this.theme.tableTheme,
+            this.theme.paragraphTheme,
+            this.theme.definitionListTheme
+          ))
+          .fontStyle(spanFontStyle(
+            item,
+            this.theme.subTheme,
+            this.theme.supTheme,
+            this.theme.inlineCodeTheme,
+            this.theme.boldTheme,
+            this.theme.strikethroughTheme,
+            this.theme.highlightTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme,
+            this.theme.headingTheme,
+            this.theme.tableTheme,
+            this.theme.paragraphTheme,
+            this.theme.definitionListTheme
+          ))
+          .fontColor(spanFontColor(
+            item,
+            this.theme.subTheme,
+            this.theme.supTheme,
+            this.theme.inlineCodeTheme,
+            this.theme.boldTheme,
+            this.theme.italicTheme,
+            this.theme.strikethroughTheme,
+            this.theme.highlightTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme,
+            this.theme.headingTheme,
+            this.theme.tableTheme,
+            this.theme.paragraphTheme
+          ))
+          .letterSpacing(spanLetterSpacing(
+            item,
+            this.theme.subTheme,
+            this.theme.supTheme,
+            this.theme.inlineCodeTheme,
+            this.theme.boldTheme,
+            this.theme.italicTheme,
+            this.theme.strikethroughTheme,
+            this.theme.highlightTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme,
+            this.theme.headingTheme,
+            this.theme.tableTheme,
+            this.theme.paragraphTheme
+          ))
+          .decoration(spanDecoration(
+            item,
+            this.theme.strikethroughTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme
+          ))
+          .textBackgroundStyle(spanBackgroundColor(
+            item,
+            this.theme.inlineCodeTheme,
+            this.theme.highlightTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme
+          ))
+          .lineHeight(spanLineHeight(
+            item,
+            this.theme.inlineCodeTheme,
+            this.theme.boldTheme,
+            this.theme.italicTheme,
+            this.theme.strikethroughTheme,
+            this.theme.highlightTheme,
+            this.theme.htmlUnderlineTheme,
+            this.theme.linkTheme,
+            this.theme.footnoteRefTheme,
+            this.theme.headingTheme,
+            this.theme.tableTheme,
+            this.theme.paragraphTheme
+          ))
           .onClick(() => {
+            if (item.footnoteID !== undefined) {
+              this.footnoteCallback?.(item.footnoteID)
+              return
+            }
+            if (item.headLinkIndex !== undefined) {
+              this.tocCallback?.(item.headLinkIndex)
+              return
+            }
             if (item.linkUrl !== undefined) {
               this.linkCallback?.(item.linkUrl)
             }
@@ -799,6 +931,8 @@ export struct MarkdownParagraph {
           ImageSpan(item.linkIconPixelMap)
             .width(px2vp(item.linkIconWidth))
             .height(px2vp(item.linkIconHeight))
+            .objectFit(ImageFit.Contain)
+            .constraintSize({ maxWidth: '100%' })
             .verticalAlign(ImageSpanAlignment.CENTER)
             .margin({
               left: this.getLinkIconMargin(item),
@@ -811,8 +945,104 @@ export struct MarkdownParagraph {
             })
         } else {
           Span(item.nodeText)
-            .fontColor(this.theme.linkTheme.linkTextFontColor)
-            .fontSize(this.theme.paragraphTheme.paragraphTextFontSize)
+            .fontFamily(spanFontFamily(
+              item,
+              this.theme.subTheme,
+              this.theme.supTheme,
+              this.theme.inlineCodeTheme,
+              this.theme.boldTheme,
+              this.theme.italicTheme,
+              this.theme.strikethroughTheme,
+              this.theme.highlightTheme,
+              this.theme.htmlUnderlineTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme,
+              this.theme.headingTheme,
+              this.theme.tableTheme,
+              this.theme.paragraphTheme
+            ))
+            .fontSize(spanFontSize(
+              item,
+              this.theme.subTheme,
+              this.theme.supTheme,
+              this.theme.inlineCodeTheme,
+              this.theme.boldTheme,
+              this.theme.italicTheme,
+              this.theme.strikethroughTheme,
+              this.theme.highlightTheme,
+              this.theme.htmlUnderlineTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme,
+              this.theme.headingTheme,
+              this.theme.tableTheme,
+              this.theme.paragraphTheme
+            ))
+            .fontWeight(spanFontWeight(
+              item,
+              false,
+              this.theme.subTheme,
+              this.theme.supTheme,
+              this.theme.inlineCodeTheme,
+              this.theme.boldTheme,
+              this.theme.italicTheme,
+              this.theme.strikethroughTheme,
+              this.theme.highlightTheme,
+              this.theme.htmlUnderlineTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme,
+              this.theme.headingTheme,
+              this.theme.tableTheme,
+              this.theme.paragraphTheme,
+              this.theme.definitionListTheme
+            ))
+            .fontStyle(spanFontStyle(
+              item,
+              this.theme.subTheme,
+              this.theme.supTheme,
+              this.theme.inlineCodeTheme,
+              this.theme.boldTheme,
+              this.theme.strikethroughTheme,
+              this.theme.highlightTheme,
+              this.theme.htmlUnderlineTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme,
+              this.theme.headingTheme,
+              this.theme.tableTheme,
+              this.theme.paragraphTheme,
+              this.theme.definitionListTheme
+            ))
+            .fontColor(spanFontColor(
+              item,
+              this.theme.subTheme,
+              this.theme.supTheme,
+              this.theme.inlineCodeTheme,
+              this.theme.boldTheme,
+              this.theme.italicTheme,
+              this.theme.strikethroughTheme,
+              this.theme.highlightTheme,
+              this.theme.htmlUnderlineTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme,
+              this.theme.headingTheme,
+              this.theme.tableTheme,
+              this.theme.paragraphTheme
+            ))
+            .letterSpacing(spanLetterSpacing(
+              item,
+              this.theme.subTheme,
+              this.theme.supTheme,
+              this.theme.inlineCodeTheme,
+              this.theme.boldTheme,
+              this.theme.italicTheme,
+              this.theme.strikethroughTheme,
+              this.theme.highlightTheme,
+              this.theme.htmlUnderlineTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme,
+              this.theme.headingTheme,
+              this.theme.tableTheme,
+              this.theme.paragraphTheme
+            ))
             .decoration(spanDecoration(
               item,
               this.theme.strikethroughTheme,
@@ -820,7 +1050,36 @@ export struct MarkdownParagraph {
               this.theme.linkTheme,
               this.theme.footnoteRefTheme
             ))
+            .textBackgroundStyle(spanBackgroundColor(
+              item,
+              this.theme.inlineCodeTheme,
+              this.theme.highlightTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme
+            ))
+            .lineHeight(spanLineHeight(
+              item,
+              this.theme.inlineCodeTheme,
+              this.theme.boldTheme,
+              this.theme.italicTheme,
+              this.theme.strikethroughTheme,
+              this.theme.highlightTheme,
+              this.theme.htmlUnderlineTheme,
+              this.theme.linkTheme,
+              this.theme.footnoteRefTheme,
+              this.theme.headingTheme,
+              this.theme.tableTheme,
+              this.theme.paragraphTheme
+            ))
             .onClick(() => {
+              if (item.footnoteID !== undefined) {
+                this.footnoteCallback?.(item.footnoteID)
+                return
+              }
+              if (item.headLinkIndex !== undefined) {
+                this.tocCallback?.(item.headLinkIndex)
+                return
+              }
               if (item.linkUrl !== undefined) {
                 this.linkCallback?.(item.linkUrl)
               }
