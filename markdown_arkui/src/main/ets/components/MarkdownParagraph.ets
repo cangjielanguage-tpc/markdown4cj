@@ -378,9 +378,10 @@ export struct MarkdownParagraph {
             (item: NodeView, index: number) => {
               // 纯函数key：不在keygen里做textContent累加等副作用（框架每次diff都会重跑keygen，
               // 副作用会导致文本重复累加与O(n²)字符串拷贝）。文本内容改为使用点惰性计算buildTextContent()
-              // key改用共享位打包编码（MarkdownUtils.buildInlineItemKey）：字段信息与原20+字段模板等价
+              // key追加componentWidth：控件宽度变化（首次布局收敛/旋转/分屏）时item重建，
+              // 公式与图片的显示尺寸按新宽度重算（与仓颉key含控件宽度对齐）
               return buildInlineItemKey(index, item, true,
-                this.theme.linkTheme.linkCircleIconMargin, this.theme.linkTheme.linkRectIconMargin, this.theme.linkTheme.linkRectToolIconMargin)
+                this.theme.linkTheme.linkCircleIconMargin, this.theme.linkTheme.linkRectIconMargin, this.theme.linkTheme.linkRectToolIconMargin) + '-' + this.componentWidth
             }
           )
         }

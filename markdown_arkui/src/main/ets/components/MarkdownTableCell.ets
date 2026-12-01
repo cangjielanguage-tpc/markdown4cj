@@ -491,9 +491,9 @@ export struct MarkdownTableCell {
         },
         (item: NodeView, index: number) => {
           // 纯函数key：不在keygen里做textContent累加等副作用。文本内容改为使用点惰性计算buildTextContent()
-          // key改用共享位打包编码（MarkdownUtils.buildInlineItemKey）：字段信息与原20+字段模板等价
+          // key追加componentWidth：控件宽度/列宽收敛后item重建，公式与图片按新宽度重算显示尺寸
           return buildInlineItemKey(index, item, true,
-            this.linkTheme.linkCircleIconMargin, this.linkTheme.linkRectIconMargin, this.linkTheme.linkRectToolIconMargin)
+            this.linkTheme.linkCircleIconMargin, this.linkTheme.linkRectIconMargin, this.linkTheme.linkRectToolIconMargin) + '-' + this.componentWidth
         }
       )
     }
@@ -584,9 +584,9 @@ export struct MarkdownTableCell {
                 },
                 (itemNodeView: NodeView, index: number) => {
                   // 纯函数key：不在keygen里做textContent累加等副作用
-                  // 嵌套格keygen不含8个样式flag（withStyleFlags=false），其余字段与原模板等价
+                  // key追加componentWidth：控件宽度/列宽收敛后item重建，公式与图片按新宽度重算显示尺寸
                   return buildInlineItemKey(index, itemNodeView, false,
-                    this.linkTheme.linkCircleIconMargin, this.linkTheme.linkRectIconMargin, this.linkTheme.linkRectToolIconMargin)
+                    this.linkTheme.linkCircleIconMargin, this.linkTheme.linkRectIconMargin, this.linkTheme.linkRectToolIconMargin) + '-' + this.componentWidth
                 }
               )
             }
