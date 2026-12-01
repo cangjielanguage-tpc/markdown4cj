@@ -1684,8 +1684,8 @@ export struct MarkdownHeading {
     const capturedNodeText: string = item.nodeText
     const strLatexMath: string = this.latexStrCallback(capturedNodeText)
     const textSize: number = vp2px(this.theme.latexMathTheme.latexMathTextSize)
-    const textColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathTextColor)
-    const bgColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathBackgroundColor)
+    const textColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathTextColor, getContext(this).resourceManager)
+    const bgColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathBackgroundColor, getContext(this).resourceManager)
     const colorFormat: LatexMathColorFormat = this.theme.latexMathTheme.latexMathColorFormat === 0
       ? LatexMathColorFormat.COLOR_FORMAT_RGB_565
       : LatexMathColorFormat.COLOR_FORMAT_BGRA_8888

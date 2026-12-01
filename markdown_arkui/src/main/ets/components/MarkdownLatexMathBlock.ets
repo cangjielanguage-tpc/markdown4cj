@@ -160,8 +160,8 @@ export struct MarkdownLatexMathBlock {
     this.isParserEnd = false
     const strLatexMath: string = this.latexStrCallback(this.latexMathBlockStr)
     const textSize: number = fp2px(this.latexMathTheme.latexMathTextSize)
-    const textColor: number = resourceColorToNumber(this.latexMathTheme.latexMathTextColor)
-    const bgColor: number = resourceColorToNumber(this.latexMathTheme.latexMathBackgroundColor)
+    const textColor: number = resourceColorToNumber(this.latexMathTheme.latexMathTextColor, getContext(this).resourceManager)
+    const bgColor: number = resourceColorToNumber(this.latexMathTheme.latexMathBackgroundColor, getContext(this).resourceManager)
     const colorFormat: LatexMathColorFormat = this.latexMathTheme.latexMathColorFormat === 0
       ? LatexMathColorFormat.COLOR_FORMAT_RGB_565
       : LatexMathColorFormat.COLOR_FORMAT_BGRA_8888

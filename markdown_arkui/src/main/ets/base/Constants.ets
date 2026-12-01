@@ -1,3 +1,5 @@
+import { resourceManager } from '@kit.LocalizationKit'
+
 export const COLOR_WHITE: ResourceColor = Color.White
 
 export const COLOR_RED: ResourceColor = Color.Red
@@ -410,11 +412,73 @@ export function isBorderRadiuses(obj: Object): boolean {
 }
 
 /**
- * ResourceColor转number
+ * Color枚举标准色值表
+ * Color枚举运行时是0~10的小整数，与ARGB数值在运行时无法区分，
+ * latex位图渲染链需要ARGB数值，因此除0外统一按ArkUI Color枚举色表转为不透明ARGB
  */
-export function resourceColorToNumber(color: ResourceColor): number {
+const COLOR_ENUM_ARGB_TABLE: number[] = [
+  0xFFFFFFFF, // Color.White
+  0xFF000000, // Color.Black
+  0xFF0000FF, // Color.Blue
+  0xFFA52A2A, // Color.Brown
+  0xFF808080, // Color.Gray
+  0xFF008000, // Color.Green
+  0xFF808080, // Color.Grey
+  0xFFFFA500, // Color.Orange
+  0xFFFFC0CB, // Color.Pink
+  0xFFFF0000, // Color.Red
+  0xFFFFFF00, // Color.Yellow
+]
+
+/**
+ * 十六进制颜色字符串转ARGB数值，仅支持'#RRGGBB'与'#AARRGGBB'，'transparent'转透明
+ */
+function colorStrToNumber(color: string): number {
+  const hex = color.trim()
+  if (hex === 'transparent') {
+    return 0x00000000
+  }
+  if (!hex.startsWith('#')) {
+    return NUM_FF000000
+  }
+  const digits = hex.substring(1)
+  if (digits.length !== 6 && digits.length !== 8) {
+    return NUM_FF000000
+  }
+  const value = parseInt(digits, 16)
+  if (Number.isNaN(value)) {
+    return NUM_FF000000
+  }
+  // '#RRGGBB'按ArkUI语义补不透明alpha
+  return digits.length === 6 ? (0xFF000000 | value) : value
+}
+
+/**
+ * ResourceColor转number
+ * 用于latex公式位图渲染：Color枚举按标准色表转ARGB；数值原样返回（0x00000000合法透明色，
+ * 与Color.White=0冲突，优先保留透明语义）；'#RRGGBB'/'#AARRGGBB'字符串解析为ARGB；
+ * Resource类型经resourceManager按当前深浅色模式解析（需传入rm，未传或解析失败回退不透明黑色）；
+ * 其余类型回退不透明黑色
+ */
+export function resourceColorToNumber(color: ResourceColor, rm?: resourceManager.ResourceManager): number {
   if (typeof color === 'number') {
+    if (Number.isInteger(color) && color >= 1 && color <= 10) {
+      return COLOR_ENUM_ARGB_TABLE[color]
+    }
     return color
+  }
+  if (typeof color === 'string') {
+    return colorStrToNumber(color)
+  }
+  if (typeof color === 'object' && color !== null && typeof (color as Resource).id === 'number') {
+    if (rm !== undefined) {
+      try {
+        return rm.getColorSync(color as Resource)
+      } catch (e) {
+        return NUM_FF000000
+      }
+    }
+    return NUM_FF000000
   }
   return NUM_FF000000
 }
