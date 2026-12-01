@@ -328,7 +328,6 @@ class MarkdownHeadingComponent {
                 markdownSpanListComponent(
                     headingNodeViewList,
                     headingMarkdownConfiguration,
-                    headingComponentWidth,
                     Option<(Int64) -> Unit>.None,
                     headingImageCallback,
                     headingFootnoteCallback
@@ -371,7 +370,6 @@ class MarkdownHeadingComponent {
      *
      * @param spanListNodeViewList NodeView列表
      * @param spanListMarkdownConfiguration markdown配置
-     * @param spanListComponentWidth 最大宽度
      * @param spanListTocListOnClick TOC点击事件
      * @param spanListImageCallback 图片点击事件
      * @param spanListFootnoteCallback 脚注点击事件
@@ -380,7 +378,6 @@ class MarkdownHeadingComponent {
     func markdownSpanListComponent(
         spanListNodeViewList: ObservedArrayList<NodeView>,
         spanListMarkdownConfiguration: MarkdownConfiguration,
-        spanListComponentWidth: Float64,
         spanListTocListOnClick: ?(Int64) -> Unit,
         spanListImageCallback: (String) -> Unit,
         spanListFootnoteCallback: (String) -> Unit
@@ -399,7 +396,9 @@ class MarkdownHeadingComponent {
                     )
                 } else if (spanListNodeView.nodeType == "LatexMathNode") {
                     // 数学公式
-                    spanLatexMathComponent(spanListNodeView, spanListMarkdownConfiguration, Option<Float64>.None, spanListComponentWidth)
+                    // 宽度直接读@Prop成员headingComponentWidth：@Builder值参数首次调用后不再刷新，
+                    // 会导致item/key停留在标题创建时的宽度，必须读状态成员才能随onSizeChange更新
+                    spanLatexMathComponent(spanListNodeView, spanListMarkdownConfiguration, Option<Float64>.None, headingComponentWidth)
                 } else if (spanListNodeView.nodeType == "SoftLineBreak") {
                     // 软换行
                     Span(spanSoftLineBreak(spanListMarkdownConfiguration.markdownTheme.globalTheme.isLineBreak))
@@ -430,7 +429,7 @@ class MarkdownHeadingComponent {
                     spanImageComponent(
                         spanListNodeView,
                         spanListMarkdownConfiguration,
-                        spanListComponentWidth,
+                        headingComponentWidth,
                         spanListImageCallback,
                         Option<(Float64) -> Unit>.None,
                         Option<Float64>.None,
@@ -444,7 +443,8 @@ class MarkdownHeadingComponent {
             keyGeneratorFunc: {
                 spanListNodeView: NodeView, idx: Int64 =>
                     // contentHash变化触发item重建（新节点重新解析），spanRenderVersion变化触发异步资源写回后的重建
-                    "${idx}-${spanListNodeView.nodeHash}-${spanListNodeView.contentHash}-${spanListNodeView.spanRenderVersion}"
+                    // headingComponentWidth变化触发重建：控件宽度收敛为真实宽度后，公式/图片按新宽度重算
+                    "${idx}-${spanListNodeView.nodeHash}-${spanListNodeView.contentHash}-${spanListNodeView.spanRenderVersion}-${headingComponentWidth}"
             }
         )
     }

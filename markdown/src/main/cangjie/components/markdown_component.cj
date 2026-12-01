@@ -62,7 +62,6 @@ public class MarkdownComponent {
     var blockImageCardComponent: (String, String, String) -> Unit = CustomBlockImageBuilder  //自定义卡片布局块级图片
     @BuilderParam
     var blockLinkCardComponent: (String, String, String) -> Unit = CustomBlockLinkBuilder  //自定义卡片布局行内链接
-    let screenWidth: Int32 = getDefaultDisplaySync().width // 屏幕宽度 - 单位px
     @State
     var componentWidth: Float64 = 0.0 // 控件宽度 - 单位vp
     @State
@@ -96,8 +95,9 @@ public class MarkdownComponent {
             markdownConfiguration.markdownTheme.prismTheme = PrismThemeDefault.create()
         }
         incBase = IncreaseParserV2(markdownPlugin) // 加载插件
-        componentWidth = px2vp(Float64(screenWidth).px).getOrThrow().value // 默认控件宽度等于屏幕宽度
-        tableBlockComponentWidth = componentWidth // 表格总宽度等于屏幕宽度
+        // 控件宽度初值保持0，不预设屏幕宽：与ArkUI一致，宽度必须由根List的onSizeChange给出真实值。
+        // 若预设屏幕宽，首次进入页面时会在该伪有效宽度上渲染公式/图片并固化到ForEach item，
+        // 待onSizeChange收敛到真实宽度后（第二次进入才正常）造成两次显示不一致。
         // 表格吸顶初始化
         if (markdownConfiguration.markdownTheme.tableTheme.tableStickyHeader) {
             stickyHolder.setEnabled(true)

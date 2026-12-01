@@ -245,7 +245,6 @@ class MarkdownTableBlockCellComponent {
                                     markdownSpanListComponent(
                                         ObservedArrayList(spanListNodeView.children),
                                         tableBlockCellMarkdownConfiguration,
-                                        tableBlockCellComponentWidth,
                                         Option<(Int64) -> Unit>.None,
                                         tableBlockCellImageCallback,
                                         tableBlockCellFootnoteCallback
@@ -287,7 +286,6 @@ class MarkdownTableBlockCellComponent {
                 markdownSpanListComponent(
                     tableBlockCellNodeViewList,
                     tableBlockCellMarkdownConfiguration,
-                    tableBlockCellComponentWidth,
                     Option<(Int64) -> Unit>.None,
                     tableBlockCellImageCallback,
                     tableBlockCellFootnoteCallback
@@ -317,7 +315,6 @@ class MarkdownTableBlockCellComponent {
                 markdownSpanListComponent(
                     tableBlockCellNodeViewList,
                     tableBlockCellMarkdownConfiguration,
-                    tableBlockCellComponentWidth,
                     Option<(Int64) -> Unit>.None,
                     tableBlockCellImageCallback,
                     tableBlockCellFootnoteCallback
@@ -358,7 +355,6 @@ class MarkdownTableBlockCellComponent {
     func markdownSpanListComponent(
         spanListNodeViewList: ObservedArrayList<NodeView>,
         spanListMarkdownConfiguration: MarkdownConfiguration,
-        spanListComponentWidth: Float64,
         spanListTocListOnClick: ?(Int64) -> Unit,
         spanListImageCallback: (String) -> Unit,
         spanListFootnoteCallback: (String) -> Unit
@@ -376,11 +372,13 @@ class MarkdownTableBlockCellComponent {
                     )
                 } else if (spanListNodeView.nodeType == "LatexMathNode") {
                     // 数学公式（单元格最大宽度约束：公式图片超宽时等比缩小，防止溢出单元格）
+                    // 宽度直接读@Prop成员tableBlockCellComponentWidth：@Builder值参数首次调用后不再刷新，
+                    // 列宽变化时公式/图片显示宽度会停留在单元格创建时的旧值
                     spanLatexMathComponent(
                         spanListNodeView,
                         spanListMarkdownConfiguration,
                         Option<Float64>.Some(spanCellContentMaxWidth()),
-                        spanListComponentWidth
+                        tableBlockCellComponentWidth
                     )
                 } else if (spanListNodeView.nodeType == "SoftLineBreak") {
                     Span(spanSoftLineBreak(spanListMarkdownConfiguration.markdownTheme.globalTheme.isLineBreak))
@@ -399,7 +397,7 @@ class MarkdownTableBlockCellComponent {
                     spanImageComponent(
                         spanListNodeView,
                         spanListMarkdownConfiguration,
-                        spanListComponentWidth,
+                        tableBlockCellComponentWidth,
                         spanListImageCallback,
                         // 图片加载完成后记录imageFallback，防止列宽收缩到图片宽度以下
                         Option<(Float64) -> Unit>.Some({ width: Float64 =>
@@ -417,7 +415,8 @@ class MarkdownTableBlockCellComponent {
             keyGeneratorFunc: {
                 spanListNodeView: NodeView, idx: Int64 =>
                     // contentHash变化触发item重建（新节点重新解析），spanRenderVersion变化触发异步资源写回后的重建
-                    "${idx}-${spanListNodeView.nodeHash}-${spanListNodeView.contentHash}-${spanListNodeView.spanRenderVersion}"
+                    // 单元格宽度/可用内容宽度变化触发重建：列宽测量收敛后，公式/图片按新宽度重算显示尺寸
+                    "${idx}-${spanListNodeView.nodeHash}-${spanListNodeView.contentHash}-${spanListNodeView.spanRenderVersion}-${tableBlockCellComponentWidth}-${spanCellContentMaxWidth()}"
             }
         )
     }
