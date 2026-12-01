@@ -184,17 +184,11 @@ class MarkdownParseLatexUtil {
                             return
                         }
                         if (let Some(p) <- pixelMap) {
+                            // 位图原生直出，不做生成期缩放；显示宽高由spanLatexRenderWidth/Height
+                            // 按控件宽度等比计算，与ArkUI显示期缩放保持同构
                             var size: Size = p.getImageInfo().size
-                            var sizeWidth: Float64 = Float64(size.width)
-                            var sizeHeight: Float64 = Float64(size.height)
-                            var aspectRatio: Float64 = sizeHeight / sizeWidth
-                            width = if (componentWidth > sizeWidth) {
-                                sizeWidth
-                            } else {
-                                componentWidth
-                            }
-                            height = width() * aspectRatio
-                            p.scale(Float32(width() / sizeWidth), Float32(height() / sizeHeight))
+                            width = Float64(size.width)
+                            height = Float64(size.height)
                         }
                     }
                 } catch (e: Exception) {

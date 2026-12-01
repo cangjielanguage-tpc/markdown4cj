@@ -634,10 +634,11 @@ func spanLatexDefaultTextComponent(
 }
 
 /**
- * 行内数学公式ImageSpan显示宽度上限 - 单位vp（表格单元格场景）
- * 取单元格内容区可用宽度与控件宽度中较小者，确保公式完整落在内容区内（对齐ArkUI latexSpanMaxWidth）
+ * 行内数学公式ImageSpan显示宽度上限 - 单位vp
+ * 表格单元格场景取单元格内容区可用宽度，非表格场景取控件宽度，
+ * 与控件宽度取较小者，确保公式完整落在内容区内（对齐ArkUI latexSpanWidth的componentWidth基准）
  *
- * @param spanLatexMaxCellWidth 表格单元格内容区可用宽度（已扣除左右内边距） - 单位vp
+ * @param spanLatexMaxCellWidth 表格单元格内容区可用宽度（已扣除左右内边距） - 单位vp（非表格场景传None）
  * @param spanLatexMaxComponentWidth 控件宽度 - 单位vp
  * @param spanLatexMaxConfiguration markdown配置（预留）
  */
@@ -645,6 +646,10 @@ func spanLatexMaxWidth(spanLatexMaxCellWidth: ?Float64, spanLatexMaxComponentWid
     var maxWidth = 0.0
     if (let Some(cellMaxWidth) <- spanLatexMaxCellWidth) {
         maxWidth = cellMaxWidth
+    }
+    if (maxWidth <= 0.0) {
+        // 非表格场景：行内公式宽度上限取控件宽度（对齐ArkUI latexSpanWidth）
+        maxWidth = spanLatexMaxComponentWidth
     }
     if (maxWidth <= 0.0) {
         return 0.0
