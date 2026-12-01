@@ -984,7 +984,8 @@ function applyStyleProp(prop: string, picStyleObj: PicStyleObj): void {
     if (value.endsWith('px')) {
       const num = Number.parseFloat(value.substring(0, value.length - 2))
       if (!Number.isNaN(num)) {
-        picStyleObj.borderRadius = num
+        // px按物理像素换算成vp，对齐仓颉侧 .px 口径（此前漏换算导致50px被当50vp用，圆角被截成半圆）
+        picStyleObj.borderRadius = px2vp(num)
       }
     } else {
       const num = Number.parseFloat(value)
