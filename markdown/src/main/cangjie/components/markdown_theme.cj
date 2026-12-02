@@ -1513,6 +1513,9 @@ public class MarkdownTheme {
     public func setOrderedListItemPrefixBold(orderedListItemPrefixBold: Bool): MarkdownTheme {
         if (orderedListItemPrefixBold) {
             this.orderedListTheme.orderedListMarkerTextFontWeight = FontWeight.W600
+        } else {
+            // 对齐ArkUI侧同名字setter：不加粗时还原Normal字重
+            this.orderedListTheme.orderedListMarkerTextFontWeight = FontWeight.Normal
         }
         return this
     }
