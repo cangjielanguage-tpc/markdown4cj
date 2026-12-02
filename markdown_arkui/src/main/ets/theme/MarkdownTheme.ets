@@ -1486,7 +1486,9 @@ export class MarkdownTheme {
    */
   setOrderedListItemPrefixBold(orderedListItemPrefixBold: boolean): MarkdownTheme {
     if (orderedListItemPrefixBold) {
-      this.orderedListTheme.setOrderedListMarkerTextFontWeight(FontWeight.Bold)
+      // 对齐仓颉侧同名字setter：加粗使用600字重（Bold=700会导致编号字形宽于仓颉，正文排布整体偏移）
+      // ArkTS FontWeight 枚举无W600，以数字字重600等价对齐仓颉 FontWeight.W600
+      this.orderedListTheme.setOrderedListMarkerTextFontWeight(600)
     } else {
       this.orderedListTheme.setOrderedListMarkerTextFontWeight(FontWeight.Normal)
     }
