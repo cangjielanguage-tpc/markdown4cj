@@ -311,7 +311,8 @@ function canReuseLeafNode(
  * 应用 StyleImage 的样式属性到 NodeView
  */
 function applyStyleImageProps(view: NodeView, imageStyles: Array<string> | undefined | null): void {
-  const picStyle = parsePicStyle(imageStyles)
+  // parsePicStyle入参不含null，null与undefined同样按未设置处理
+  const picStyle = parsePicStyle(imageStyles ?? undefined)
   // 对齐仓颉 node_view.cj：整体赋值（无条件覆盖）。
   // 复用路径上节点样式可能变化（如 50% 改为普通宽度），若"有值才写"会残留旧percent，
   // 而helper对percent优先取用，残留会导致渲染错值；width/percent互斥由解析结果保证
