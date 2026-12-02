@@ -2,7 +2,8 @@ import { image } from "@kit.ImageKit"
 import { NodeView } from "../model/NodeView"
 import { ImageTheme } from "../theme/ImageTheme"
 import {
-  imageUrlHandle, imageWidthAndHeight
+  imageUrlHandle, imageWidthAndHeight, imageStyleWidthPx, imageStyleHeightPx, imageMaxHeightConstraint,
+  imageMaxWidthConstraint
 } from "../utils/MarkdownUtils"
 
 /**
@@ -73,9 +74,9 @@ export struct MarkdownImageBlock {
       effectiveWidth,
       this.item.imageNaturalWidth,
       this.item.imageNaturalHeight,
-      (this.item.imageStyleWidth !== undefined ? vp2px(this.item.imageStyleWidth) : undefined) ??
+      imageStyleWidthPx(this.item, vp2px(effectiveWidth)) ??
       (this.imageTheme.imageWidth !== undefined ? vp2px(this.imageTheme.imageWidth) : undefined),
-      (this.item.imageStyleHeight !== undefined ? vp2px(this.item.imageStyleHeight) : undefined) ??
+      imageStyleHeightPx(this.item, vp2px(effectiveWidth)) ??
       (this.imageTheme.imageHeight !== undefined ? vp2px(this.imageTheme.imageHeight) : undefined),
       this.imageTheme.imageMaxWidth,
       this.imageTheme.imageMaxHeight,
@@ -113,9 +114,9 @@ export struct MarkdownImageBlock {
       effectiveWidth,
       rawWidth,
       rawHeight,
-      (this.item.imageStyleWidth !== undefined ? vp2px(this.item.imageStyleWidth) : undefined) ??
+      imageStyleWidthPx(this.item, vp2px(effectiveWidth)) ??
       (this.imageTheme.imageWidth !== undefined ? vp2px(this.imageTheme.imageWidth) : undefined),
-      (this.item.imageStyleHeight !== undefined ? vp2px(this.item.imageStyleHeight) : undefined) ??
+      imageStyleHeightPx(this.item, vp2px(effectiveWidth)) ??
       (this.imageTheme.imageHeight !== undefined ? vp2px(this.imageTheme.imageHeight) : undefined),
       this.imageTheme.imageMaxWidth,
       this.imageTheme.imageMaxHeight,
@@ -170,8 +171,8 @@ export struct MarkdownImageBlock {
             .objectFit(this.imageTheme.imageFitType)
             .autoResize(this.imageTheme.imageAutoResize)
             .constraintSize({
-              maxWidth: this.imageTheme.imageMaxWidth ?? '100%',
-              maxHeight: this.imageTheme.imageMaxHeight
+              maxWidth: imageMaxWidthConstraint(this.imageTheme.imageMaxWidth),
+              maxHeight: imageMaxHeightConstraint(this.imageTheme.imageMaxHeight)
             })
             .onClick(() => {
               this.imageCallback?.(this.item.imageUrl ?? "")
@@ -206,8 +207,8 @@ export struct MarkdownImageBlock {
             .objectFit(this.imageTheme.imageFitType)
             .autoResize(this.imageTheme.imageAutoResize)
             .constraintSize({
-              maxWidth: this.imageTheme.imageMaxWidth ?? '100%',
-              maxHeight: this.imageTheme.imageMaxHeight
+              maxWidth: imageMaxWidthConstraint(this.imageTheme.imageMaxWidth),
+              maxHeight: imageMaxHeightConstraint(this.imageTheme.imageMaxHeight)
             })
             .onClick(() => {
               this.imageCallback?.(this.item.imageUrl ?? "")
@@ -241,8 +242,8 @@ export struct MarkdownImageBlock {
               .height(this.item.imageHeight)
               .objectFit(this.imageTheme.imageFitType)
               .constraintSize({
-                maxWidth: this.imageTheme.imageMaxWidth ?? '100%',
-                maxHeight: this.imageTheme.imageMaxHeight
+                maxWidth: imageMaxWidthConstraint(this.imageTheme.imageMaxWidth),
+                maxHeight: imageMaxHeightConstraint(this.imageTheme.imageMaxHeight)
               })
           }
         }

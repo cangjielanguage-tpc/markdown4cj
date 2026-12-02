@@ -349,6 +349,36 @@ export function imageWidthAndHeight(
 }
 
 /**
+ * 图片constraintSize的maxHeight取值
+ * 对齐仓颉imageMaxHeightLength（markdown_utils.cj:1675）：未设置或≤0时等效不约束（undefined），
+ * 避免0作为有效约束把图片钳制为不可见
+ *
+ * @param maxHeight 图片最大高度（vp）
+ * @return Length 有效的最大高度，否则undefined（不约束）
+ */
+export function imageMaxHeightConstraint(maxHeight: number | undefined): Length | undefined {
+  if (maxHeight !== undefined && maxHeight > 0) {
+    return maxHeight
+  }
+  return undefined
+}
+
+/**
+ * 图片constraintSize的maxWidth取值
+ * 对齐仓颉imageSpanConstraintMaxWidth（markdown_utils.cj:1639-1651）：仅>0时有效，
+ * 未设置或≤0时回退'100%'，避免0作为有效约束把图片钳制为不可见
+ *
+ * @param maxWidth 图片最大宽度（vp）
+ * @return Length 有效的最大宽度，否则'100%'
+ */
+export function imageMaxWidthConstraint(maxWidth: number | undefined): Length {
+  if (maxWidth !== undefined && maxWidth > 0) {
+    return maxWidth
+  }
+  return '100%'
+}
+
+/**
  * 将字符串解析为数值（vp）（用于HTML图片width/height属性）
  *
  * @param str 字符串形式的数值（如 "100"、"100px"）；"100"按vp，"100px"按px并换算成vp
@@ -366,18 +396,22 @@ export function strToLengthNumber(str: string | undefined): number | undefined {
     return undefined
   }
   if (trimmed.toLowerCase().endsWith('px')) {
-    const numStr = trimmed.substring(0, trimmed.length - 2)
-    const num = Number.parseFloat(numStr)
-    if (!Number.isNaN(num)) {
+    // 对齐仓颉 strToLength：前缀整串严格解析（"10apx"丢弃）
+    const num = strictParseFloat(trimmed.substring(0, trimmed.length - 2))
+    if (num !== undefined) {
       return px2vp(num)
     }
     return undefined
   }
-  const num = Number.parseFloat(trimmed)
-  if (!Number.isNaN(num)) {
-    return num
+  if (trimmed.toLowerCase().endsWith('vp')) {
+    // 对齐仓颉 strToLength 的 vp 分支："100vp"按vp
+    return strictParseFloat(trimmed.substring(0, trimmed.length - 2))
   }
-  return undefined
+  if (trimmed.endsWith('%')) {
+    // 对齐仓颉 strToLength：% 百分比不支持，返回undefined（此前parseFloat把"50%"错当50vp生效）
+    return undefined
+  }
+  return strictParseFloat(trimmed)
 }
 
 /**
@@ -432,14 +466,15 @@ export function sizeStringToSize(sizeString: string): number | undefined {
       size = 36
       break
     default:
+      // 对齐仓颉 sizeStringToSize：Float64.parse 整串严格解析（"26apx"/"26abc"丢弃，parseFloat会宽容截断）
       if (sizeStr.length > 2 && sizeStr.substring(sizeStr.length - 2) === 'px') {
-        const num = Number.parseFloat(sizeStr.substring(0, sizeStr.length - 2))
-        if (!Number.isNaN(num)) {
+        const num = strictParseFloat(sizeStr.substring(0, sizeStr.length - 2))
+        if (num !== undefined) {
           size = num
         }
       } else {
-        const num = Number.parseFloat(sizeStr)
-        if (!Number.isNaN(num)) {
+        const num = strictParseFloat(sizeStr)
+        if (num !== undefined) {
           size = num
         }
       }
@@ -875,6 +910,8 @@ export function colorStringToColor(colorString: string): ResourceColor | undefin
 export interface PicStyleObj {
   width: number | undefined
   height: number | undefined
+  widthPercent: number | undefined // 宽度百分比（≤100整数，渲染期按控件宽度换算，对齐仓颉 Length.percent）
+  heightPercent: number | undefined // 高度百分比（≤100整数，渲染期按控件宽度换算，对齐仓颉 Length.percent）
   borderRadius: Length | undefined
   align: HorizontalAlign | undefined
 }
@@ -890,8 +927,12 @@ export function parsePicStyle(picStyle: Array<string> | undefined): PicStyleObj 
   const picStyleObj: PicStyleObj = {
     width: undefined,
     height: undefined,
+    widthPercent: undefined,
+    heightPercent: undefined,
     borderRadius: undefined,
-    align: undefined
+    // 对齐仓颉 PicStyleObj（markdown_utils.cj:26）：align默认Center，
+    // StyleImage未写align时块级图居中；普通Image节点不经此解析保持Start
+    align: HorizontalAlign.Center
   }
   // 分步判空，避免||短路求值在ArkTS运行时不可靠导致undefined.length异常
   if (picStyle === undefined) {
@@ -912,30 +953,24 @@ export function parsePicStyle(picStyle: Array<string> | undefined): PicStyleObj 
       continue
     }
     try {
-      // 去除空格、引号、花括号，转小写
-      let style = str.replace(/ /g, '')
-        .replace(/"/g, '')
-        .replace(/'/g, '')
-        .replace(/{/g, '')
-        .replace(/}/g, '')
-        .toLowerCase()
-      // 去除开头的冒号（如 ":width=200" → "width=200"）
-      if (style.startsWith(':')) {
-        style = style.substring(1)
-      }
-      if (style.length === 0) {
-        continue
-      }
-      // 处理 style= 复合CSS属性（如 style=width:200px;height:100px;border-radius:10px）
-      if (style.startsWith('style=')) {
-        const cssContent = style.substring(6)
-        const cssProps = cssContent.split(';')
+      // 对齐仓颉预处理：仅去空格与双引号，转小写
+      // （不去单引号/花括号；带这些字符或无前导冒号的格式前缀匹配失败整条跳过，与仓颉一致）
+      const style = str.replace(/ /g, '').replace(/"/g, '').toLowerCase()
+      // 对齐仓颉分发：仅匹配固定前缀（":width="等），不支持任意"key=value"格式
+      if (style.startsWith(':width=')) {
+        applyStyleSize(style.substring(7), picStyleObj, true)
+      } else if (style.startsWith(':height=')) {
+        applyStyleSize(style.substring(8), picStyleObj, false)
+      } else if (style.startsWith(':align=')) {
+        applyStyleAlign(style.substring(7), picStyleObj)
+      } else if (style.startsWith(':border-radius=')) {
+        applyStyleRadius(style.substring(15), picStyleObj)
+      } else if (style.startsWith(':style=')) {
+        // 对齐仓颉：复合CSS属性按';'拆分，段内':'替换为'='并补':'前缀后追加到列表尾部继续处理
+        const cssProps = style.substring(7).split(';')
         for (let j = 0; j < cssProps.length; j++) {
-          applyStyleProp(cssProps[j], picStyleObj)
+          picStyle.push(':' + cssProps[j].replace(/:/g, '='))
         }
-      } else {
-        // 单个属性，如 width=200、width:200、border-radius=20、align=left
-        applyStyleProp(style, picStyleObj)
       }
     } catch (e) {
       console.error('parsePicStyle parse error: ' + (e instanceof Error ? e.stack : String(e)))
@@ -945,62 +980,105 @@ export function parsePicStyle(picStyle: Array<string> | undefined): PicStyleObj 
 }
 
 /**
- * 应用单个样式属性到PicStyleObj
- * 支持两种分隔符：=（如 width=200）和 :（如 width:200px）
+ * 解析样式百分比宽度/高度（对齐仓颉 parsePicStyle 的 % 分支）
+ * 仅接受整数百分比且 ≤100 才生效（>100或非整数丢弃，对齐仓颉 Int64.parse + opt<=100）
  *
- * @param prop 样式属性字符串（如 "width=200"、"border-radius:10px"）
+ * @param value 属性值（如 "50%"）
+ * @param picStyleObj 待填充的样式对象
+ * @param isWidth true为宽度，false为高度
+ * @return 是否命中百分比分支（命中后不再走普通长度解析）
+ */
+function applyStylePercent(value: string, picStyleObj: PicStyleObj, isWidth: boolean): boolean {
+  if (!value.endsWith('%')) {
+    return false
+  }
+  const numStr = value.substring(0, value.length - 1)
+  // 对齐仓颉 Int64.parse：仅接受整数（"50.5%"解析失败直接丢弃）
+  if (!/^-?\d+$/.test(numStr)) {
+    return true
+  }
+  const pct = Number.parseInt(numStr)
+  if (Number.isNaN(pct)) {
+    return true
+  }
+  if (pct <= 100) {
+    if (isWidth) {
+      picStyleObj.widthPercent = pct
+    } else {
+      picStyleObj.heightPercent = pct
+    }
+  }
+  return true
+}
+
+/**
+ * 应用宽度/高度样式（对齐仓颉 parsePicStyle 的 width/height 分支：percent优先，其次vp/px）
+ *
+ * @param value 属性值
+ * @param picStyleObj 待填充的样式对象
+ * @param isWidth true为宽度，false为高度
+ */
+function applyStyleSize(value: string, picStyleObj: PicStyleObj, isWidth: boolean): void {
+  if (applyStylePercent(value, picStyleObj, isWidth)) {
+    return
+  }
+  const len = parseStyleLength(value)
+  if (len === undefined) {
+    return
+  }
+  if (isWidth) {
+    picStyleObj.width = len
+  } else {
+    picStyleObj.height = len
+  }
+}
+
+/**
+ * 应用对齐样式（对齐仓颉 parsePicStyle 的 align 分支）
+ *
+ * @param value 属性值（left/center/right）
  * @param picStyleObj 待填充的样式对象
  */
-function applyStyleProp(prop: string, picStyleObj: PicStyleObj): void {
-  if (prop.length === 0) {
+function applyStyleAlign(value: string, picStyleObj: PicStyleObj): void {
+  if (value === 'left') {
+    picStyleObj.align = HorizontalAlign.Start
+  } else if (value === 'center') {
+    picStyleObj.align = HorizontalAlign.Center
+  } else if (value === 'right') {
+    picStyleObj.align = HorizontalAlign.End
+  }
+}
+
+/**
+ * 应用圆角样式（对齐仓颉 parsePicStyle 的 border-radius 分支：%丢弃，px/vp/plain严格解析）
+ *
+ * @param value 属性值
+ * @param picStyleObj 待填充的样式对象
+ */
+function applyStyleRadius(value: string, picStyleObj: PicStyleObj): void {
+  if (value.endsWith('%')) {
+    // 对齐仓颉：% 百分比圆角不支持，直接丢弃（此前parseFloat把"50%"错当50vp生效）
     return
   }
-  // 查找分隔符（= 或 :），取最先出现的作为键值分隔
-  const eqIdx = prop.indexOf('=')
-  const colonIdx = prop.indexOf(':')
-  let sepIdx = -1
-  if (eqIdx >= 0 && colonIdx >= 0) {
-    sepIdx = Math.min(eqIdx, colonIdx)
-  } else if (eqIdx >= 0) {
-    sepIdx = eqIdx
-  } else if (colonIdx >= 0) {
-    sepIdx = colonIdx
-  } else {
+  if (value.endsWith('px')) {
+    const num = strictParseFloat(value.substring(0, value.length - 2))
+    if (num !== undefined) {
+      // px按物理像素换算成vp，对齐仓颉侧 .px 口径（此前漏换算导致50px被当50vp用，圆角被截成半圆）
+      picStyleObj.borderRadius = px2vp(num)
+    }
     return
   }
-  const key = prop.substring(0, sepIdx)
-  const value = prop.substring(sepIdx + 1)
-  if (key === 'width') {
-    const w = parseStyleLength(value)
-    if (w !== undefined) {
-      picStyleObj.width = w
+  if (value.endsWith('vp')) {
+    // 对齐仓颉 border-radius 分支的 vp 后缀："10vp"按vp
+    const num = strictParseFloat(value.substring(0, value.length - 2))
+    if (num !== undefined) {
+      picStyleObj.borderRadius = num
     }
-  } else if (key === 'height') {
-    const h = parseStyleLength(value)
-    if (h !== undefined) {
-      picStyleObj.height = h
-    }
-  } else if (key === 'border-radius') {
-    if (value.endsWith('px')) {
-      const num = Number.parseFloat(value.substring(0, value.length - 2))
-      if (!Number.isNaN(num)) {
-        // px按物理像素换算成vp，对齐仓颉侧 .px 口径（此前漏换算导致50px被当50vp用，圆角被截成半圆）
-        picStyleObj.borderRadius = px2vp(num)
-      }
-    } else {
-      const num = Number.parseFloat(value)
-      if (!Number.isNaN(num)) {
-        picStyleObj.borderRadius = num
-      }
-    }
-  } else if (key === 'align') {
-    if (value === 'left') {
-      picStyleObj.align = HorizontalAlign.Start
-    } else if (value === 'center') {
-      picStyleObj.align = HorizontalAlign.Center
-    } else if (value === 'right') {
-      picStyleObj.align = HorizontalAlign.End
-    }
+    return
+  }
+  const num = strictParseFloat(value)
+  if (num !== undefined) {
+    picStyleObj.borderRadius = num
   }
 }
 
@@ -1015,19 +1093,75 @@ function parseStyleLength(value: string): number | undefined {
     return undefined
   }
   if (value.endsWith('px')) {
-    const num = Number.parseFloat(value.substring(0, value.length - 2))
-    if (!Number.isNaN(num)) {
+    const num = strictParseFloat(value.substring(0, value.length - 2))
+    if (num !== undefined) {
       return px2vp(num)
     }
     return undefined
   }
+  if (value.endsWith('vp')) {
+    // 对齐仓颉 parsePicStyle 的 vp 分支："100vp"按vp
+    return strictParseFloat(value.substring(0, value.length - 2))
+  }
   if (value.endsWith('%')) {
-    // 百分比暂不支持，返回undefined
+    // 百分比已在applyStylePercent分支拦截，此处兜底丢弃
     return undefined
   }
-  const num = Number.parseFloat(value)
-  if (!Number.isNaN(num)) {
-    return num
+  return strictParseFloat(value)
+}
+
+/**
+ * 整串严格浮点解析（对齐仓颉 Float64.parse）
+ * 仓颉 Float64.parse 要求整个字符串为合法十进制浮点字面量（支持小数点/正负号/科学计数法），
+ * 解析失败抛异常由上层丢弃；parseFloat 会宽容截断（"100abc"取100、"50%p"取50），
+ * 导致与仓颉不一致，故用正则限定整串格式后再取值
+ *
+ * @param str 待解析字符串
+ * @return 数值，格式非法返回undefined（对应仓颉解析异常被丢弃）
+ */
+function strictParseFloat(str: string): number | undefined {
+  if (!/^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(str)) {
+    return undefined
+  }
+  const num = Number.parseFloat(str)
+  return Number.isNaN(num) ? undefined : num
+}
+
+/**
+ * 图片样式宽度换算为px（对齐仓颉 widthHeightLength2FloatPx）
+ * 百分比优先换算：对齐仓颉 LengthType.percent 载荷为原始百分数值（50即50），
+ * 公式 componentWidthPx * w（不除100），超宽由 imageWidthAndHeight 钳制到控件宽，
+ * 净效果与仓颉一致：1~100%均撑满控件宽；其次vp值转px
+ *
+ * @param item 节点数据
+ * @param componentWidthPx 控件宽度（px）
+ * @return 图片设置宽度（px），未设置返回undefined
+ */
+export function imageStyleWidthPx(item: NodeView, componentWidthPx: number): number | undefined {
+  if (item.imageStyleWidthPercent !== undefined) {
+    return componentWidthPx * item.imageStyleWidthPercent
+  }
+  if (item.imageStyleWidth !== undefined) {
+    return vp2px(item.imageStyleWidth)
+  }
+  return undefined
+}
+
+/**
+ * 图片样式高度换算为px（对齐仓颉 widthHeightLength2FloatPx）
+ * 注意：对齐仓颉 LengthType.percent，高度百分比也按控件宽度换算（非父容器高度），
+ * 且同为原始百分数值乘法（不除100，见imageStyleWidthPx说明）
+ *
+ * @param item 节点数据
+ * @param componentWidthPx 控件宽度（px）
+ * @return 图片设置高度（px），未设置返回undefined
+ */
+export function imageStyleHeightPx(item: NodeView, componentWidthPx: number): number | undefined {
+  if (item.imageStyleHeightPercent !== undefined) {
+    return componentWidthPx * item.imageStyleHeightPercent
+  }
+  if (item.imageStyleHeight !== undefined) {
+    return vp2px(item.imageStyleHeight)
   }
   return undefined
 }

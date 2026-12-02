@@ -311,28 +311,26 @@ function canReuseLeafNode(
  * 应用 StyleImage 的样式属性到 NodeView
  */
 function applyStyleImageProps(view: NodeView, imageStyles: Array<string> | undefined | null): void {
-  if (imageStyles === undefined || imageStyles === null || imageStyles.length === 0) {
-    return
-  }
   const picStyle = parsePicStyle(imageStyles)
-  if (picStyle.width !== undefined) {
-    view.imageStyleWidth = picStyle.width
-  }
-  if (picStyle.height !== undefined) {
-    view.imageStyleHeight = picStyle.height
-  }
-  if (picStyle.borderRadius !== undefined) {
-    view.imageRadius = picStyle.borderRadius
-  }
-  if (picStyle.align !== undefined) {
-    view.imageAlign = picStyle.align
-  }
+  // 对齐仓颉 node_view.cj：整体赋值（无条件覆盖）。
+  // 复用路径上节点样式可能变化（如 50% 改为普通宽度），若"有值才写"会残留旧percent，
+  // 而helper对percent优先取用，残留会导致渲染错值；width/percent互斥由解析结果保证
+  view.imageStyleWidth = picStyle.width
+  view.imageStyleHeight = picStyle.height
+  view.imageStyleWidthPercent = picStyle.widthPercent
+  view.imageStyleHeightPercent = picStyle.heightPercent
+  view.imageRadius = picStyle.borderRadius
+  view.imageAlign = picStyle.align
 }
 
 /**
  * 应用 ImageHtmlNode 的 width/height 到 NodeView
  */
 function applyImageHtmlNodeProps(view: NodeView, imgHtmlNode: JsNode): void {
+  // 对齐StyleImage覆盖语义：复用路径先清除旧值再写新值，
+  // 避免HTML属性删除（width/height缺失或解析失败）后残留上一次的尺寸
+  view.imageStyleWidth = undefined
+  view.imageStyleHeight = undefined
   const imgWidth: number | string | undefined = imgHtmlNode.width
   if (imgWidth !== undefined) {
     const widthStr = typeof imgWidth === 'number' ? String(imgWidth) : imgWidth

@@ -37,6 +37,10 @@ import {
   buildInlineItemKey,
   imageUrlHandle,
   imageWidthAndHeight,
+  imageMaxHeightConstraint,
+  imageMaxWidthConstraint,
+  imageStyleWidthPx,
+  imageStyleHeightPx,
   spanSoftLineBreak
 } from '../utils/MarkdownUtils'
 import {
@@ -984,7 +988,7 @@ export struct MarkdownHeading {
         .height(item.imageHeight ?? 0)
         .objectFit(this.theme.imageTheme.imageFitType)
         .verticalAlign(ImageSpanAlignment.CENTER)
-        .constraintSize({ maxWidth: this.theme.imageTheme.imageMaxWidth ?? '100%', maxHeight: this.theme.imageTheme.imageMaxHeight})
+        .constraintSize({ maxWidth: imageMaxWidthConstraint(this.theme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightConstraint(this.theme.imageTheme.imageMaxHeight)})
         .onClick(()=>{
           if (item.isLink && item.linkUrl !== undefined) {
             this.linkCallback?.(item.linkUrl)
@@ -994,6 +998,10 @@ export struct MarkdownHeading {
         })
         .onComplete((imageLoadResult) => {
           if (imageLoadResult === undefined || imageLoadResult === null) {
+            return
+          }
+          // 对齐仓颉：仅自然尺寸有效时写回，避免异常结果（0x0）污染natural与缓存
+          if (!(imageLoadResult.width > 0 && imageLoadResult.height > 0)) {
             return
           }
           item.imageNaturalWidth = imageLoadResult.width
@@ -1008,9 +1016,9 @@ export struct MarkdownHeading {
             effectiveWidth,
             imageLoadResult.width,
             imageLoadResult.height,
-            (item.imageStyleWidth !== undefined ? vp2px(item.imageStyleWidth) : undefined) ??
+            imageStyleWidthPx(item, vp2px(effectiveWidth)) ??
               (this.theme.imageTheme.imageWidth !== undefined ? vp2px(this.theme.imageTheme.imageWidth) : undefined),
-              (item.imageStyleHeight !== undefined ? vp2px(item.imageStyleHeight) : undefined) ??
+            imageStyleHeightPx(item, vp2px(effectiveWidth)) ??
               (this.theme.imageTheme.imageHeight !== undefined ? vp2px(this.theme.imageTheme.imageHeight) : undefined),
             this.theme.imageTheme.imageMaxWidth,
             this.theme.imageTheme.imageMaxHeight,
@@ -1282,6 +1290,7 @@ export struct MarkdownHeading {
         break
       }
     }
+    let needImageResize: boolean = false
     if (hasImageChildren) {
       const oldImageSizes: Map<string, number[]> = new Map()
       const oldImageNaturalSizes: Map<string, number[]> = new Map()
@@ -1295,7 +1304,7 @@ export struct MarkdownHeading {
             oldImageNaturalSizes.set(oldChild.imageUrl, [oldChild.imageNaturalWidth, oldChild.imageNaturalHeight])
           }
           oldImageStyles.set(oldChild.imageUrl,
-            `${oldChild.imageStyleWidth ?? ''}|${oldChild.imageStyleHeight ?? ''}|${oldChild.imageRadius ?? ''}`)
+            `${oldChild.imageStyleWidth ?? ''}|${oldChild.imageStyleHeight ?? ''}|${oldChild.imageStyleWidthPercent ?? ''}|${oldChild.imageStyleHeightPercent ?? ''}|${oldChild.imageRadius ?? ''}`)
         }
       }
       for (const newChild of children) {
@@ -1306,19 +1315,26 @@ export struct MarkdownHeading {
             newChild.imageNaturalHeight = oldNaturalSize[1]
           }
           const oldStyleKey = oldImageStyles.get(newChild.imageUrl)
-          const newStyleKey = `${newChild.imageStyleWidth ?? ''}|${newChild.imageStyleHeight ?? ''}|${newChild.imageRadius ?? ''}`
+          const newStyleKey = `${newChild.imageStyleWidth ?? ''}|${newChild.imageStyleHeight ?? ''}|${newChild.imageStyleWidthPercent ?? ''}|${newChild.imageStyleHeightPercent ?? ''}|${newChild.imageRadius ?? ''}`
           if (oldStyleKey === newStyleKey) {
             const oldSize = oldImageSizes.get(newChild.imageUrl)
             if (oldSize) {
               newChild.imageWidth = oldSize[0]
               newChild.imageHeight = oldSize[1]
             }
+          } else {
+            // 样式变化：不能沿用旧显示尺寸；同URL图片已加载不会再触发onComplete，
+            // 需按缓存自然尺寸立即重算（对齐仓颉节点替换后refreshSpanImage重算行为）
+            needImageResize = true
           }
         }
       }
     }
     const oldList = this.list
     this.list = [...children]
+    if (needImageResize) {
+      this.refreshImageSizes()
+    }
     if (oldList.length > 0) {
       const newSet: Set<NodeView> = new Set<NodeView>(children)
       for (const old of oldList) {
@@ -1460,9 +1476,9 @@ export struct MarkdownHeading {
         effectiveWidth,
         naturalW,
         naturalH,
-        (child.imageStyleWidth !== undefined ? vp2px(child.imageStyleWidth) : undefined) ??
+        imageStyleWidthPx(child, vp2px(effectiveWidth)) ??
         (this.theme.imageTheme.imageWidth !== undefined ? vp2px(this.theme.imageTheme.imageWidth) : undefined),
-        (child.imageStyleHeight !== undefined ? vp2px(child.imageStyleHeight) : undefined) ??
+        imageStyleHeightPx(child, vp2px(effectiveWidth)) ??
         (this.theme.imageTheme.imageHeight !== undefined ? vp2px(this.theme.imageTheme.imageHeight) : undefined),
         this.theme.imageTheme.imageMaxWidth,
         this.theme.imageTheme.imageMaxHeight,
@@ -1635,7 +1651,12 @@ export struct MarkdownHeading {
       if (child.imageUrl !== undefined && !child.imageReplaceTried) {
         child.imageReplaceTried = true
         this.imageReplaceCallback(child.imageUrl).then((buffer: ArrayBuffer | undefined) => {
-          if (!this.isAlive || buffer === undefined) {
+          if (!this.isAlive) {
+            return
+          }
+          if (buffer === undefined) {
+            // 对齐仓颉：替换数据缺失时重置解析标记，允许下次刷新重试
+            child.imageReplaceTried = false
             return
           }
           if (this.list.indexOf(child) < 0) {
@@ -1660,6 +1681,8 @@ export struct MarkdownHeading {
             this.list = [...this.list]
           }).catch((e: Error) => {
             console.error('Heading imageReplace failed: ' + (e instanceof Error ? e.stack : String(e)))
+            // 对齐仓颉：解码失败时重置解析标记，允许下次刷新重试
+            child.imageReplaceTried = false
             try {
               imageSource.release()
             } catch (err) {

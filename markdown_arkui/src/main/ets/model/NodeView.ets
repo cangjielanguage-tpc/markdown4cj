@@ -57,6 +57,8 @@ export class NodeView {
   imageAltText?: string = undefined //图片Alt
   imageStyleWidth?: number = undefined // 图片样式宽度（vp）
   imageStyleHeight?: number = undefined // 图片样式高度（vp）
+  imageStyleWidthPercent?: number = undefined // 图片样式宽度百分比（≤100，渲染期按控件宽度换算，对齐仓颉）
+  imageStyleHeightPercent?: number = undefined // 图片样式高度百分比（≤100，渲染期按控件宽度换算，对齐仓颉）
   imageWidth?: number = undefined // 控件宽度（vp）
   imageHeight?: number = undefined // 控件高度（vp）
   imageNaturalWidth?: number = undefined // 图片原始宽度（px，onComplete回调中存储）
@@ -154,6 +156,8 @@ export class NodeView {
     this.imageHeight = source.imageHeight
     this.imageStyleWidth = source.imageStyleWidth
     this.imageStyleHeight = source.imageStyleHeight
+    this.imageStyleWidthPercent = source.imageStyleWidthPercent
+    this.imageStyleHeightPercent = source.imageStyleHeightPercent
     this.imageNaturalWidth = source.imageNaturalWidth
     this.imageNaturalHeight = source.imageNaturalHeight
     this.imageRadius = source.imageRadius

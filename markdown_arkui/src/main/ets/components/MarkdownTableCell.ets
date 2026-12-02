@@ -44,7 +44,8 @@ import { SupTheme } from "../theme/SupTheme"
 import { TableTheme } from "../theme/TableTheme"
 import {
   buildInlineItemKey,
-  imageUrlHandle, imageWidthAndHeight, lengthToVpNumber,
+  imageUrlHandle, imageWidthAndHeight, imageStyleWidthPx, imageStyleHeightPx, lengthToVpNumber,
+  imageMaxHeightConstraint,
   safeString,
   spanSoftLineBreak
 } from "../utils/MarkdownUtils"
@@ -929,8 +930,8 @@ export struct MarkdownTableCell {
           .objectFit(this.imageTheme.imageFitType)
           .verticalAlign(ImageSpanAlignment.CENTER)
           .constraintSize({
-            maxWidth: this.tableTheme.tableMaxCellWidth,
-            maxHeight: this.imageTheme.imageMaxHeight
+            maxWidth: this.cellContentMaxWidth(),
+            maxHeight: imageMaxHeightConstraint(this.imageTheme.imageMaxHeight)
           })
           .onClick(() => {
             if (item.isLink && item.linkUrl !== undefined) {
@@ -943,25 +944,27 @@ export struct MarkdownTableCell {
             if (imageLoadResult === undefined || imageLoadResult === null) {
               return
             }
+            // 对齐仓颉：仅自然尺寸有效时写回，避免异常结果（0x0）污染natural与缓存
+            if (!(imageLoadResult.width > 0 && imageLoadResult.height > 0)) {
+              return
+            }
             item.imageNaturalWidth = imageLoadResult.width
             item.imageNaturalHeight = imageLoadResult.height
-            // 优先 tableMaxCellWidth，其次父布局宽度，都没有时 fallback 到图片自然宽度；
-            // 再扣除单元格左右内边距与图片左右外边距，确保显示宽度≤内容区宽度（不扣除会被单元格裁剪）
+            // 对齐仓颉：percent换算与宽高钳制基准均为单元格最大宽度（不扣内边距，
+            // markdown_utils.cj refreshSpanImage:986-990 与 spanImageOnCompleteBaseWidth:705-719）
             const cellMaxWidth: number = lengthToVpNumber(this.tableTheme.tableMaxCellWidth)
               ?? (this.componentWidth > 0 ? this.componentWidth : px2vp(imageLoadResult.width))
-            const marginH: number = (lengthToVpNumber(this.imageTheme.imageMarginLeft) ?? 0)
-              + (lengthToVpNumber(this.imageTheme.imageMarginRight) ?? 0)
-            const availableWidth: number = cellMaxWidth - this.cellPaddingHorizontal() - marginH
-            if (availableWidth <= 0) {
+            if (cellMaxWidth <= 0) {
               return
             }
             const l = imageWidthAndHeight(
-              availableWidth,
+              cellMaxWidth,
               imageLoadResult.width,
               imageLoadResult.height,
-              (item.imageStyleWidth !== undefined ? vp2px(item.imageStyleWidth) : undefined) ??
+              // 百分比基准对齐仓颉：按单元格最大宽度（未扣内边距）换算
+              imageStyleWidthPx(item, vp2px(cellMaxWidth)) ??
               (this.imageTheme.imageWidth !== undefined ? vp2px(this.imageTheme.imageWidth) : undefined),
-              (item.imageStyleHeight !== undefined ? vp2px(item.imageStyleHeight) : undefined) ??
+              imageStyleHeightPx(item, vp2px(cellMaxWidth)) ??
               (this.imageTheme.imageHeight !== undefined ? vp2px(this.imageTheme.imageHeight) : undefined),
               this.imageTheme.imageMaxWidth,
               this.imageTheme.imageMaxHeight,
@@ -1401,6 +1404,7 @@ export struct MarkdownTableCell {
         }
       }
     }
+    let needImageResize: boolean = false
     if (hasImageChildren) {
       const oldImageSizes: Map<string, number[]> = new Map()
       const oldImageNaturalSizes: Map<string, number[]> = new Map()
@@ -1414,7 +1418,7 @@ export struct MarkdownTableCell {
             oldImageNaturalSizes.set(oldChild.imageUrl, [oldChild.imageNaturalWidth, oldChild.imageNaturalHeight])
           }
           oldImageStyles.set(oldChild.imageUrl,
-            `${oldChild.imageStyleWidth ?? ''}|${oldChild.imageStyleHeight ?? ''}|${oldChild.imageRadius ?? ''}`)
+            `${oldChild.imageStyleWidth ?? ''}|${oldChild.imageStyleHeight ?? ''}|${oldChild.imageStyleWidthPercent ?? ''}|${oldChild.imageStyleHeightPercent ?? ''}|${oldChild.imageRadius ?? ''}`)
         }
         if (oldChild.children) {
           for (const grandChild of oldChild.children) {
@@ -1426,7 +1430,7 @@ export struct MarkdownTableCell {
                 oldImageNaturalSizes.set(grandChild.imageUrl, [grandChild.imageNaturalWidth, grandChild.imageNaturalHeight])
               }
               oldImageStyles.set(grandChild.imageUrl,
-                `${grandChild.imageStyleWidth ?? ''}|${grandChild.imageStyleHeight ?? ''}|${grandChild.imageRadius ?? ''}`)
+                `${grandChild.imageStyleWidth ?? ''}|${grandChild.imageStyleHeight ?? ''}|${grandChild.imageStyleWidthPercent ?? ''}|${grandChild.imageStyleHeightPercent ?? ''}|${grandChild.imageRadius ?? ''}`)
             }
           }
         }
@@ -1439,13 +1443,16 @@ export struct MarkdownTableCell {
             newChild.imageNaturalHeight = oldNaturalSize[1]
           }
           const oldStyleKey = oldImageStyles.get(newChild.imageUrl)
-          const newStyleKey = `${newChild.imageStyleWidth ?? ''}|${newChild.imageStyleHeight ?? ''}|${newChild.imageRadius ?? ''}`
+          const newStyleKey = `${newChild.imageStyleWidth ?? ''}|${newChild.imageStyleHeight ?? ''}|${newChild.imageStyleWidthPercent ?? ''}|${newChild.imageStyleHeightPercent ?? ''}|${newChild.imageRadius ?? ''}`
           if (oldStyleKey === newStyleKey) {
             const oldSize = oldImageSizes.get(newChild.imageUrl)
             if (oldSize) {
               newChild.imageWidth = oldSize[0]
               newChild.imageHeight = oldSize[1]
             }
+          } else {
+            // 样式变化：不能沿用旧显示尺寸；同URL图片已加载不会再触发onComplete，需立即重算
+            needImageResize = true
           }
         }
         if (newChild.children) {
@@ -1457,13 +1464,16 @@ export struct MarkdownTableCell {
                 grandChild.imageNaturalHeight = oldNaturalSize[1]
               }
               const oldStyleKey = oldImageStyles.get(grandChild.imageUrl)
-              const newStyleKey = `${grandChild.imageStyleWidth ?? ''}|${grandChild.imageStyleHeight ?? ''}|${grandChild.imageRadius ?? ''}`
+              const newStyleKey = `${grandChild.imageStyleWidth ?? ''}|${grandChild.imageStyleHeight ?? ''}|${grandChild.imageStyleWidthPercent ?? ''}|${grandChild.imageStyleHeightPercent ?? ''}|${grandChild.imageRadius ?? ''}`
               if (oldStyleKey === newStyleKey) {
                 const oldSize = oldImageSizes.get(grandChild.imageUrl)
                 if (oldSize) {
                   grandChild.imageWidth = oldSize[0]
                   grandChild.imageHeight = oldSize[1]
                 }
+              } else {
+                // 样式变化：不能沿用旧显示尺寸；同URL图片已加载不会再触发onComplete，需立即重算
+                needImageResize = true
               }
             }
           }
@@ -1472,6 +1482,9 @@ export struct MarkdownTableCell {
     }
     const oldList = this.list
     this.list = [...children]
+    if (needImageResize) {
+      this.refreshImageSizes()
+    }
     if (oldList.length > 0) {
       const newSet: Set<NodeView> = new Set<NodeView>(children)
       for (const old of oldList) {
@@ -1516,6 +1529,87 @@ export struct MarkdownTableCell {
     const padLeft: number = lengthToVpNumber(this.tableTheme.tableCellPaddingLeft) ?? 0
     const padRight: number = lengthToVpNumber(this.tableTheme.tableCellPaddingRight) ?? 0
     return padLeft + padRight
+  }
+
+  /**
+   * 单元格内图片的最大宽度约束
+   * 对齐仓颉 spanCellContentMaxWidth（markdown_table_block_cell_component.cj:209-217）：
+   * 先扣左右内边距，非正时回退单元格最大宽度；
+   * 再对齐 imageSpanConstraintMaxWidth（markdown_utils.cj:1639-1651）：
+   * 仍非正时回退主题 imageMaxWidth，最后回退 '100%'
+   */
+  private cellContentMaxWidth(): Length {
+    const maxVp = lengthToVpNumber(this.tableTheme.tableMaxCellWidth)
+    let contentVp: number | undefined = undefined
+    if (maxVp !== undefined && maxVp > 0) {
+      const padded = maxVp - this.cellPaddingHorizontal()
+      contentVp = padded > 0 ? padded : maxVp
+    }
+    if (contentVp !== undefined && contentVp > 0) {
+      return contentVp
+    }
+    const themeMax = this.imageTheme.imageMaxWidth
+    if (themeMax !== undefined && themeMax > 0) {
+      return themeMax
+    }
+    return '100%'
+  }
+
+  /**
+   * 图片样式变化后按缓存自然尺寸重算显示宽高
+   * 对齐仓颉节点替换后refreshSpanImage重算行为：同URL图片已加载不会再触发onComplete，
+   * 样式变化时需立即重算。基准同onComplete：单元格最大宽度（不扣内边距）
+   */
+  private refreshImageSizes(): void {
+    const cellMaxWidth: number = lengthToVpNumber(this.tableTheme.tableMaxCellWidth)
+      ?? (this.componentWidth > 0 ? this.componentWidth : 0)
+    if (cellMaxWidth <= 0) {
+      return
+    }
+    let changed: boolean = false
+    for (const child of this.list) {
+      const targets: NodeView[] = [child]
+      if (child.children) {
+        for (const grandChild of child.children) {
+          targets.push(grandChild)
+        }
+      }
+      for (const item of targets) {
+        if (item.imageUrl === undefined) {
+          continue
+        }
+        const naturalW: number = item.imageNaturalWidth ?? 0
+        const naturalH: number = item.imageNaturalHeight ?? 0
+        if (naturalW <= 0 || naturalH <= 0) {
+          continue // 未加载完成：onComplete回调会计算
+        }
+        const l = imageWidthAndHeight(
+          cellMaxWidth,
+          naturalW,
+          naturalH,
+          imageStyleWidthPx(item, vp2px(cellMaxWidth)) ??
+          (this.imageTheme.imageWidth !== undefined ? vp2px(this.imageTheme.imageWidth) : undefined),
+          imageStyleHeightPx(item, vp2px(cellMaxWidth)) ??
+          (this.imageTheme.imageHeight !== undefined ? vp2px(this.imageTheme.imageHeight) : undefined),
+          this.imageTheme.imageMaxWidth,
+          this.imageTheme.imageMaxHeight,
+          this.imageTheme.imageFixedRatioWidth,
+          this.imageTheme.imageMaximumWidth
+        )
+        if (l[0] > 0 && l[1] > 0) {
+          const newWidth: number = px2vp(l[0])
+          const newHeight: number = px2vp(l[1])
+          if (item.imageWidth !== newWidth || item.imageHeight !== newHeight) {
+            item.imageWidth = newWidth
+            item.imageHeight = newHeight
+            changed = true
+          }
+        }
+      }
+    }
+    if (changed) {
+      this.list = [...this.list]
+    }
   }
 
   /**
@@ -1604,7 +1698,12 @@ export struct MarkdownTableCell {
       if (child.imageUrl !== undefined && !child.imageReplaceTried) {
         child.imageReplaceTried = true
         this.imageReplaceCallback(child.imageUrl).then((buffer: ArrayBuffer | undefined) => {
-          if (!this.isAlive || buffer === undefined) {
+          if (!this.isAlive) {
+            return
+          }
+          if (buffer === undefined) {
+            // 对齐仓颉：替换数据缺失时重置解析标记，允许下次刷新重试
+            child.imageReplaceTried = false
             return
           }
           if (this.list.indexOf(child) < 0 && !this.isGrandchildInList(child)) {
@@ -1629,6 +1728,8 @@ export struct MarkdownTableCell {
             this.list = [...this.list]
           }).catch((e: Error) => {
             console.error('TableCell imageReplace failed: ' + (e instanceof Error ? e.stack : String(e)))
+            // 对齐仓颉：解码失败时重置解析标记，允许下次刷新重试
+            child.imageReplaceTried = false
             try {
               imageSource.release()
             } catch (err) {
