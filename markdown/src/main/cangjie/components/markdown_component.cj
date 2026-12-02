@@ -162,8 +162,18 @@ public class MarkdownComponent {
             .interopOnSizeChange({
                 old, new =>
                     if (componentWidth != new.width) {
+                        let needRebuild = componentWidth <= 0.0 // 仅首次宽度收敛（0→真实值）重建一次
                         componentWidth = new.width
                         tableBlockComponentWidth = new.width
+                        // 仓颉UI框架缺陷（ArkUI无此问题）：宽度经@Prop推送后子组件@Watch正常执行、
+                        // @State（如占位图宽）赋值成功，但组件build不随该赋值重新执行，UI停留在
+                        // width=0时渲染的首帧（块级占位图塌缩为红点）。首次宽度收敛时重建LazyForEach
+                        // 子项使宽度依赖组件（占位图/行内公式/表格列宽）以真实宽度重新创建。
+                        // 仅首帧收敛触发一次：增量流式追加不改变List宽度不触发，旋转/分屏等后续
+                        // 宽度变化沿用旧有行为不做全量重建，避免已加载图片闪烁与重复构建开销
+                        if (needRebuild) {
+                            nodeViewDataSource.notifyChange()
+                        }
                     }
             })
         } else {
@@ -192,6 +202,18 @@ public class MarkdownComponent {
                 )
             }
             .nestedScroll(NestedScrollOptions(NestedScrollMode.PARENT_FIRST, NestedScrollMode.PARENT_FIRST))
+            .interopOnSizeChange({
+                old, new =>
+                    if (componentWidth != new.width) {
+                        let needRebuild = componentWidth <= 0.0 // 仅首次宽度收敛（0→真实值）重建一次
+                        componentWidth = new.width
+                        tableBlockComponentWidth = new.width
+                        // 同主分支：首次宽度收敛时强制重建LazyForEach子项，保证宽度依赖组件以真实宽度创建
+                        if (needRebuild) {
+                            nodeViewDataSource.notifyChange()
+                        }
+                    }
+            })
         }
     }
 
