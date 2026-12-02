@@ -62,9 +62,36 @@ public class MarkdownImageCallbackRawFileComponent {
     var rawFileCallbackHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
 
     protected override func aboutToAppear(): Unit {
+        // 注册就地刷新（对齐ArkUI @Watch refreshData）：contentHash变化（nodeHash不变）时
+        // 由MarkdownRefreshRegistry回调本组件应用新样式，避免组件实例复用时旧样式残留
+        MarkdownRefreshRegistry.register(rawFileCallbackImageNode.nodeHash, refreshRawFileCallbackImageData)
         refreshRawFileCallbackImageSize()
         imageCallbackPixelmap()
         localRowImageToPixelMap()
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        MarkdownRefreshRegistry.unregister(rawFileCallbackImageNode.nodeHash)
+        // 清除缓存数据
+        rawFileCallbackReplaceImagePixelMap?.Release()
+        rawFileCallbackReplaceImagePixelMap = Option<PixelMap>.None
+        rawFileCallbackReplaceFut?.cancel()
+        rawFileCallbackImagePixelMap?.Release()
+        rawFileCallbackImagePixelMap = Option<PixelMap>.None
+        rawFileCallbackFut?.cancel()
+    }
+
+    /**
+     * 就地刷新：更新图片样式成员（样式串属contentHash，nodeHash不变时组件实例复用）
+     * 并基于新节点缓存重算显示宽高
+     */
+    func refreshRawFileCallbackImageData(newNodeView: NodeView): Unit {
+        rawFileCallbackImageWidth = newNodeView.imageWidth
+        rawFileCallbackImageHeight = newNodeView.imageHeight
+        rawFileCallbackImageRadius = newNodeView.imageRadius
+        rawFileCallbackImageAlign = newNodeView.imageAlign
+        rawFileCallbackImageNode = newNodeView
+        refreshRawFileCallbackImageSize()
     }
 
     /**
@@ -99,23 +126,17 @@ public class MarkdownImageCallbackRawFileComponent {
             rawFileCallbackWidth = rawFileCallbackCachedSize[0]
             rawFileCallbackHeight = rawFileCallbackCachedSize[1]
         } else {
+            // 兜底1：直接复用节点缓存的最终显示宽高
             if (let Some(cacheWidth) <- rawFileCallbackImageNode.imageDisplayWidth) {
                 rawFileCallbackWidth = cacheWidth
+            } else if (rawFileCallbackComponentImageWidth > 0.0) {
+                // 兜底2：控件宽度*图片缩放百分比（对齐url/callback_url兜底链，消除rawfile系缺失兜底的不对称）
+                rawFileCallbackWidth = rawFileCallbackComponentImageWidth * rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth
             }
             if (let Some(cacheHeight) <- rawFileCallbackImageNode.imageDisplayHeight) {
                 rawFileCallbackHeight = cacheHeight
             }
         }
-    }
-
-    protected override func aboutToDisappear(): Unit {
-        // 清除缓存数据
-        rawFileCallbackReplaceImagePixelMap?.Release()
-        rawFileCallbackReplaceImagePixelMap = Option<PixelMap>.None
-        rawFileCallbackReplaceFut?.cancel()
-        rawFileCallbackImagePixelMap?.Release()
-        rawFileCallbackImagePixelMap = Option<PixelMap>.None
-        rawFileCallbackFut?.cancel()
     }
 
     func build() {
@@ -128,7 +149,7 @@ public class MarkdownImageCallbackRawFileComponent {
                         .borderWidth(rawFileCallbackMarkdownTheme.imageTheme.imageBorderWidth)
                         .borderColor(rawFileCallbackMarkdownTheme.imageTheme.imageBorderColor)
                         .borderStyle(rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle)
-                        .width(rawFileCallbackReplaceWidth().px)
+                        .width(imageBlockDisplayWidth(rawFileCallbackReplaceWidth(), rawFileCallbackComponentWidth, rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth))
                         .height(rawFileCallbackReplaceHeight().px)
                         .objectFit(rawFileCallbackMarkdownTheme.imageTheme.imageFitType)
                         .autoResize(rawFileCallbackMarkdownTheme.imageTheme.imageAutoResize)
@@ -144,7 +165,7 @@ public class MarkdownImageCallbackRawFileComponent {
                             .borderWidth(rawFileCallbackMarkdownTheme.imageTheme.imageBorderWidth)
                             .borderColor(rawFileCallbackMarkdownTheme.imageTheme.imageBorderColor)
                             .borderStyle(rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle)
-                            .width(rawFileCallbackWidth.px)
+                            .width(imageBlockDisplayWidth(rawFileCallbackWidth, rawFileCallbackComponentWidth, rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth))
                             .height(rawFileCallbackHeight.px)
                             .objectFit(rawFileCallbackMarkdownTheme.imageTheme.imageFitType)
                             .autoResize(rawFileCallbackMarkdownTheme.imageTheme.imageAutoResize)
@@ -204,6 +225,8 @@ public class MarkdownImageCallbackRawFileComponent {
                     if (res[0] > 0.0 && res[1] > 0.0) {
                         rawFileCallbackReplaceWidth = res[0]
                         rawFileCallbackReplaceHeight = res[1]
+                        // 对齐callback_url：替换图成功也写回节点缓存（原逻辑漏写导致增量刷新无缓存可用）
+                        cacheImageSizeToNode(rawFileCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
                         rawFileCallbackReplaceImageType = 1
                     } else {
                         rawFileCallbackReplaceImageType = 2
@@ -244,9 +267,9 @@ public class MarkdownImageCallbackRawFileComponent {
                         // 写回尺寸缓存（对齐ArkUI oldImageSizes保留逻辑）
                         cacheImageSizeToNode(rawFileCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
                         rawFileCallbackImageType = 1
-                    } else {
-                        rawFileCallbackImageType = 1
                     }
+                    // 对齐url/callback_url系：res无效时不置type=1，停留加载/占位态
+                    // （原逻辑置1会以0高扁条渲染真图分支）
                 } else {
                     rawFileCallbackImageType = 2
                 }

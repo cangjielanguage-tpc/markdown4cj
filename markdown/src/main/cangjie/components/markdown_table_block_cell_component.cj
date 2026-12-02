@@ -403,9 +403,11 @@ class MarkdownTableBlockCellComponent {
                         Option<(Float64) -> Unit>.Some({ width: Float64 =>
                             cellWidthTracker.setFallback(tableBlockCellRow, tableBlockCellCell, width)
                         }),
-                        // 表格场景：以单元格内容区可用宽度（spanCellContentMaxWidth，与spanLatexMathComponent口径一致）
-                        // 为图片宽度计算基准与约束宽度，防止图片宽度超出单元格内容区被裁剪
-                        spanCellContentMaxWidth(),
+                        // 表格场景：宽度计算基准用原始单元格最大宽度（对齐ArkUI tableMaxCellWidth优先逻辑，
+                        // 与数据刷新路径refreshSpanAsyncResources口径一致），渲染约束用扣除内边距的内容区宽度
+                        // （对齐ArkUI cellContentMaxWidth），防止图片宽度超出单元格内容区被裁剪
+                        Option<Float64>.Some(tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableMaxCellWidth),
+                        Option<Float64>.Some(spanCellContentMaxWidth()),
                         onSpanAsyncUpdated
                     )
                 } else {

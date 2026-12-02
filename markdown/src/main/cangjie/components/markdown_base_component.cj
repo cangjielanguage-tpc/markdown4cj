@@ -394,6 +394,7 @@ func spanImageComponent(
     spanListImageCallback: (String) -> Unit,
     spanListImageWidthCallback: ?(Float64) -> Unit,
     spanListImageCellMaxWidth: ?Float64,
+    spanListImageConstraintMaxWidth: ?Float64,
     spanListOnAsyncUpdated: () -> Unit
 ) {
     // 对齐ArkUI：imageUrl为空时不渲染图片（item.imageUrl !== undefined 判断），避免getOrThrow异常
@@ -404,11 +405,11 @@ func spanImageComponent(
                 // 本地图片
                 if (spanListNodeView.spanImageLoadType == 1 && spanListNodeView.spanImagePixelMap.isSome()) {
                     // 加载图片（对齐ArkUI：行内图加载完成前宽度为0，不渲染占位图）
-                    spanImagePixelMapComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth)
+                    spanImagePixelMapComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth)
                 }
             } else {
                 // url
-                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated)
+                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated)
             }
         } else {
             // 有图片替换回调接口
@@ -419,11 +420,11 @@ func spanImageComponent(
                 // 本地图片
                 if (spanListNodeView.spanImageLoadType == 1 && spanListNodeView.spanImagePixelMap.isSome()) {
                     // 加载图片（对齐ArkUI：行内图加载完成前宽度为0，不渲染占位图）
-                    spanImagePixelMapComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth)
+                    spanImagePixelMapComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth)
                 }
             } else {
                 // url
-                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated)
+                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated)
             }
         }
     }
@@ -436,7 +437,8 @@ func spanImageComponent(
  * @param spanPixelMapMarkdownConfiguration markdown配置
  * @param spanPixelMapDestination 图片链接
  * @param spanPixelMapImageCallback 图片点击事件
- * @param spanPixelMapCellMaxWidth 表格单元格最大宽度 - 单位vp
+ * @param spanPixelMapCellMaxWidth 表格单元格最大宽度（宽度计算基准） - 单位vp
+ * @param spanPixelMapConstraintMaxWidth 图片宽度约束（单元格内容区宽度，None时回退spanPixelMapCellMaxWidth） - 单位vp
  */
 @Builder
 func spanImagePixelMapComponent(
@@ -444,7 +446,8 @@ func spanImagePixelMapComponent(
     spanPixelMapMarkdownConfiguration: MarkdownConfiguration,
     spanPixelMapDestination: String,
     spanPixelMapImageCallback: (String) -> Unit,
-    spanPixelMapCellMaxWidth: ?Float64
+    spanPixelMapCellMaxWidth: ?Float64,
+    spanPixelMapConstraintMaxWidth: ?Float64
 ) {
     ImageSpan(spanPixelMapNodeView.spanImagePixelMap())
         .margin(top: spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMarginTop, right: spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMarginRight, bottom: spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMarginBottom, left: spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMarginLeft)
@@ -456,7 +459,7 @@ func spanImagePixelMapComponent(
         .height(spanPixelMapNodeView.spanImageHeight.px)
         .objectFit(spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageFitType)
         .verticalAlign(ImageSpanAlignment.CENTER)
-        .constraintSize(maxWidth: imageSpanConstraintMaxWidth(spanPixelMapCellMaxWidth, spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
+        .constraintSize(maxWidth: imageSpanConstraintMaxWidth(imageSpanConstraintCellWidth(spanPixelMapConstraintMaxWidth, spanPixelMapCellMaxWidth), spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanPixelMapMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
         .onClick {
             evt => imageSpanOnClick(spanPixelMapNodeView.isLink, spanPixelMapImageCallback, spanPixelMapMarkdownConfiguration.linkCallback, spanPixelMapNodeView.linkUrl, spanPixelMapDestination)
         }
@@ -522,7 +525,8 @@ func spanImageUrlRenderHeight(spanImageNodeView: NodeView): Float64 {
  * @param spanUrlMarkdownConfiguration markdown配置
  * @param spanUrlDestination 图片链接
  * @param spanUrlImageCallback 图片点击事件
- * @param spanUrlCellMaxWidth 表格单元格最大宽度 - 单位vp
+ * @param spanUrlCellMaxWidth 表格单元格最大宽度（宽度计算基准） - 单位vp
+ * @param spanUrlConstraintMaxWidth 图片宽度约束（单元格内容区宽度，None时回退spanUrlCellMaxWidth） - 单位vp
  * @param spanUrlComponentWidth 控件宽度 - 单位vp
  * @param spanUrlWidthCallback 图片加载完成后实际显示宽度回调 - 单位vp
  * @param spanUrlOnAsyncUpdated 异步写回完成回调
@@ -534,6 +538,7 @@ func spanImageUrlLoadComponent(
     spanUrlDestination: String,
     spanUrlImageCallback: (String) -> Unit,
     spanUrlCellMaxWidth: ?Float64,
+    spanUrlConstraintMaxWidth: ?Float64,
     spanUrlComponentWidth: Float64,
     spanUrlWidthCallback: ?(Float64) -> Unit,
     spanUrlOnAsyncUpdated: () -> Unit
@@ -550,7 +555,7 @@ func spanImageUrlLoadComponent(
             .height(spanImageUrlRenderHeight(spanUrlNodeView).px)
             .objectFit(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageFitType)
             .verticalAlign(ImageSpanAlignment.CENTER)
-            .constraintSize(maxWidth: imageSpanConstraintMaxWidth(spanUrlCellMaxWidth, spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
+            .constraintSize(maxWidth: imageSpanConstraintMaxWidth(imageSpanConstraintCellWidth(spanUrlConstraintMaxWidth, spanUrlCellMaxWidth), spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
             .onClick {
                 evt => imageSpanOnClick(spanUrlNodeView.isLink, spanUrlImageCallback, spanUrlMarkdownConfiguration.linkCallback, spanUrlNodeView.linkUrl, spanUrlDestination)
             }
@@ -561,6 +566,8 @@ func spanImageUrlLoadComponent(
             .onError {
                 imageError => if (spanUrlNodeView.spanImageLoadType != 2) {
                     spanUrlNodeView.spanImageLoadType = 2
+                    // 版本号自增，使该节点item重建进入失败态（对齐成功路径的重建触发）
+                    spanUrlNodeView.spanRenderVersion += 1
                     spanUrlOnAsyncUpdated()
                 }
             }
@@ -1036,13 +1043,18 @@ func refreshSpanImage(
                         spanImageAsyncConfiguration.markdownTheme.imageTheme.imageFixedRatioWidth,
                         spanImageAsyncConfiguration.markdownTheme.imageTheme.imageMaximumWidth
                     )
-                    spanImageAsyncNodeView.spanImageWidth = res[0]
-                    spanImageAsyncNodeView.spanImageHeight = res[1]
-                    // 原始尺寸与最终显示宽高写回节点缓存，供增量刷新复用
-                    cacheImageSizeToNode(spanImageAsyncNodeView, imageResWidth(), imageResHeight(), res[0], res[1])
-                    spanImageAsyncNodeView.spanImageLoadType = 1
-                    if (spanImageAsyncWidthCallback.isSome()) {
-                        spanImageAsyncWidthCallback.getOrThrow()(px2vp(res[0].px).getOrThrow().value)
+                    if (res[0] > 0.0 && res[1] > 0.0) {
+                        spanImageAsyncNodeView.spanImageWidth = res[0]
+                        spanImageAsyncNodeView.spanImageHeight = res[1]
+                        // 原始尺寸与最终显示宽高写回节点缓存，供增量刷新复用
+                        cacheImageSizeToNode(spanImageAsyncNodeView, imageResWidth(), imageResHeight(), res[0], res[1])
+                        spanImageAsyncNodeView.spanImageLoadType = 1
+                        if (spanImageAsyncWidthCallback.isSome()) {
+                            spanImageAsyncWidthCallback.getOrThrow()(px2vp(res[0].px).getOrThrow().value)
+                        }
+                    } else {
+                        // 对齐块级rawfile：res无效置失败态（原逻辑无res>0校验，0/负宽高会直接写入ImageSpan）
+                        spanImageAsyncNodeView.spanImageLoadType = 2
                     }
                 } else {
                     spanImageAsyncNodeView.spanImageLoadType = 2
@@ -1089,6 +1101,9 @@ func refreshSpanImage(
                         // 尺寸无效（宽度基准未就绪）：不缓存结果，重置解析标记，待下次刷新重试
                         spanImageAsyncNodeView.imageReplaceTried = false
                     }
+                } else {
+                    // 替换数据缺失（回调未返回有效结果）：不缓存结果，重置解析标记，待下次刷新重试
+                    spanImageAsyncNodeView.imageReplaceTried = false
                 }
             }
         }

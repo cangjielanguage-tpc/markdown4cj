@@ -720,6 +720,7 @@ class MarkdownParagraphComponent {
                         spanListImageCallback,
                         Option<(Float64) -> Unit>.None,
                         Option<Float64>.None,
+                        Option<Float64>.None,
                         onSpanAsyncUpdated
                     )
                 } else {

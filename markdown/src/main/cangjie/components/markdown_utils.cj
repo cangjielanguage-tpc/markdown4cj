@@ -1529,6 +1529,9 @@ func strToLength(str: ?String): ?Length {
                 // "100px"按px并换算成vp
                 let num = Float64.parse(trimmed[..trimmed.size - 2])
                 f = px2vp(num.px).getOrThrow().value.vp
+            } else if (trimmed.size > 2 && trimmed.toAsciiLower()[trimmed.size - 2..] == "vp") {
+                // 对齐ArkUI strToLengthNumber：宽容解析"vp"单位后缀（此前Float64.parse直接抛异常被吞掉导致width/height丢失）
+                f = Float64.parse(trimmed[..trimmed.size - 2]).vp
             } else {
                 // "100"按vp
                 f = Float64.parse(trimmed).vp
@@ -1645,6 +1648,20 @@ func imageSpanConstraintMaxWidth(cellMaxWidth: ?Float64, themeMaxWidth: ?Float64
         }
     }
     return 100.percent
+}
+
+/**
+ * 图片宽度约束取值（对齐ArkUI：计算基准用原始单元格最大宽度，渲染约束用扣除内边距的内容区宽度）
+ *
+ * @param constraintMaxWidth 内容区宽度约束（表格场景由容器传入） - 单位vp
+ * @param cellMaxWidth 表格单元格最大宽度 - 单位vp
+ * @return Float64 约束宽度：有内容区约束取内容区宽度，否则回退单元格最大宽度
+ */
+func imageSpanConstraintCellWidth(constraintMaxWidth: ?Float64, cellMaxWidth: ?Float64): ?Float64 {
+    if (let Some(w) <- constraintMaxWidth) {
+        return Option<Float64>.Some(w)
+    }
+    return cellMaxWidth
 }
 
 /**
@@ -1887,11 +1904,15 @@ func parsePicStyle(picStyle: ArrayList<String>): PicStyleObj {
             if (style[..7] == ":width=") {
                 let value = style[7..]
                 if (value.size <= 1) {
-                    let picStyleObjWidth: Length = Int64.parse(value).vp
+                    let picStyleObjWidth: Length = Float64.parse(value).vp
                     picStyleObj.width = picStyleObjWidth
                 }
                 if (value[value.size - 2..] == "px") {
-                    let picStyleObjWidth: Length = Int64.parse(value[..value.size - 2]).px
+                    let picStyleObjWidth: Length = Float64.parse(value[..value.size - 2]).px
+                    picStyleObj.width = picStyleObjWidth
+                } else if (value[value.size - 2..] == "vp") {
+                    // 对齐ArkUI parseStyleLength：宽容解析"vp"单位后缀（此前Int64.parse直接抛异常被空catch吞掉导致width丢失）
+                    let picStyleObjWidth: Length = Float64.parse(value[..value.size - 2]).vp
                     picStyleObj.width = picStyleObjWidth
                 } else if (value[value.size - 1..] == "%") {
                     let opt = Int64.parse(value[..value.size - 1])
@@ -1899,23 +1920,26 @@ func parsePicStyle(picStyle: ArrayList<String>): PicStyleObj {
                         picStyleObj.width = opt.percent
                     }
                 } else {
-                    let picStyleObjWidth: Length = Int64.parse(value).vp
+                    let picStyleObjWidth: Length = Float64.parse(value).vp
                     picStyleObj.width = picStyleObjWidth
                 }
             } else if (style[..8] == ":height=") {
                 let value = style[8..]
                 if (value.size <= 1) {
-                    picStyleObj.height = Int64.parse(value).vp
+                    picStyleObj.height = Float64.parse(value).vp
                 }
                 if (value[value.size - 2..] == "px") {
-                    picStyleObj.height = Int64.parse(value[..value.size - 2]).px
+                    picStyleObj.height = Float64.parse(value[..value.size - 2]).px
+                } else if (value[value.size - 2..] == "vp") {
+                    // 对齐ArkUI parseStyleLength：宽容解析"vp"单位后缀（此前Int64.parse直接抛异常被空catch吞掉导致height丢失）
+                    picStyleObj.height = Float64.parse(value[..value.size - 2]).vp
                 } else if (value[value.size - 1..] == "%") {
                     let opt = Int64.parse(value[..value.size - 1])
                     if (opt <= 100) {
                         picStyleObj.height = opt.percent
                     }
                 } else {
-                    picStyleObj.height = Int64.parse(value).vp
+                    picStyleObj.height = Float64.parse(value).vp
                 }
             } else if (style[..7] == ":align=") {
                 let value = style[7..]
@@ -1929,11 +1953,14 @@ func parsePicStyle(picStyle: ArrayList<String>): PicStyleObj {
                 let value = style[15..]
                 if (value.size <= 1) {
                     // 单字符数值（如 border-radius:0），先于 px 后缀切片判断，避免 size-2 负下标越界被空catch吞掉导致圆角丢失
-                    picStyleObj.borderRadius = Int64.parse(value).vp
+                    picStyleObj.borderRadius = Float64.parse(value).vp
                 } else if (value[value.size - 2..] == "px") {
-                    picStyleObj.borderRadius = Int64.parse(value[..value.size - 2]).px
+                    picStyleObj.borderRadius = Float64.parse(value[..value.size - 2]).px
+                } else if (value[value.size - 2..] == "vp") {
+                    // 对齐ArkUI parseStyleLength：宽容解析"vp"单位后缀（此前Int64.parse直接抛异常被空catch吞掉导致圆角丢失）
+                    picStyleObj.borderRadius = Float64.parse(value[..value.size - 2]).vp
                 } else {
-                    picStyleObj.borderRadius = Int64.parse(value).vp
+                    picStyleObj.borderRadius = Float64.parse(value).vp
                 }
             } else if (style[..7] == ":style=") {
                 for (s in style[7..].split(";")) {

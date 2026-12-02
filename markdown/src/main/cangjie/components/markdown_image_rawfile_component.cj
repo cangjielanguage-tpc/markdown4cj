@@ -52,8 +52,32 @@ public class MarkdownImageRawFileComponent {
     var rawFileFut: ?Future<Unit> = Option<Future<Unit>>.None // 解析子线程
 
     protected override func aboutToAppear(): Unit {
+        // 注册就地刷新（对齐ArkUI @Watch refreshData）：contentHash变化（nodeHash不变）时
+        // 由MarkdownRefreshRegistry回调本组件应用新样式，避免组件实例复用时旧样式残留
+        MarkdownRefreshRegistry.register(rawFileImageNode.nodeHash, refreshRawFileImageData)
         refreshRawFileImageSize()
         imageRawFilePixelMap()
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        MarkdownRefreshRegistry.unregister(rawFileImageNode.nodeHash)
+        // 清除缓存数据
+        rawFileImagePixelMap?.Release()
+        rawFileImagePixelMap = Option<PixelMap>.None
+        rawFileFut?.cancel()
+    }
+
+    /**
+     * 就地刷新：更新图片样式成员（样式串属contentHash，nodeHash不变时组件实例复用）
+     * 并基于新节点缓存重算显示宽高
+     */
+    func refreshRawFileImageData(newNodeView: NodeView): Unit {
+        rawFileImageWidth = newNodeView.imageWidth
+        rawFileImageHeight = newNodeView.imageHeight
+        rawFileImageRadius = newNodeView.imageRadius
+        rawFileImageAlign = newNodeView.imageAlign
+        rawFileImageNode = newNodeView
+        refreshRawFileImageSize()
     }
 
     /**
@@ -88,20 +112,17 @@ public class MarkdownImageRawFileComponent {
             rawFileWidth = rawFileCachedSize[0]
             rawFileHeight = rawFileCachedSize[1]
         } else {
+            // 兜底1：直接复用节点缓存的最终显示宽高
             if (let Some(cacheWidth) <- rawFileImageNode.imageDisplayWidth) {
                 rawFileWidth = cacheWidth
+            } else if (rawFileComponentImageWidth > 0.0) {
+                // 兜底2：控件宽度*图片缩放百分比（对齐url/callback_url兜底链，消除rawfile系缺失兜底的不对称）
+                rawFileWidth = rawFileComponentImageWidth * rawFileMarkdownTheme.imageTheme.imageMaximumWidth
             }
             if (let Some(cacheHeight) <- rawFileImageNode.imageDisplayHeight) {
                 rawFileHeight = cacheHeight
             }
         }
-    }
-
-    protected override func aboutToDisappear(): Unit {
-        // 清除缓存数据
-        rawFileImagePixelMap?.Release()
-        rawFileImagePixelMap = Option<PixelMap>.None
-        rawFileFut?.cancel()
     }
 
     func build() {
@@ -179,9 +200,9 @@ public class MarkdownImageRawFileComponent {
                         // 对齐ArkUI：原始尺寸与最终显示宽高写回节点缓存，供增量刷新复用
                         cacheImageSizeToNode(rawFileImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
                         rawFileImageType = 1
-                    } else {
-                        rawFileImageType = 1
                     }
+                    // 对齐url/callback_url系：res无效时不置type=1，停留加载/占位态
+                    // （原逻辑置1会以0高扁条渲染真图分支）
                 } else {
                     rawFileImageType = 2
                 }

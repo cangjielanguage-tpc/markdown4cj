@@ -47,6 +47,26 @@ public class MarkdownImageUrlComponent {
     var urlHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
 
     protected override func aboutToAppear(): Unit {
+        // 注册就地刷新（对齐ArkUI @Watch refreshData）：contentHash变化（nodeHash不变）时
+        // 由MarkdownRefreshRegistry回调本组件应用新样式，避免组件实例复用时旧样式残留
+        MarkdownRefreshRegistry.register(urlImageNode.nodeHash, refreshUrlImageData)
+        refreshImageUrlSize()
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        MarkdownRefreshRegistry.unregister(urlImageNode.nodeHash)
+    }
+
+    /**
+     * 就地刷新：更新图片样式成员（样式串属contentHash，nodeHash不变时组件实例复用）
+     * 并基于新节点缓存重算显示宽高
+     */
+    func refreshUrlImageData(newNodeView: NodeView): Unit {
+        urlImageWidth = newNodeView.imageWidth
+        urlImageHeight = newNodeView.imageHeight
+        urlImageRadius = newNodeView.imageRadius
+        urlImageAlign = newNodeView.imageAlign
+        urlImageNode = newNodeView
         refreshImageUrlSize()
     }
 

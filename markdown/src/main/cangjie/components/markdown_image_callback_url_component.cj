@@ -59,8 +59,32 @@ public class MarkdownImageCallbackUrlComponent {
     var urlCallbackHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
 
     protected override func aboutToAppear(): Unit {
+        // 注册就地刷新（对齐ArkUI @Watch refreshData）：contentHash变化（nodeHash不变）时
+        // 由MarkdownRefreshRegistry回调本组件应用新样式，避免组件实例复用时旧样式残留
+        MarkdownRefreshRegistry.register(urlCallbackImageNode.nodeHash, refreshUrlCallbackImageData)
         refreshUrlCallbackImageSize()
         imageCallbackPixelmap()
+    }
+
+    protected override func aboutToDisappear(): Unit {
+        MarkdownRefreshRegistry.unregister(urlCallbackImageNode.nodeHash)
+        // 清除缓存数据
+        urlCallbackReplaceImagePixelMap?.Release()
+        urlCallbackReplaceImagePixelMap = Option<PixelMap>.None
+        urlCallbackReplaceFut?.cancel()
+    }
+
+    /**
+     * 就地刷新：更新图片样式成员（样式串属contentHash，nodeHash不变时组件实例复用）
+     * 并基于新节点缓存重算显示宽高
+     */
+    func refreshUrlCallbackImageData(newNodeView: NodeView): Unit {
+        urlCallbackImageWidth = newNodeView.imageWidth
+        urlCallbackImageHeight = newNodeView.imageHeight
+        urlCallbackImageRadius = newNodeView.imageRadius
+        urlCallbackImageAlign = newNodeView.imageAlign
+        urlCallbackImageNode = newNodeView
+        refreshUrlCallbackImageSize()
     }
 
     /**
@@ -106,13 +130,6 @@ public class MarkdownImageCallbackUrlComponent {
                 urlCallbackHeight = cacheHeight
             }
         }
-    }
-
-    protected override func aboutToDisappear(): Unit {
-        // 清除缓存数据
-        urlCallbackReplaceImagePixelMap?.Release()
-        urlCallbackReplaceImagePixelMap = Option<PixelMap>.None
-        urlCallbackReplaceFut?.cancel()
     }
 
     func build() {
