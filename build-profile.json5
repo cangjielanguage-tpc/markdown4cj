@@ -41,6 +41,17 @@
     {
       "name": "markdown_parser_hybrid",
       "srcPath": "./markdown_parser_hybrid",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        },
+        {
+          "name": "ohosTest"
+        }
+      ]
     }
   ]
 }

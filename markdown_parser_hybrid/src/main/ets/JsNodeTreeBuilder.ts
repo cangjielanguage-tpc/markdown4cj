@@ -220,6 +220,9 @@ export class JsNodeTreeBuilder {
       case 'data':
         node.data = value as string;
         break
+      case 'tabs':
+        node.addTab(value as string);
+        break
       default:
         break
     }
@@ -228,7 +231,7 @@ export class JsNodeTreeBuilder {
   /*
    * 批量解码专用: 字段赋值的第二个实现, 按数字 ID 直接分发,
    * 省掉"id→字段名→字符串 switch"的双跳。case 必须与 setField 一一对应。
-   * ID 契约与仓颉侧 js_node_builder.cj 的 F_* 常量一一对应(1..29);
+   * ID 契约与仓颉侧 js_node_builder.cj 的 F_* 常量一一对应(1..30);
    * 越界 ID 抛错, 让两端字段表漂移立即暴露, 而不是静默丢字段。
    */
   protected setFieldById(id: number, value: string | number | boolean): void {
@@ -324,6 +327,9 @@ export class JsNodeTreeBuilder {
       case 29:
         node.toStr = value as string;
         break
+      case 30:
+        node.addTab(value as string);
+        break
       default:
         throw new Error(`setFieldById: unknown field id ${id}`)
     }
@@ -391,7 +397,8 @@ export class JsNodeTreeBuilderBatch extends JsNodeTreeBuilder {
    * 避免每事件的字符串分配与比较开销, 与仓颉侧 js_node_builder.cj 的 emitEvent/emitVarEvent 对应):
    *   1 nodeType              -> beginNode(数字 ID, 未登记类型为字符串)
    *   2                       -> endNode
-   *   3 id value              -> setField(id 为字段数字 ID, 29=toStr, 仅 debug 时出现)
+   *   3 id value              -> setField(id 为字段数字 ID, 29=toStr 仅 debug, 30=tabs;
+   *                              id=30 在同一节点内可重复出现, 每个 tab 标题一次, 按序累积)
    *   4 k v                   -> putProp
    *   5 k v                   -> putSpanNodeAttr
    *   6 k v                   -> putSpanNodeStyle

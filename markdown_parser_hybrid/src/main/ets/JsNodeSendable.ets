@@ -49,6 +49,12 @@ export class JsNodeSendableImpl implements JsNode {
   size: string | undefined = undefined
   name: string | undefined = undefined
   data: string | undefined = undefined
+  // Sendable 字段只能是 collections.Array, 对外通过 getter 暴露为普通 Array<string>
+  private tabsData: collections.Array<string> | undefined = undefined
+
+  get tabs(): Array<string> | undefined {
+    return this.tabsData === undefined ? undefined : Array.from(this.tabsData)
+  }
   props: collections.Map<string, string> | undefined = undefined // 用于存放Js行内自定义解析插件所产生的数据
   sourceSpans: collections.Array<SourceSpanSendableImpl> = new collections.Array()
   tagName: string | undefined = undefined
@@ -133,6 +139,15 @@ export class JsNodeSendableImpl implements JsNode {
     }
   }
 
+  addTab(tab: string): void {
+    let tabs = this.tabsData
+    if (!tabs) {
+      tabs = new collections.Array<string>()
+      this.tabsData = tabs
+    }
+    tabs.push(tab)
+  }
+
   reset(): void {
     this.unlink()
 
@@ -175,6 +190,7 @@ export class JsNodeSendableImpl implements JsNode {
     this.size = undefined
     this.name = undefined
     this.data = undefined
+    this.tabsData = undefined
 
     this.props = undefined
     this.sourceSpans = new collections.Array()

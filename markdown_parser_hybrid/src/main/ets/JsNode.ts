@@ -159,13 +159,24 @@ export interface JsNode {
    */
   size?: string
   /**
-   * 适用: CardNode
+   * 适用: CardNode / FencedCodeBlockListBlock(代码块列表分组名)
    */
   name?: string
   /**
    * 适用: CardNode
    */
   data?: string
+  /**
+   * 代码块列表的 tab 标题列表, 按出现顺序累积
+   * 适用nodeType:FencedCodeBlockListBlock
+   */
+  tabs?: Array<string>
+
+  /**
+   * 追加一个代码块列表 tab 标题
+   * 适用nodeType:FencedCodeBlockListBlock
+   */
+  addTab(tab: string): void
 
   /**
    * 添加Style

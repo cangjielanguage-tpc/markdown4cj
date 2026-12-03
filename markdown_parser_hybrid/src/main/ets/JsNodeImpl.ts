@@ -47,6 +47,7 @@ export class JsNodeImpl implements JsNode {
   size: string | undefined = undefined
   name: string | undefined = undefined
   data: string | undefined = undefined
+  tabs: string[] | undefined = undefined
 
   props: Map<string, string> | undefined = undefined // 用于存放Js行内自定义解析插件所产生的数据
   // 默认(不开 span)为 undefined, 不分配数组; 首次 addSourceSpans 时才创建。
@@ -149,6 +150,15 @@ export class JsNodeImpl implements JsNode {
     }
   }
 
+  addTab(tab: string): void {
+    let tabs = this.tabs
+    if (!tabs) {
+      tabs = []
+      this.tabs = tabs
+    }
+    tabs.push(tab)
+  }
+
   reset(): void {
     this.unlink()
 
@@ -191,6 +201,7 @@ export class JsNodeImpl implements JsNode {
     this.size = undefined
     this.name = undefined
     this.data = undefined
+    this.tabs = undefined
 
     this.props = undefined
     this.sourceSpans = undefined

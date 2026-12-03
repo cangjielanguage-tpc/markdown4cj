@@ -32,6 +32,9 @@ const F_NAME: Int64 = 27
 const F_DATA: Int64 = 28
 // toStr 是 debug 开启才有的可选内容, 作为一个普通字段事件传输(debug 关闭时不产生任何事件)。
 const F_TOSTR: Int64 = 29
+// 代码块列表的 tab 标题: 生产路径也必须传输, 不能只依赖 debug 的 toStr。
+// 每个 tab 标题发一次本字段事件(同一节点内可重复出现), ArkTS 侧按出现顺序累积成 string[]。
+const F_TABS: Int64 = 30
 
 /*
  * 节点类型数字 ID: 批量协议里用数字替代 nodeType 字符串, 省掉每节点一次
@@ -112,8 +115,9 @@ const PHASE_END: Int64 = 6
  *   - 除 7/8 外全部定长, 因此 chunkSize 是每个事件的硬上限;
  *     7 的样式数由发送端按 max(1, min(chunkSize-2, 253)) 分片, 保证单次调用实参不超过 255。
  *   - 3/4/5/6/7/8 都作用于"最近一个 1 打开的节点", 事件顺序即语义, 不能跨节点重排。
- *   - fieldId 见文件开头的 F_* 常量(1..29), 必须与 ArkTS 侧 setFieldById 的 case 严格一致;
- *     29=toStr 仅在 debug=true 时发送, 默认路径不产生该事件。
+ *   - fieldId 见文件开头的 F_* 常量(1..30), 必须与 ArkTS 侧 setFieldById 的 case 严格一致;
+ *     29=toStr 仅在 debug=true 时发送, 默认路径不产生该事件;
+ *     30=tabs 仅在代码块列表节点产生, 每个 tab 标题一个事件(同一节点内可重复)。
  *
  * 四、跨 task 不变量
  *   - events / pendingFields 里的 JSValue 只在当前 postJSTask 内有效, 绝不可跨 task 缓存;
@@ -488,6 +492,13 @@ abstract class JsNodeBuilder {
             case v: CardNode =>
                 setField(F_NAME, context.string(v.getName()).toJSValue())
                 setField(F_DATA, context.string(v.getData()).toJSValue())
+            case v: FencedCodeBlockListBlock =>
+                // name、tabs 均为 public 字段, 直接读取
+                setField(F_NAME, context.string(v.name).toJSValue())
+                // 每个 tab 标题一个字段事件, 接收端按序累积成 string[]
+                for (tab in v.tabs) {
+                    setField(F_TABS, context.string(tab).toJSValue())
+                }
             case _ => ()
         }
     }
@@ -813,7 +824,7 @@ class JsNodeBuilderNonBatch <: JsNodeBuilder {
         "", "isdone", "latex", "isClosed", "noteid", "blockIndex", "literal", "destination",
         "title", "text", "label", "headIndex", "delimiter", "fenceChar", "fenceLength",
         "fenceIndent", "info", "level", "isTight", "bulletMarker", "startNumber", "isHeader",
-        "alignment", "width", "height", "color", "size", "name", "data", "toStr"
+        "alignment", "width", "height", "color", "size", "name", "data", "toStr", "tabs"
     ]
 
     JsNodeBuilderNonBatch(includeSourceSpans: Int64, debug: Bool, builder: JSObject,
