@@ -1,3 +1,12 @@
+# 2.0.3
+
+1. `markdown_parser` 依赖升级至 tag `v1.0.2-markdown-parser`：`FencedCodeBlockListBlock.name` 改为 public，桥接层直接读取，不再依赖 `toString()` 解析
+2. `FencedCodeBlockListBlock.tabs` 由 `"tabs=[...]"` 描述串改为结构化 `string[]`：仓颉侧每个 tab 标题发送一次 `F_TABS(30)` 字段事件（同一节点内可重复），ArkTS 侧按出现顺序累积；`JsNode` 新增 `addTab()`
+3. `JsNodeImpl` 使用 `string[]`；`JsNodeSendableImpl` 以 `collections.Array<string>` 存储并通过 getter 暴露 `Array<string>`；`JsNodeTreeBuilder` 的 `setField('tabs')` 与 `setFieldById(30)` 统一走 `addTab`
+4. 新增 `tabs.test.ets`（5 个用例：非批量/批量/Sendable 路径、重复字段事件累积、非描述串回归），模拟器验证通过
+5. `build-profile.json5` 为 `markdown_parser_hybrid` 增加 `ohosTest` target，支持命令行构建测试 HAP
+6. 版本号升至 2.0.3，`cjpm.toml`、`oh-package.json5` 与 README 徽章同步
+
 # 2.0.2
 
 1. `markdown_parser` 依赖升级至 tag `v1.0.1-markdown-parser`
