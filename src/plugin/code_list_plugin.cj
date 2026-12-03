@@ -111,7 +111,7 @@ class CodeListVisitor <: AbstractVisitor {
 
 public class FencedCodeBlockListBlock <: CustomBlock {
     public let tabs: ArrayList<String> = ArrayList<String>()
-    FencedCodeBlockListBlock(let name: String) {}
+    FencedCodeBlockListBlock(public let name: String) {}
     protected func toStringAttributes(): String {
         return "name:${name}, tabs=${tabs}"
     }

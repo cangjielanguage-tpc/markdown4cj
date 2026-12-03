@@ -7,7 +7,7 @@
   output-type = "dynamic"
   src-dir = "src"
   target-dir = ""
-  version = "1.0.0"
+  version = "1.0.2"
   [package.package-configuration]
   [package.package-configuration.markdown_parser]
     #output-type = "dynamic"
