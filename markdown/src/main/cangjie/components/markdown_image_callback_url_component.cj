@@ -47,9 +47,9 @@ public class MarkdownImageCallbackUrlComponent {
     @State
     var urlCallbackThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
     @State
-    var urlCallbackReplaceWidth: ?Float64 = Option<Float64>.None // 替换之后的图片宽度 - 单位px
+    var urlCallbackReplaceWidth: Float64 = 0.0 // 替换之后的图片宽度 - 单位px（未算出时0.0，最终宽高 ?? 占位图尺寸兜底链由placeholderRenderSize处理）
     @State
-    var urlCallbackReplaceHeight: ?Float64 = Option<Float64>.None // 替换之后的图片高度 - 单位px
+    var urlCallbackReplaceHeight: Float64 = 0.0 // 替换之后的图片高度 - 单位px
     @State
     var urlCallbackReplaceImagePixelMap: Option<PixelMap> = Option<PixelMap>.None // 替换之后的图片数据
     @State
@@ -143,7 +143,7 @@ public class MarkdownImageCallbackUrlComponent {
      * @return (宽度px, 高度px)
      */
     func urlCallbackReplaceRenderSize(): (Float64, Float64) {
-        return placeholderRenderSize(urlCallbackReplaceWidth.getOrReplace(0.0), urlCallbackReplaceHeight.getOrReplace(0.0), urlCallbackImageNode, placeholderImageWidth, placeholderImageHeight, urlCallbackComponentImageWidth, urlCallbackMarkdownTheme)
+        return placeholderRenderSize(urlCallbackReplaceWidth, urlCallbackReplaceHeight, urlCallbackImageNode, placeholderImageWidth, placeholderImageHeight, urlCallbackComponentImageWidth, urlCallbackMarkdownTheme)
     }
 
     func build() {
@@ -151,14 +151,13 @@ public class MarkdownImageCallbackUrlComponent {
              Column() {
                 if (urlCallbackReplaceImageType == 1) {
                     // 替换之后的图片（宽高：最终宽高已算出沿用，未算出时取占位图尺寸，未配置占位图0x0）
-                    let replaceRenderSize = urlCallbackReplaceRenderSize()
                     Image(urlCallbackReplaceImagePixelMap())
                         .borderRadius(topLeft: urlCallbackRadiusTopLeft, topRight: urlCallbackRadiusTopRight, bottomLeft: urlCallbackRadiusBottomLeft, bottomRight: urlCallbackRadiusBottomRight)
                         .borderWidth(urlCallbackMarkdownTheme.imageTheme.imageBorderWidth)
                         .borderColor(urlCallbackMarkdownTheme.imageTheme.imageBorderColor)
                         .borderStyle(urlCallbackMarkdownTheme.imageTheme.imageBorderStyle)
-                        .width(replaceRenderSize[0].px)
-                        .height(replaceRenderSize[1].px)
+                        .width(urlCallbackReplaceRenderSize()[0].px)
+                        .height(urlCallbackReplaceRenderSize()[1].px)
                         .objectFit(urlCallbackMarkdownTheme.imageTheme.imageFitType)
                         .autoResize(urlCallbackMarkdownTheme.imageTheme.imageAutoResize)
                         .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, urlCallbackMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(urlCallbackMarkdownTheme.imageTheme.imageMaxHeight))

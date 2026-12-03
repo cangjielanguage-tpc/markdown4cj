@@ -51,9 +51,9 @@ public class MarkdownImageCallbackRawFileComponent {
     @State
     var rawFileCallbackThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
     @State
-    var rawFileCallbackReplaceWidth: ?Float64 = Option<Float64>.None // 替换之后的图片宽度 - 单位px
+    var rawFileCallbackReplaceWidth: Float64 = 0.0 // 替换之后的图片宽度 - 单位px（未算出时0.0，最终宽高 ?? 占位图尺寸兜底链由placeholderRenderSize处理）
     @State
-    var rawFileCallbackReplaceHeight: ?Float64 = Option<Float64>.None // 替换之后的图片高度 - 单位px
+    var rawFileCallbackReplaceHeight: Float64 = 0.0 // 替换之后的图片高度 - 单位px
     @State
     var rawFileCallbackReplaceImagePixelMap: Option<PixelMap> = Option<PixelMap>.None // 替换之后的图片数据
     @State
@@ -239,7 +239,7 @@ public class MarkdownImageCallbackRawFileComponent {
      * @return (宽度px, 高度px)
      */
     func rawFileCallbackReplaceRenderSize(): (Float64, Float64) {
-        return placeholderRenderSize(rawFileCallbackReplaceWidth.getOrReplace(0.0), rawFileCallbackReplaceHeight.getOrReplace(0.0), rawFileCallbackImageNode, placeholderImageWidth, placeholderImageHeight, rawFileCallbackComponentImageWidth, rawFileCallbackMarkdownTheme)
+        return placeholderRenderSize(rawFileCallbackReplaceWidth, rawFileCallbackReplaceHeight, rawFileCallbackImageNode, placeholderImageWidth, placeholderImageHeight, rawFileCallbackComponentImageWidth, rawFileCallbackMarkdownTheme)
     }
 
     func imageCallbackPixelmap() {

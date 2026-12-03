@@ -518,15 +518,15 @@ func spanImagePlaceholderComponent(
     spanPlaceholderHeight: Float64
 ) {
     // 宽高取占位图显示尺寸：图片style宽高/主题宽高/最大宽高/占父布局比例/最大宽度比例与原图同一套约束
-    let placeholderSize = spanImageUrlPlaceholderSize(spanPlaceholderNodeView, spanPlaceholderCellMaxWidth, spanPlaceholderComponentWidth, spanPlaceholderMarkdownConfiguration, spanPlaceholderWidth, spanPlaceholderHeight)
+    // （仓颉DSL限制：@Builder内不允许let局部变量，spanImageUrlPlaceholderSize为纯计算函数，width/height各内联调用一次）
     ImageSpan(spanPlaceholderPixelMap)
         .margin(top: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginTop, right: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginRight, bottom: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginBottom, left: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginLeft)
         .borderRadius(topLeft: spanPlaceholderNodeView.spanImageRadiusTopLeft, topRight: spanPlaceholderNodeView.spanImageRadiusTopRight, bottomLeft: spanPlaceholderNodeView.spanImageRadiusBottomLeft, bottomRight: spanPlaceholderNodeView.spanImageRadiusBottomRight)
         .borderWidth(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageBorderWidth)
         .borderColor(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageBorderColor)
         .borderStyle(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageBorderStyle)
-        .width(placeholderSize[0].px)
-        .height(placeholderSize[1].px)
+        .width(spanImageUrlPlaceholderSize(spanPlaceholderNodeView, spanPlaceholderCellMaxWidth, spanPlaceholderComponentWidth, spanPlaceholderMarkdownConfiguration, spanPlaceholderWidth, spanPlaceholderHeight)[0].px)
+        .height(spanImageUrlPlaceholderSize(spanPlaceholderNodeView, spanPlaceholderCellMaxWidth, spanPlaceholderComponentWidth, spanPlaceholderMarkdownConfiguration, spanPlaceholderWidth, spanPlaceholderHeight)[1].px)
         .objectFit(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageFitType)
         .verticalAlign(ImageSpanAlignment.CENTER)
         .constraintSize(maxWidth: imageSpanConstraintMaxWidth(imageSpanConstraintCellWidth(spanPlaceholderConstraintMaxWidth, spanPlaceholderCellMaxWidth), spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
