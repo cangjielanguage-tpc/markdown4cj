@@ -141,8 +141,21 @@ import {
   NUM_FF9ACD32
 } from "../base/Constants"
 import { BulletListTheme } from "../theme/BulletListTheme"
+import resourceManager from '@ohos.resourceManager'
 import { PrismBlock, PrismNode } from "@cangjie-tpc/prism_hybrid"
 import { NodeView } from "../model/NodeView"
+
+// ResourceManager的rawfile并发读不安全（真机实锤：6个并发读同一rawfile，部分抛9001005 GetRawFileContent failed）
+// 全库统一串行队列：所有getRawFileContent经此排队，前一个完成（无论成败）再发起下一个
+let rawFileReadQueue: Promise<boolean> = Promise.resolve(true)
+
+export function queuedGetRawFileContent(rm: resourceManager.ResourceManager, path: string): Promise<ArrayBuffer> {
+  const task: Promise<ArrayBuffer> = rawFileReadQueue.then((): Promise<ArrayBuffer> => {
+    return rm.getRawFileContent(path)
+  })
+  rawFileReadQueue = task.then((): boolean => true, (): boolean => true)
+  return task
+}
 
 /**
  * 判断软换行是否换行
@@ -261,15 +274,44 @@ export function solidSquareToUnicode(): string {
  * @return ResourceStr资源或undefined
  */
 export function imageUrlHandle(url?: string): ResourceStr | undefined {
-  if (url?.startsWith("./")) {
-    return $rawfile(url.substring(2))
+  if (url?.startsWith("./") || url?.startsWith("../")) {
+    // 对齐仓颉：./与../前缀均走rawfile通道；resolveRawfilePath剥空段与"."段，
+    // 含".."段（含../前缀本身）直接拒绝（返回undefined走占位图分支）
+    const path = resolveRawfilePath(url)
+    if (path !== "") {
+      return $rawfile(path)
+    }
+    return undefined
   } else {
     return url
   }
 }
 
 /**
+ * 规范化rawfile相对路径：剥离空段与"."段；含".."段视为越界路径，直接拒绝。
+ * 对齐仓颉 MarkdownParseImageUtil.resolveRawfilePath
+ *
+ * @param path "./"之后的相对路径
+ * @return 规范化后的路径，非法路径返回空串
+ */
+export function resolveRawfilePath(path: string): string {
+  const segments: string[] = []
+  for (const p of path.split("/")) {
+    if (p === "" || p === ".") {
+      continue
+    }
+    if (p === "..") {
+      return ""
+    }
+    segments.push(p)
+  }
+  return segments.join("/")
+}
+
+/**
  * 处理图片的宽高
+ *
+ * 优先级：图片设置宽高（宽高都设/只设宽/只设高÷原图比例）> 基于父布局百分比（设置后自身宽度缩放百分比跳过）> 基于自身宽度缩放百分比（基准先钳到最大宽再乘）> 最大宽高限制（宽度不超过控件宽100%）> 图片自身宽高
  *
  * @param componentImageWidth 控件宽度（vp，函数内部会转成px）
  * @param imageResWidth 图片真实宽度（px）
@@ -309,6 +351,7 @@ export function imageWidthAndHeight(
   // 4 个分支仅在这两个变量上有差异，其余计算逻辑完全相同（消除原 4x 重复）
   let baseWidth: number = 0
   let aspectRatioNew: number = 0
+  let scaleByMaximumWidth: boolean = true
   if (imageWidthPx !== undefined && imageHeightPx !== undefined) {
     baseWidth = imageWidthPx
     aspectRatioNew = imageWidthPx > 0 ? imageHeightPx / imageWidthPx : aspectRatio
@@ -319,14 +362,18 @@ export function imageWidthAndHeight(
     baseWidth = imageHeightPx / aspectRatio
     aspectRatioNew = aspectRatio
   } else {
-    baseWidth = imageResWidth
+    // 未设置图片宽高：基于父布局百分比（控件宽×比例）次之，再没有用图片自身宽
+    baseWidth = (imageFixedRatioWidth !== undefined)
+      ? componentImageWidthPx * imageFixedRatioWidth
+      : imageResWidth
     aspectRatioNew = aspectRatio
+    // 已按父布局比例定宽时，自身宽度缩放百分比跳过
+    scaleByMaximumWidth = imageFixedRatioWidth === undefined
   }
 
-  // 共享的 widthNew / heightNew / imageMaxHeightPx 约束计算
-  let widthNew = (imageFixedRatioWidth !== undefined)
-    ? componentImageWidthPx * imageFixedRatioWidth
-    : Math.min(baseWidth, componentImageWidthNew) * imageMaximumWidth
+  // 基于自身宽度缩放百分比（先钳到最大宽再乘）→ 最大宽（含不超过控件宽100%）→ 最大高；已按父布局比例定宽时不再缩放
+  const baseWidthClamped: number = Math.min(baseWidth, componentImageWidthNew)
+  let widthNew = scaleByMaximumWidth ? baseWidthClamped * imageMaximumWidth : baseWidth
   widthNew = Math.min(widthNew, componentImageWidthNew)
   const heightNew: number = widthNew * aspectRatioNew
   if (imageMaxHeightPx !== undefined) {
@@ -1167,6 +1214,46 @@ export function imageStyleHeightPx(item: NodeView, componentWidthPx: number): nu
 }
 
 /**
+ * 占位图显示尺寸[宽,高]（vp）：行内与单行图片在加载中/加载失败（图片尺寸未出）时使用。
+ * 与原图加载成功后的尺寸计算同源（图片style宽高含百分比/主题宽高/最大宽高/占父布局比例/最大宽度比例全部生效），
+ * 仅自然尺寸换成占位图尺寸。
+ */
+export function placeholderSpanSize(
+  item: NodeView,
+  placeholderWidthVp: number,
+  placeholderHeightVp: number,
+  componentWidthVp: number,
+  themeWidth: number | undefined,
+  themeHeight: number | undefined,
+  themeMaxWidth: number | undefined,
+  themeMaxHeight: number | undefined,
+  themeFixedRatioWidth: number | undefined,
+  themeMaximumWidth: number
+): number[] {
+  const naturalW: number = vp2px(placeholderWidthVp)
+  const naturalH: number = vp2px(placeholderHeightVp)
+  const effectiveWidth: number = componentWidthVp > 0 ? componentWidthVp : placeholderWidthVp
+  const effectiveWidthPx: number = vp2px(effectiveWidth)
+  const l: number[] = imageWidthAndHeight(
+    effectiveWidth,
+    naturalW,
+    naturalH,
+    imageStyleWidthPx(item, effectiveWidthPx) ??
+      (themeWidth !== undefined ? vp2px(themeWidth) : undefined),
+    imageStyleHeightPx(item, effectiveWidthPx) ??
+      (themeHeight !== undefined ? vp2px(themeHeight) : undefined),
+    themeMaxWidth,
+    themeMaxHeight,
+    themeFixedRatioWidth,
+    themeMaximumWidth
+  )
+  if (l[0] > 0 && l[1] > 0) {
+    return [px2vp(l[0]), px2vp(l[1])]
+  }
+  return [placeholderWidthVp, placeholderHeightVp]
+}
+
+/**
  * 链接URL默认过滤器（纵深防御）
  *
  * 拦截 javascript:/vbscript:/data:/file: 等可执行/本地访问协议的链接，
@@ -1532,6 +1619,11 @@ export function buildInlineItemKey(index: number, item: NodeView, withStyleFlags
   }
   if (item.linkIconPixelMap !== undefined) {
     bits |= 1024
+  }
+  // bit11：行内本地图片字节预解码PixelMap已就绪（对齐仓颉spanRenderVersion++通道：
+  // 解码写回节点后key变化触发该span重建，切到字节解码位图渲染）
+  if (item.spanImagePixelMap !== undefined) {
+    bits |= 2048
   }
   return `${index}-${item.nodeHash}-${item.contentHash}-b${bits}` +
     `-i${item.imageWidth}x${item.imageHeight}` +

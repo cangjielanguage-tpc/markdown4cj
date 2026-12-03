@@ -172,7 +172,7 @@ export struct MarkdownLatexMathBlock {
         if (!this.isAlive) {
           return
         }
-        const imageSource: image.ImageSource = image.createImageSource(buffer)
+        const imageSource: image.ImageSource = image.createImageSource(buffer.slice(0, buffer.byteLength)) // NAPI返回的ArrayBuffer必须拷贝后才能回传createImageSource
         return imageSource.createPixelMap().then((pm: PixelMap) => {
           try {
             imageSource.release()

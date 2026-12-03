@@ -286,7 +286,7 @@ export function generateLinkIconPixelMap(
 
   let imageSource: image.ImageSource | undefined = undefined
   try {
-    imageSource = image.createImageSource(buffer)
+    imageSource = image.createImageSource(new Uint8Array(buffer).slice(0, buffer.byteLength).buffer as ArrayBuffer) // 与占位图成功路径逐字节一致：Uint8Array.slice拷贝出引擎侧新ArrayBuffer
   } catch (e) {
     console.error('bufferToPixelMap createImageSource failed: ' + (e instanceof Error ? e.stack : String(e)))
     return Promise.resolve(undefined)

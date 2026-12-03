@@ -1,4 +1,6 @@
 import { Options, MarkdownParser, JsNodeImpl } from "@cangjie-tpc/markdown_parser_hybrid"
+import { hilog } from '@kit.PerformanceAnalysisKit'
+import { BusinessError } from '@kit.BasicServicesKit'
 import { MarkdownDataSource } from "../datasource/MarkdownDataSource"
 import { MarkdownHeading } from "./MarkdownHeading"
 import { MarkdownConfiguration } from '../configs/MarkdownConfiguration'
@@ -26,6 +28,7 @@ import { LatexParseQueue } from "../model/LatexParseQueue"
 import { MarkdownScrollController } from "../controller/MarkdownScrollController"
 import { StickyScrollYHolder } from "../model/StickyScrollYHolder"
 import { ArrayList } from "@kit.ArkTS"
+import { image } from "@kit.ImageKit"
 import { MarkdownVisibleRectHolder } from "../model/MarkdownVisibleRectHolder"
 import { MarkdownTheme } from "../theme/MarkdownTheme"
 import { MarkdownThemeHost } from "../theme/MarkdownThemeHost"
@@ -34,7 +37,11 @@ import { MarkdownThemeHost } from "../theme/MarkdownThemeHost"
 export struct CJMarkdown {
   @Prop @Watch('refreshData') content: string // 外部传入的Markdown文档
   @ObjectLink @Watch('onConfigChanged') config: MarkdownConfiguration // markdown配置项
-  @Provide placeholderImage: Resource | undefined = undefined // 图片占位图（直接透传资源，渲染链路对齐仓颉Image(resource)按autoResize解码）
+  @Provide placeholderImage: PixelMap | undefined = undefined // 图片占位图（预解码PixelMap：双端同参数原尺寸解码后1:1渲染，规避两端Image组件各自降采样的线条灰度差异）
+  @Provide placeholderImageWidth: number = 0 // 占位图自然宽度（vp），与PixelMap同时解码一次后全局复用
+  @Provide placeholderImageHeight: number = 0 // 占位图自然高度（vp）
+  private lastPlaceholderResKey: string = '' // 已解码成功的占位图资源键（防同资源重复解码）
+  private disposeT0: number = 0 // 销毁链路起始时间戳（诊断THREAD_BLOCK_6S用，定位后移除）
   @Provide isLatexMathEnabled: boolean = false // 数学公式插件是否启用（控制是否调用latexStringToImage）
   @Provide('mdStickyHolder') stickyHolder: StickyScrollYHolder = new StickyScrollYHolder() // 引用不变，不触发build()；通过setY+监听器通知MarkdownTable
   // CJMarkdown 根节点可见矩形持有者：根 List 经 onAreaChange（页面矩形逐帧推送）+
@@ -143,6 +150,8 @@ export struct CJMarkdown {
       return
     }
     this.renderTheme.applyFrom(this.config.markdownTheme)
+    // 占位图支持主题热更新（页面运行时setImagePlaceholder/换占位图资源）：配置变化后重新解码
+    this.loadPlaceholderImage()
     // linkIsIcon 翻转意味着链接渲染结构变化，需调用已有 refreshData() 重建结构
     const current: number = this.renderTheme.linkTheme.linkIsIcon ? 1 : 0
     if (this.lastLinkIsIcon === -1) {
@@ -196,6 +205,7 @@ export struct CJMarkdown {
   }
 
   aboutToAppear(): void {
+    console.error('MDLibBuild marker 20261203-1255') // 构建标记：新包必有此日志，用于识别设备是否运行旧包
     this.isLatexMathEnabled = this.plugin.isLatexMathPlugin
     this.renderTheme.applyFrom(this.config.markdownTheme) // 聚合主题合并配置初始主题（aboutToAppear 先于首次 build，此后 renderTheme 引用不再变化）
     if (this.scrollController) {
@@ -237,9 +247,17 @@ export struct CJMarkdown {
       clearTimeout(this.parseTimerId)
       this.parseTimerId = -1
     }
+    const t0: number = Date.now() // 销毁链路耗时打点（诊断THREAD_BLOCK_6S用，定位后移除）
+    this.disposeT0 = t0
     this.releaseDataSourcePixelMaps()
+    const t1: number = Date.now()
+    this.placeholderImage?.release()
+    this.placeholderImage = undefined
+    this.placeholderImageWidth = 0
+    this.placeholderImageHeight = 0
     LatexParseQueue.dispose()
     this.imageAndVideoList = []
+    console.error(`MDDispose releasePixelMaps=${t1 - t0}ms placeholderAndDispose=${Date.now() - t1}ms`)
   }
 
   /**
@@ -251,7 +269,9 @@ export struct CJMarkdown {
       arr[i].releaseOwnPixelMaps()
       arr[i].releaseChildrenPixelMaps()
     }
+    const tCleared: number = Date.now()
     this.markdownDataSource.clear()
+    console.error(`MDDispose nodes=${arr.length} release=${tCleared - this.disposeT0}ms clear=${Date.now() - tCleared}ms`)
   }
 
   build() {
@@ -734,6 +754,9 @@ export struct CJMarkdown {
               if (item.nodeType === "TableBlock") {
                 return `${index}-${item.nodeHash}-${this.renderTheme.tableTheme.tableStickyHeader}`
               }
+              if (this.isBlockImageItem(item)) {
+                return this.buildBlockImageItemKey(item, index)
+              }
               return `${index}-${item.nodeHash}`
             }
           )
@@ -995,12 +1018,81 @@ export struct CJMarkdown {
   }
 
   /**
-   * 图片占位图处理（直接透传资源：渲染链路对齐仓颉Image(resource)，由Image按autoResize解码，
-   * 避免PixelMap全尺寸解码后GPU缩放与解码器降采样产生亮度差异）
+   * 块级单图节点判定：Paragraph 且仅含一个图片子节点（对齐仓颉 markdown_component.cj isBlockImageItem）
+   */
+  private isBlockImageItem(item: NodeView): boolean {
+    return item.nodeType === "Paragraph" && item.children.length === 1 &&
+      (item.children[0].nodeType === "Image" || item.children[0].nodeType === "StyleImage" ||
+        item.children[0].nodeType === "ImageHtmlNode")
+  }
+
+  /**
+   * 块级单图 item key：携带图片尺寸段与容器宽度段，宽度变化触发组件重建重算
+   * （对齐仓颉 markdown_component.cj buildBlockImageItemKey，弥补ArkUI块级图片无宽度@Watch的差异）
+   */
+  private buildBlockImageItemKey(item: NodeView, index: number): string {
+    return `${index}-${item.nodeHash}-${item.contentHash}` +
+      `-i${item.imageWidth ?? 'x'}x${item.imageHeight ?? 'x'}` +
+      `-${this.componentWidth}`
+  }
+
+  /**
+   * 图片占位图处理（预解码PixelMap：resourceManager取字节 → createImageSource → createPixelMap()）。
+   * 双端（ArkTS/仓颉）使用完全相同的解码参数（无desiredSize原尺寸解码），位图逐字节一致，
+   * 渲染时同一渲染引擎等比缩放，消除两端Image组件各自autoResize降采样核差异导致的占位图线条灰度差异。
+   * 仅支持$r media资源（与两端setPlaceholder文档示例一致），解码失败保持undefined（等同未配置占位图）。
    */
   loadPlaceholderImage(): void {
-    if (this.renderTheme.imageTheme.imagePlaceholder !== undefined) {
-      this.placeholderImage = this.renderTheme.imageTheme.imagePlaceholder
+    const res = this.renderTheme.imageTheme.imagePlaceholder
+    console.error(`MDPlaceholder load called res=${res === undefined ? 'UNSET' : 'SET'}`)
+    if (res === undefined) {
+      return
+    }
+    // 防同资源重复解码：aboutToAppear与主题热更新（onConfigChanged）都会调用，
+    // 同一资源且已解码成功时跳过（$r每次调用产生新Resource对象，身份比较无效，改按资源定位字段比较）
+    const resKey: string = `${res.bundleName}/${res.moduleName}/${res.id}/${res.type ?? ''}`
+    if (resKey === this.lastPlaceholderResKey && this.placeholderImage !== undefined) {
+      return
+    }
+    this.decodePlaceholder(res, resKey)
+  }
+
+  private async decodePlaceholder(res: Resource, resKey: string): Promise<void> {
+    try {
+      const bytes = getContext(this).resourceManager.getMediaContentSync(res)
+      console.error(`MDPlaceholder bytes=${bytes.length}`)
+      hilog.info(0x0000, 'MDPlaceholder', `bytes=${bytes.length}`)
+      // createImageSource仅接受ArrayBuffer（SDK无Uint8Array重载）：getMediaContentSync返回的
+      // Uint8Array底层是external buffer，直接传会"fail to get arraybufferinfo"，slice拷贝出独立buffer
+      const source: image.ImageSource = image.createImageSource(bytes.slice(0, bytes.length).buffer as ArrayBuffer)
+      const pm: image.PixelMap = await source.createPixelMap()
+      await source.release()
+      if (!this.isAlive) {
+        pm.release()
+        return
+      }
+      const info = pm.getImageInfoSync()
+      console.error(`MDPlaceholder decoded ${info.size.width}x${info.size.height}`)
+      hilog.info(0x0000, 'MDPlaceholder', `decoded ${info.size.width}x${info.size.height}`)
+      // 先写宽高再写PixelMap：消费方拿到PixelMap重建span时宽高已就绪
+      this.placeholderImageWidth = px2vp(info.size.width)
+      this.placeholderImageHeight = px2vp(info.size.height)
+      const oldPlaceholder: PixelMap | undefined = this.placeholderImage
+      this.placeholderImage = pm
+      // 解码成功才记录资源键（失败则下次调用重试）
+      this.lastPlaceholderResKey = resKey
+      if (oldPlaceholder !== undefined && oldPlaceholder !== pm) {
+        // 热更换占位图资源：旧PixelMap不再被引用，及时释放（不依赖GC回收原生内存）
+        try {
+          oldPlaceholder.release()
+        } catch (e) {
+          console.error('placeholder old PixelMap release failed: ' + (e instanceof Error ? e.stack : String(e)))
+        }
+      }
+    } catch (e) {
+      // 解码失败保持undefined：与未配置占位图行为一致
+      console.error(`MDPlaceholder decode failed code=${(e as BusinessError).code} msg=${(e as BusinessError).message}`)
+      hilog.error(0x0000, 'MDPlaceholder', `decode failed code=${(e as BusinessError).code} msg=${(e as BusinessError).message}`)
     }
   }
 }

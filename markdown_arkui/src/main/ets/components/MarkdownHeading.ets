@@ -1,4 +1,6 @@
 import { image } from "@kit.ImageKit"
+import { queuedGetRawFileContent } from "../utils/MarkdownUtils"
+import { BusinessError } from '@kit.BasicServicesKit'
 import { resourceColorToNumber, LINK_ICON_TYPE_CIRCLE, LINK_ICON_TYPE_RECT, LINK_ICON_TYPE_NONE, COLOR_FFE0E0E0,
   COLOR_FF4A90E2,
   COLOR_TRANSPARENT,
@@ -36,7 +38,9 @@ import {
   blockFillWidth,
   buildInlineItemKey,
   imageUrlHandle,
+  resolveRawfilePath,
   imageWidthAndHeight,
+  placeholderSpanSize,
   imageMaxHeightConstraint,
   imageMaxWidthConstraint,
   imageStyleWidthPx,
@@ -71,6 +75,16 @@ import { pasteboard } from "@kit.BasicServicesKit"
 @Component
 export struct MarkdownHeading {
   @Consume isLatexMathEnabled: boolean // 数学公式插件是否启用
+  @Consume placeholderImage: PixelMap | undefined // 预解码占位图（恢复61b85d60引入的行内占位图行为：ImageSpan.alt显示预解码PixelMap）
+  @Consume placeholderImageWidth: number = 0 // 占位图自然宽（vp）
+  @Consume placeholderImageHeight: number = 0 // 占位图自然高（vp）
+
+  // 行内图片加载失败时的占位图尺寸[宽,高]（vp）：图片style/主题宽高与最大宽高约束同原图计算
+  private spanPlaceholderSize(item: NodeView): number[] {
+    return placeholderSpanSize(item, this.placeholderImageWidth, this.placeholderImageHeight, this.componentWidth,
+      this.theme.imageTheme.imageWidth, this.theme.imageTheme.imageHeight, this.theme.imageTheme.imageMaxWidth,
+      this.theme.imageTheme.imageMaxHeight, this.theme.imageTheme.imageFixedRatioWidth, this.theme.imageTheme.imageMaximumWidth)
+  }
   // CJMarkdown 根节点可见矩形（页面坐标系 px）。链接曝光裁剪窗口=标题全局rect与该矩形求交，
   // 替代整屏高度——避免标题被标题栏/面板/系统栏遮挡时仍判可见（过报）。
   @Consume('mdVisibleRectHolder') visibleRectHolder: MarkdownVisibleRectHolder
@@ -968,7 +982,9 @@ export struct MarkdownHeading {
     } else if (item.nodeType === "Image" || item.nodeType === "StyleImage" || item.nodeType === "ImageHtmlNode") {
       // 图片/图片Style/HTML图片
       if (item.imageReplacePixelMap !== undefined || item.imageUrl !== undefined) {
-      ImageSpan(item.imageReplacePixelMap ?? imageUrlHandle(item.imageUrl))
+      // 行内本地图片优先用字节预解码PixelMap（对齐仓颉spanImagePixelMap通道），URL/未解码走原通道
+      ImageSpan(item.imageReplacePixelMap ?? item.spanImagePixelMap ?? imageUrlHandle(item.imageUrl))
+        .alt(this.placeholderImage) // 行内占位图（61b85d60引入、18a27cbd移除；现占位图为预解码PixelMap，alt可显示）
         .margin({
           top: this.theme.imageTheme.imageMarginTop,
           right: this.theme.imageTheme.imageMarginRight,
@@ -984,8 +1000,10 @@ export struct MarkdownHeading {
         .borderWidth(this.theme.imageTheme.imageBorderWidth)
         .borderColor(this.theme.imageTheme.imageBorderColor)
         .borderStyle(this.theme.imageTheme.imageBorderStyle)
-        .width(item.imageWidth ?? 0)
-        .height(item.imageHeight ?? 0)
+        // 已配置占位图且图片尺寸未出（加载中/加载失败）时，按占位图自身尺寸（叠加样式/主题宽高约束）定宽高，
+        // 让alt在加载过程中先占位；失败原图无自然尺寸，不能沿用imageWidth(0)
+        .width(item.imageWidth ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[0] : 0))
+        .height(item.imageHeight ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[1] : 0))
         .objectFit(this.theme.imageTheme.imageFitType)
         .verticalAlign(ImageSpanAlignment.CENTER)
         .constraintSize({ maxWidth: imageMaxWidthConstraint(this.theme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightConstraint(this.theme.imageTheme.imageMaxHeight)})
@@ -997,6 +1015,10 @@ export struct MarkdownHeading {
           }
         })
         .onComplete((imageLoadResult) => {
+          // 占位图加载完成不算原图尺寸：不写入natural/缓存，也不触发二次重建（尺寸已由spanPlaceholderSize给出）
+          if (item.isReleased) {
+            return
+          }
           if (imageLoadResult === undefined || imageLoadResult === null) {
             return
           }
@@ -1554,6 +1576,7 @@ export struct MarkdownHeading {
    */
   onListChanged() {
     this.tryReplaceImages()
+    this.decodeSpanRawFileImages()
     this.tryGenerateLinkIcons()
     this.tryEnqueueLatexLoading()
   }
@@ -1651,7 +1674,7 @@ export struct MarkdownHeading {
       if (child.imageUrl !== undefined && !child.imageReplaceTried) {
         child.imageReplaceTried = true
         this.imageReplaceCallback(child.imageUrl).then((buffer: ArrayBuffer | undefined) => {
-          if (!this.isAlive) {
+          if (!this.isAlive || child.isReleased) {
             return
           }
           if (buffer === undefined) {
@@ -1662,14 +1685,14 @@ export struct MarkdownHeading {
           if (this.list.indexOf(child) < 0) {
             return
           }
-          const imageSource: image.ImageSource = image.createImageSource(buffer)
+          const imageSource: image.ImageSource = image.createImageSource(new Uint8Array(buffer).slice(0, buffer.byteLength).buffer as ArrayBuffer) // 与占位图成功路径逐字节一致：Uint8Array.slice拷贝出引擎侧新ArrayBuffer
           imageSource.createPixelMap().then((pm: PixelMap) => {
             try {
               imageSource.release()
             } catch (e) {
               console.error('Heading imageSource release failed: ' + (e instanceof Error ? e.stack : String(e)))
             }
-            if (!this.isAlive || this.list.indexOf(child) < 0) {
+            if (!this.isAlive || child.isReleased || this.list.indexOf(child) < 0) {
               try {
                 pm.release()
               } catch (e) {
@@ -1697,6 +1720,90 @@ export struct MarkdownHeading {
   }
 
   /**
+   * 行内本地图片字节预解码（对齐仓颉spanImagePixelMap通道：getRawFileContent → createImageSource →
+   * createPixelMap() 无desiredSize原尺寸解码，替代ImageSpan($rawfile)句柄解码，消除双端采样差异）。
+   * 解码后写回节点并强制列表diff，经key的bit11（spanImagePixelMap就绪位）触发该span切换渲染。
+   */
+  private decodeSpanRawFileImages(): void {
+    for (const child of this.list) {
+      if (child.spanImageTried || child.spanImagePixelMap !== undefined) {
+        continue // 已尝试/已就绪，不重复解码
+      }
+      const url = child.imageUrl ?? ""
+      if (!(url.startsWith('./') || url.startsWith('../'))) {
+        continue // URL图片走ImageSpan(url)通道
+      }
+      const path = resolveRawfilePath(url)
+      child.spanImageTried = true // 对齐仓颉spanImageTried：无论成败只解码一次
+      if (path === "") {
+        continue // 非法路径：置tried后走原通道
+      }
+      // 显示不依赖此解码（渲染链兜底ImageSpan($rawfile)）；解码仅用于PixelMap复用与尺寸预测量，失败只记日志
+      queuedGetRawFileContent(getContext(this).resourceManager, path).then((buffer: ArrayBuffer) => {
+        if (!this.isAlive || child.isReleased || this.list.indexOf(child) < 0) {
+          return
+        }
+        const imageSource: image.ImageSource = image.createImageSource(new Uint8Array(buffer).slice(0, buffer.byteLength).buffer as ArrayBuffer) // 与占位图成功路径逐字节一致：Uint8Array.slice拷贝出引擎侧新ArrayBuffer
+        imageSource.createPixelMap().then((pm: PixelMap) => {
+          try {
+            imageSource.release()
+          } catch (e) {
+            console.error('Heading span imageSource release failed: ' + (e instanceof Error ? e.stack : String(e)))
+          }
+          if (!this.isAlive || child.isReleased || this.list.indexOf(child) < 0) {
+            try {
+              pm.release()
+            } catch (e) {
+              console.error('Heading span PixelMap release failed: ' + (e instanceof Error ? e.stack : String(e)))
+            }
+            return
+          }
+          child.spanImagePixelMap = pm
+          // 对齐仓颉：按本图尺寸重算行内宽高并写回natural缓存（本地原图允许写回）
+          const info = pm.getImageInfoSync()
+          const nw: number = info.size.width
+          const nh: number = info.size.height
+          if (nw > 0 && nh > 0) {
+            child.imageNaturalWidth = nw
+            child.imageNaturalHeight = nh
+            this.imageNaturalSizes.set(url, [nw, nh])
+            const effectiveWidth: number = this.componentWidth > 0
+              ? this.componentWidth
+              : px2vp(nw)
+            const l = imageWidthAndHeight(
+              effectiveWidth,
+              nw,
+              nh,
+              imageStyleWidthPx(child, vp2px(effectiveWidth)) ??
+              (this.theme.imageTheme.imageWidth !== undefined ? vp2px(this.theme.imageTheme.imageWidth) : undefined),
+              imageStyleHeightPx(child, vp2px(effectiveWidth)) ??
+              (this.theme.imageTheme.imageHeight !== undefined ? vp2px(this.theme.imageTheme.imageHeight) : undefined),
+              this.theme.imageTheme.imageMaxWidth,
+              this.theme.imageTheme.imageMaxHeight,
+              this.theme.imageTheme.imageFixedRatioWidth,
+              this.theme.imageTheme.imageMaximumWidth
+            )
+            if (l[0] > 0 && l[1] > 0) {
+              child.imageWidth = px2vp(l[0])
+              child.imageHeight = px2vp(l[1])
+            }
+          }
+          this.list = [...this.list]
+        }).catch((e: Error) => {
+          console.error('Heading span image decode failed: ' + (e instanceof Error ? e.stack : String(e)))
+          try {
+            imageSource.release()
+          } catch (err) {
+            console.error('Heading span imageSource release in catch failed: ' + (err instanceof Error ? err.stack : String(err)))
+          }
+        })
+      }).catch((e: Error) => {
+        console.error('Heading span rawfile read failed: ' + (e instanceof Error ? e.stack : String(e)))
+      })
+    }
+  }
+
+  /**
    * 异步加载数学公式图片
    * 流式输出时latex文本可能增长，需捕获调用时的文本，回调中校验是否已过期，
    * 避免旧文本的图片覆盖新状态（旧图片闪烁/内存泄漏）。
@@ -1717,18 +1824,18 @@ export struct MarkdownHeading {
 
     return latexStringToImage(strLatexMath, textSize, textColor, bgColor, colorFormat, resPath)
       .then((buffer: ArrayBuffer) => {
-        if (!this.isAlive) {
+        if (!this.isAlive || item.isReleased) {
           item.latexIsLoading = false
           return
         }
-        const imageSource: image.ImageSource = image.createImageSource(buffer)
+        const imageSource: image.ImageSource = image.createImageSource(new Uint8Array(buffer).slice(0, buffer.byteLength).buffer as ArrayBuffer) // 与占位图成功路径逐字节一致：Uint8Array.slice拷贝出引擎侧新ArrayBuffer
         return imageSource.createPixelMap().then((pm: PixelMap) => {
           try {
             imageSource.release()
           } catch (e) {
             console.error('Heading ImageSource release failed: ' + (e instanceof Error ? e.stack : String(e)))
           }
-          if (!this.isAlive) {
+          if (!this.isAlive || item.isReleased) {
             try {
               pm.release()
             } catch (e) {
@@ -1738,7 +1845,7 @@ export struct MarkdownHeading {
             return
           }
           return pm.getImageInfo().then((info: image.ImageInfo) => {
-            if (!this.isAlive) {
+            if (!this.isAlive || item.isReleased) {
               try {
                 pm.release()
               } catch (e) {

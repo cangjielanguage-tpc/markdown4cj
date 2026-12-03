@@ -1,4 +1,6 @@
 import { image } from "@kit.ImageKit"
+import { queuedGetRawFileContent } from "../utils/MarkdownUtils"
+import { BusinessError } from '@kit.BasicServicesKit'
 import { resourceColorToNumber, LINK_ICON_TYPE_CIRCLE, LINK_ICON_TYPE_RECT, LINK_ICON_TYPE_NONE, COLOR_TRANSPARENT,
   COLOR_FF4A90E2,
   COLOR_FF191919,
@@ -44,7 +46,8 @@ import { SupTheme } from "../theme/SupTheme"
 import { TableTheme } from "../theme/TableTheme"
 import {
   buildInlineItemKey,
-  imageUrlHandle, imageWidthAndHeight, imageStyleWidthPx, imageStyleHeightPx, lengthToVpNumber,
+  imageUrlHandle, imageWidthAndHeight, imageStyleWidthPx, imageStyleHeightPx, lengthToVpNumber, placeholderSpanSize,
+  resolveRawfilePath,
   imageMaxHeightConstraint,
   safeString,
   spanSoftLineBreak
@@ -111,6 +114,19 @@ export struct MarkdownTableCell {
   @Consume('tableColumnWidths') columnWidths: number[] // 各列宽度快照（@Consume从MarkdownTable同步）
   @Consume cellWidthTracker: CellWidthTracker // 列宽跟踪器（非@Observed，onSizeChange只写不触发重渲染）
   @Consume isLatexMathEnabled: boolean // 数学公式插件是否启用
+  @Consume placeholderImage: PixelMap | undefined // 预解码占位图（恢复61b85d60引入的行内占位图行为：ImageSpan.alt显示预解码PixelMap）
+  @Consume placeholderImageWidth: number = 0 // 占位图自然宽（vp）
+  @Consume placeholderImageHeight: number = 0 // 占位图自然高（vp）
+
+  // 行内图片加载失败时的占位图尺寸[宽,高]（vp）：图片style/主题宽高与最大宽高约束同原图计算
+  // 宽度基准与onComplete写回一致（对齐仓颉spanImageUrlPlaceholderSize）：单元格最大宽度 → 控件宽度
+  private spanPlaceholderSize(item: NodeView): number[] {
+    const cellMaxWidth: number | undefined = lengthToVpNumber(this.tableTheme.tableMaxCellWidth)
+    return placeholderSpanSize(item, this.placeholderImageWidth, this.placeholderImageHeight,
+      (cellMaxWidth !== undefined && cellMaxWidth > 0) ? cellMaxWidth : this.componentWidth,
+      this.imageTheme.imageWidth, this.imageTheme.imageHeight, this.imageTheme.imageMaxWidth,
+      this.imageTheme.imageMaxHeight, this.imageTheme.imageFixedRatioWidth, this.imageTheme.imageMaximumWidth)
+  }
   // 表格横向body Scroll容器页面矩形快照（MarkdownTable 的容器 onAreaChange 逐帧推送，@Consume 同步）。
   // cell 滚出容器水平范围 = 被表格横向clip = 不可见。只读 left/width（水平裁剪用）。
   @Consume('mdTableContainerSnap') tableContainerSnap: ExposureRectSnapshot
@@ -909,7 +925,9 @@ export struct MarkdownTableCell {
     } else if (item.nodeType === "Image" || item.nodeType === "StyleImage" || item.nodeType === "ImageHtmlNode") {
       // 图片/图片Style/HTML图片
       if (item.imageReplacePixelMap !== undefined || item.imageUrl !== undefined) {
-        ImageSpan(item.imageReplacePixelMap ?? imageUrlHandle(item.imageUrl))
+        // 行内本地图片优先用字节预解码PixelMap（对齐仓颉spanImagePixelMap通道），URL/未解码走原通道
+        ImageSpan(item.imageReplacePixelMap ?? item.spanImagePixelMap ?? imageUrlHandle(item.imageUrl))
+          .alt(this.placeholderImage) // 行内占位图（61b85d60引入、18a27cbd移除；现占位图为预解码PixelMap，alt可显示）
           .margin({
             top: this.imageTheme.imageMarginTop,
             right: this.imageTheme.imageMarginRight,
@@ -925,8 +943,11 @@ export struct MarkdownTableCell {
           .borderWidth(this.imageTheme.imageBorderWidth)
           .borderColor(this.imageTheme.imageBorderColor)
           .borderStyle(this.imageTheme.imageBorderStyle)
-          .width(item.imageWidth ?? 0)
-          .height(item.imageHeight ?? 0)
+          // 替换图按自身尺寸算出的显示宽高优先（对齐Paragraph/Heading与仓颉spanImageReplaceComponent）；
+          // 已配置占位图且图片尺寸未出（加载中/加载失败）时，按占位图自身尺寸（叠加样式/主题宽高约束）定宽高，
+          // 让alt在加载过程中先占位；失败原图无自然尺寸，不能沿用imageWidth(0)
+          .width(item.imageReplaceWidth ?? item.imageWidth ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[0] : 0))
+          .height(item.imageReplaceHeight ?? item.imageHeight ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[1] : 0))
           .objectFit(this.imageTheme.imageFitType)
           .verticalAlign(ImageSpanAlignment.CENTER)
           .constraintSize({
@@ -941,6 +962,9 @@ export struct MarkdownTableCell {
             }
           })
           .onComplete((imageLoadResult) => {
+            if (item.isReleased) {
+              return
+            }
             if (imageLoadResult === undefined || imageLoadResult === null) {
               return
             }
@@ -1682,6 +1706,7 @@ export struct MarkdownTableCell {
     }
     this.prevTextLength = totalTextLength
     this.tryReplaceImages()
+    this.decodeSpanRawFileImages()
     this.tryGenerateLinkIcons()
     this.tryEnqueueLatexLoading()
   }
@@ -1698,7 +1723,7 @@ export struct MarkdownTableCell {
       if (child.imageUrl !== undefined && !child.imageReplaceTried) {
         child.imageReplaceTried = true
         this.imageReplaceCallback(child.imageUrl).then((buffer: ArrayBuffer | undefined) => {
-          if (!this.isAlive) {
+          if (!this.isAlive || child.isReleased) {
             return
           }
           if (buffer === undefined) {
@@ -1709,14 +1734,14 @@ export struct MarkdownTableCell {
           if (this.list.indexOf(child) < 0 && !this.isGrandchildInList(child)) {
             return
           }
-          const imageSource: image.ImageSource = image.createImageSource(buffer)
+          const imageSource: image.ImageSource = image.createImageSource(new Uint8Array(buffer).slice(0, buffer.byteLength).buffer as ArrayBuffer) // 与占位图成功路径逐字节一致：Uint8Array.slice拷贝出引擎侧新ArrayBuffer
           imageSource.createPixelMap().then((pm: PixelMap) => {
             try {
               imageSource.release()
             } catch (e) {
               console.error('TableCell imageSource release failed: ' + (e instanceof Error ? e.stack : String(e)))
             }
-            if (!this.isAlive || (this.list.indexOf(child) < 0 && !this.isGrandchildInList(child))) {
+            if (!this.isAlive || child.isReleased || (this.list.indexOf(child) < 0 && !this.isGrandchildInList(child))) {
               try {
                 pm.release()
               } catch (e) {
@@ -1725,6 +1750,30 @@ export struct MarkdownTableCell {
               return
             }
             child.imageReplacePixelMap = pm
+            // 对齐Paragraph/Heading与仓颉：替换图按自身自然尺寸重算显示宽高（基准同onComplete：单元格最大宽度 → 控件宽度）
+            const replaceInfo = pm.getImageInfoSync()
+            const replaceCellMaxWidth: number = lengthToVpNumber(this.tableTheme.tableMaxCellWidth)
+              ?? (this.componentWidth > 0 ? this.componentWidth : px2vp(replaceInfo.size.width))
+            if (replaceCellMaxWidth > 0 && replaceInfo.size.width > 0 && replaceInfo.size.height > 0) {
+              const replaceSize = imageWidthAndHeight(
+                replaceCellMaxWidth,
+                replaceInfo.size.width,
+                replaceInfo.size.height,
+                imageStyleWidthPx(child, vp2px(replaceCellMaxWidth)) ??
+                (this.imageTheme.imageWidth !== undefined ? vp2px(this.imageTheme.imageWidth) : undefined),
+                imageStyleHeightPx(child, vp2px(replaceCellMaxWidth)) ??
+                (this.imageTheme.imageHeight !== undefined ? vp2px(this.imageTheme.imageHeight) : undefined),
+                this.imageTheme.imageMaxWidth,
+                this.imageTheme.imageMaxHeight,
+                this.imageTheme.imageFixedRatioWidth,
+                this.imageTheme.imageMaximumWidth
+              )
+              if (replaceSize[0] > 0 && replaceSize[1] > 0) {
+                child.imageReplaceWidth = px2vp(replaceSize[0])
+                child.imageReplaceHeight = px2vp(replaceSize[1])
+                this.cellWidthTracker.setFallback(this.tableBlockCellRow, this.tableBlockCellCell, child.imageReplaceWidth)
+              }
+            }
             this.list = [...this.list]
           }).catch((e: Error) => {
             console.error('TableCell imageReplace failed: ' + (e instanceof Error ? e.stack : String(e)))
@@ -1740,6 +1789,88 @@ export struct MarkdownTableCell {
           console.error('TableCell imageReplace failed: ' + (e instanceof Error ? e.stack : String(e)))
         })
       }
+    }
+  }
+
+  /**
+   * 行内本地图片字节预解码（对齐仓颉spanImagePixelMap通道：getRawFileContent → createImageSource →
+   * createPixelMap() 无desiredSize原尺寸解码，替代ImageSpan($rawfile)句柄解码，消除双端采样差异）。
+   * 解码后写回节点并强制列表diff，经key的bit11（spanImagePixelMap就绪位）触发该span切换渲染。
+   */
+  private decodeSpanRawFileImages(): void {
+    const allItems: NodeView[] = this.collectAllDescendants()
+    for (const child of allItems) {
+      if (child.spanImageTried || child.spanImagePixelMap !== undefined) {
+        continue // 已尝试/已就绪，不重复解码
+      }
+      const url = child.imageUrl ?? ""
+      if (!(url.startsWith('./') || url.startsWith('../'))) {
+        continue // URL图片走ImageSpan(url)通道
+      }
+      const path = resolveRawfilePath(url)
+      child.spanImageTried = true // 对齐仓颉spanImageTried：无论成败只解码一次
+      if (path === "") {
+        continue // 非法路径：置tried后走原通道
+      }
+      // 显示不依赖此解码（渲染链兜底ImageSpan($rawfile)）；解码仅用于PixelMap复用与尺寸预测量，失败只记日志
+      queuedGetRawFileContent(getContext(this).resourceManager, path).then((buffer: ArrayBuffer) => {
+        if (!this.isAlive || child.isReleased || (this.list.indexOf(child) < 0 && !this.isGrandchildInList(child))) {
+          return
+        }
+        const imageSource: image.ImageSource = image.createImageSource(new Uint8Array(buffer).slice(0, buffer.byteLength).buffer as ArrayBuffer) // 与占位图成功路径逐字节一致：Uint8Array.slice拷贝出引擎侧新ArrayBuffer
+        imageSource.createPixelMap().then((pm: PixelMap) => {
+          try {
+            imageSource.release()
+          } catch (e) {
+            console.error('TableCell span imageSource release failed: ' + (e instanceof Error ? e.stack : String(e)))
+          }
+          if (!this.isAlive || child.isReleased || (this.list.indexOf(child) < 0 && !this.isGrandchildInList(child))) {
+            try {
+              pm.release()
+            } catch (e) {
+              console.error('TableCell span PixelMap release failed: ' + (e instanceof Error ? e.stack : String(e)))
+            }
+            return
+          }
+          child.spanImagePixelMap = pm
+          // 对齐仓颉：按本图尺寸重算行内宽高（表格单元格无natural缓存Map，仅写回节点）
+          const info = pm.getImageInfoSync()
+          const nw: number = info.size.width
+          const nh: number = info.size.height
+          if (nw > 0 && nh > 0) {
+            const effectiveWidth: number = this.componentWidth > 0
+              ? this.componentWidth
+              : px2vp(nw)
+            const l = imageWidthAndHeight(
+              effectiveWidth,
+              nw,
+              nh,
+              imageStyleWidthPx(child, vp2px(effectiveWidth)) ??
+              (this.imageTheme.imageWidth !== undefined ? vp2px(this.imageTheme.imageWidth) : undefined),
+              imageStyleHeightPx(child, vp2px(effectiveWidth)) ??
+              (this.imageTheme.imageHeight !== undefined ? vp2px(this.imageTheme.imageHeight) : undefined),
+              this.imageTheme.imageMaxWidth,
+              this.imageTheme.imageMaxHeight,
+              this.imageTheme.imageFixedRatioWidth,
+              this.imageTheme.imageMaximumWidth
+            )
+            if (l[0] > 0 && l[1] > 0) {
+              child.imageWidth = px2vp(l[0])
+              child.imageHeight = px2vp(l[1])
+            }
+          }
+          this.list = [...this.list]
+        }).catch((e: Error) => {
+          console.error('TableCell span image decode failed: ' + (e instanceof Error ? e.stack : String(e)))
+          try {
+            imageSource.release()
+          } catch (err) {
+            console.error('TableCell span imageSource release in catch failed: ' + (err instanceof Error ? err.stack : String(err)))
+          }
+        })
+      }).catch((e: Error) => {
+        console.error('TableCell span rawfile read failed: ' + (e instanceof Error ? e.stack : String(e)))
+      })
     }
   }
 
@@ -1851,14 +1982,14 @@ export struct MarkdownTableCell {
             item.latexIsLoading = false
             return
           }
-          const imageSource: image.ImageSource = image.createImageSource(buffer)
+          const imageSource: image.ImageSource = image.createImageSource(new Uint8Array(buffer).slice(0, buffer.byteLength).buffer as ArrayBuffer) // 与占位图成功路径逐字节一致：Uint8Array.slice拷贝出引擎侧新ArrayBuffer
           return imageSource.createPixelMap().then((pm: PixelMap) => {
             try {
               imageSource.release()
             } catch (e) {
               console.error('TableCell ImageSource release failed: ' + (e instanceof Error ? e.stack : String(e)))
             }
-            if (!this.isAlive) {
+            if (!this.isAlive || item.isReleased) {
               try {
                 pm.release()
               } catch (e) {
@@ -1868,7 +1999,7 @@ export struct MarkdownTableCell {
               return
             }
             return pm.getImageInfo().then((info: image.ImageInfo) => {
-              if (!this.isAlive) {
+              if (!this.isAlive || item.isReleased) {
                 try {
                   pm.release()
                 } catch (e) {

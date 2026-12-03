@@ -66,7 +66,12 @@ export class NodeView {
   imageRadius?: Length = undefined // 图片圆角
   imageAlign?: HorizontalAlign = undefined // 图片对齐方式
   imageReplacePixelMap: PixelMap | undefined = undefined // 图片替换PixelMap（imageReplaceCallback异步加载后设置）
+  imageReplaceWidth: number | undefined = undefined // 行内图片替换之后的宽度 - 单位vp（按替换图自身尺寸重算，对齐仓颉node_view.cj imageReplaceWidth）
+  imageReplaceHeight: number | undefined = undefined // 行内图片替换之后的高度 - 单位vp（对齐仓颉node_view.cj imageReplaceHeight）
   imageReplaceTried: boolean = false // 图片替换是否已尝试（防止重复请求）
+  spanImagePixelMap: PixelMap | undefined = undefined // 行内本地图片字节预解码PixelMap（对齐仓颉spanImagePixelMap通道：字节原尺寸解码后1:1渲染，替代$rawfile句柄解码）
+  spanImageTried: boolean = false // 行内本地图片是否已尝试解码（防止重复请求，对齐仓颉spanImageTried）
+  isReleased: boolean = false // 节点持有的PixelMap是否已被根组件释放（releaseOwnPixelMaps入口置位）
   latexPixelMap: PixelMap | undefined = undefined // 数学公式图片PixelMap（异步加载后设置）
   latexImageData: ArrayBuffer | undefined = undefined // 数学公式图片原始数据
   latexImageWidth: number = 0 // 数学公式图片宽度 - 单位px
@@ -175,6 +180,13 @@ export class NodeView {
       this.imageReplacePixelMap, source.imageReplacePixelMap, 'imageReplacePixelMap'
     )
     this.imageReplaceTried = source.imageReplaceTried
+    this.imageReplaceWidth = source.imageReplaceWidth
+    this.imageReplaceHeight = source.imageReplaceHeight
+
+    this.spanImagePixelMap = this.transferPixelMap(
+      this.spanImagePixelMap, source.spanImagePixelMap, 'spanImagePixelMap'
+    )
+    this.spanImageTried = source.spanImageTried
 
     this.latexPixelMap = this.transferPixelMap(
       this.latexPixelMap, source.latexPixelMap, 'latexPixelMap'
@@ -218,6 +230,9 @@ export class NodeView {
    * 释放自身持有的PixelMap资源（不递归子节点）
    */
   releaseOwnPixelMaps(): void {
+    // 根组件销毁时置位：其持有的PixelMap已释放。根组件先于子组件销毁（子组件isAlive此刻仍为true），
+    // 子组件的异步回调/onComplete/onError据此放弃回写list，避免在销毁过程中触发重渲染
+    this.isReleased = true
     try {
       if (this.imageReplacePixelMap !== undefined) {
         this.imageReplacePixelMap.release()
@@ -225,6 +240,14 @@ export class NodeView {
       }
     } catch (e) {
       console.error('releaseOwnPixelMaps imageReplacePixelMap release failed: ' + (e instanceof Error ? e.stack : String(e)))
+    }
+    try {
+      if (this.spanImagePixelMap !== undefined) {
+        this.spanImagePixelMap.release()
+        this.spanImagePixelMap = undefined
+      }
+    } catch (e) {
+      console.error('releaseOwnPixelMaps spanImagePixelMap release failed: ' + (e instanceof Error ? e.stack : String(e)))
     }
     try {
       if (this.latexPixelMap !== undefined) {
