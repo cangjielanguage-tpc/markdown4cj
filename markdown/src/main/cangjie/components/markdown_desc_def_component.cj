@@ -53,7 +53,7 @@ public class MarkdownDescDefComponent {
                     }
                 },
                 keyGeneratorFunc: {
-                    nodeView: NodeView, idx: Int64 => return "${idx}-${nodeView.nodeHash}-${nodeView.contentHash}"
+                    nodeView: NodeView, idx: Int64 => return "${idx}-${nodeView.nodeHash}"
                 }
             )
         }

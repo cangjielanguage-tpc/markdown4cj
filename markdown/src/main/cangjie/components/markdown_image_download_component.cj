@@ -18,6 +18,7 @@ public class MarkdownImageDownloadComponent {
                 Image(markdownTheme.imageTheme.imageDownloadButtonIcon())
                     .width(markdownTheme.imageTheme.imageDownloadButtonIconWidth)
                     .height(markdownTheme.imageTheme.imageDownloadButtonIconHeight)
+                    .objectFit(ImageFit.Contain) // 对齐ArkUI下载按钮icon的objectFit(Contain)，避免默认Cover裁剪非正方形图标
                     .fillColor(markdownTheme.imageTheme.imageDownloadButtonTextFontColor)
             }
             Text(markdownTheme.imageTheme.imageDownloadButtonText)

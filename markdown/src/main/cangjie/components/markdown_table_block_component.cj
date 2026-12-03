@@ -158,7 +158,7 @@ class MarkdownTableBlockComponent {
                                     }
                                 },
                                 keyGeneratorFunc: {
-                                    tableHeaderOrBody: NodeView, idx: Int64 => return "${idx}-${tableHeaderOrBody.nodeHash}-${tableHeaderOrBody.contentHash}"
+                                    tableHeaderOrBody: NodeView, idx: Int64 => return "${idx}-${tableHeaderOrBody.nodeHash}"
                                 }
                             )
                         }
@@ -238,7 +238,7 @@ class MarkdownTableBlockComponent {
                                 }
                             },
                             keyGeneratorFunc: {
-                                tableHeaderOrBody: NodeView, idx: Int64 => return "${idx}-${tableHeaderOrBody.nodeHash}-${tableHeaderOrBody.contentHash}"
+                                tableHeaderOrBody: NodeView, idx: Int64 => return "${idx}-${tableHeaderOrBody.nodeHash}"
                             }
                         )
                     }

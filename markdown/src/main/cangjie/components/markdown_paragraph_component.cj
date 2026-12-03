@@ -19,6 +19,12 @@ class MarkdownParagraphComponent {
     var paragraphTocListOnClick: (Int64) -> Unit // TOC列表点击事件
     var paragraphImageCallback: (String) -> Unit // 图片点击事件
     var paragraphFootnoteCallback: (String) -> Unit // 脚注点击事件
+    @Consume
+    var placeholderPixelMap: ?PixelMap // 占位图预解码缓存（@Consume自MarkdownComponent）
+    @Consume
+    var placeholderImageWidth: Float64 // 占位图自然宽（@Consume自MarkdownComponent）- 单位px
+    @Consume
+    var placeholderImageHeight: Float64 // 占位图自然高（@Consume自MarkdownComponent）- 单位px
     @State
     var isRefresh: Bool = false // 标题子节点是否不为0
     @State
@@ -721,7 +727,10 @@ class MarkdownParagraphComponent {
                         Option<(Float64) -> Unit>.None,
                         Option<Float64>.None,
                         Option<Float64>.None,
-                        onSpanAsyncUpdated
+                        onSpanAsyncUpdated,
+                        placeholderPixelMap,
+                        placeholderImageWidth,
+                        placeholderImageHeight
                     )
                 } else {
                     // 其他节点
@@ -730,9 +739,11 @@ class MarkdownParagraphComponent {
             },
             keyGeneratorFunc: {
                 spanListNodeView: NodeView, idx: Int64 =>
-                    // contentHash变化触发item重建（新节点重新解析），spanRenderVersion变化触发异步资源写回后的重建
-                    // paragraphComponentWidth变化触发重建：控件宽度收敛为真实List宽后，公式/图片按新宽度重算
-                    "${idx}-${spanListNodeView.nodeHash}-${spanListNodeView.contentHash}-${spanListNodeView.spanRenderVersion}-${paragraphComponentWidth}"
+                    // 对齐ArkUI段落key：buildInlineItemKey位段编码+控件宽度段（首次收敛/旋转/分屏触发重建）。
+                    // ArkUI异步写回走@Observed→@ObjectLink原地刷新；仓颉混合层无此通道，spanRenderVersion
+                    // 承担该职责（7处异步写回点自增，覆盖面≥ArkUI位段的3处PixelMap存在性翻转），保留防回归
+                    // 占位图段：占位图解码完成后图片节点重建，补上alt占位
+                    "${buildInlineItemKey(idx, spanListNodeView, true, paragraphMarkdownConfiguration.markdownTheme.linkTheme.linkCircleIconMargin, paragraphMarkdownConfiguration.markdownTheme.linkTheme.linkRectIconMargin, paragraphMarkdownConfiguration.markdownTheme.linkTheme.linkRectToolIconMargin)}-${spanListNodeView.spanRenderVersion}-${paragraphComponentWidth}${spanImagePlaceholderKeySegment(spanListNodeView, placeholderImageWidth)}"
             }
         )
     }

@@ -27,6 +27,12 @@ class MarkdownTableBlockCellComponent {
     var columnWidths: Array<Float64> // 各列宽度快照（@Consume从MarkdownTableBlockComponent同步）
     @Consume
     var cellWidthTracker: CellWidthTracker // 列宽跟踪器（非@Observed，onAreaChange只写不触发重渲染）
+    @Consume
+    var placeholderPixelMap: ?PixelMap // 占位图预解码缓存（@Consume自MarkdownComponent）
+    @Consume
+    var placeholderImageWidth: Float64 // 占位图自然宽（@Consume自MarkdownComponent）- 单位px
+    @Consume
+    var placeholderImageHeight: Float64 // 占位图自然高（@Consume自MarkdownComponent）- 单位px
     @State
     var isRefresh: Bool = false // 表格Cell子节点是否不为0
     @State
@@ -408,7 +414,10 @@ class MarkdownTableBlockCellComponent {
                         // （对齐ArkUI cellContentMaxWidth），防止图片宽度超出单元格内容区被裁剪
                         Option<Float64>.Some(tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableMaxCellWidth),
                         Option<Float64>.Some(spanCellContentMaxWidth()),
-                        onSpanAsyncUpdated
+                        onSpanAsyncUpdated,
+                        placeholderPixelMap,
+                        placeholderImageWidth,
+                        placeholderImageHeight
                     )
                 } else {
                     tableBlockCellCustomTableLineBuilder(spanListNodeView, index)
@@ -418,7 +427,8 @@ class MarkdownTableBlockCellComponent {
                 spanListNodeView: NodeView, idx: Int64 =>
                     // contentHash变化触发item重建（新节点重新解析），spanRenderVersion变化触发异步资源写回后的重建
                     // 单元格宽度/可用内容宽度变化触发重建：列宽测量收敛后，公式/图片按新宽度重算显示尺寸
-                    "${idx}-${spanListNodeView.nodeHash}-${spanListNodeView.contentHash}-${spanListNodeView.spanRenderVersion}-${tableBlockCellComponentWidth}-${spanCellContentMaxWidth()}"
+                    // 占位图段：占位图解码完成后图片节点重建，补上alt占位
+                    "${idx}-${spanListNodeView.nodeHash}-${spanListNodeView.contentHash}-${spanListNodeView.spanRenderVersion}-${tableBlockCellComponentWidth}-${spanCellContentMaxWidth()}${spanImagePlaceholderKeySegment(spanListNodeView, placeholderImageWidth)}"
             }
         )
     }

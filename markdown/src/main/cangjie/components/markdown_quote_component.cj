@@ -253,7 +253,15 @@ public class MarkdownQuoteComponent {
                     .layoutWeight(1)
                 },
                 keyGeneratorFunc: {
-                    item: NodeView, idx: Int64 => return "${idx}-${item.nodeHash}-${item.contentHash}"
+                    // 对齐ArkUI：LatexMathBlock编码contentHash，TableBlock编码吸顶表头开关，其余仅nodeHash
+                    item: NodeView, idx: Int64 =>
+                        if (item.nodeType == "LatexMathBlock") {
+                            return "${idx}-${item.nodeHash}-${item.contentHash}"
+                        }
+                        if (item.nodeType == "TableBlock") {
+                            return "${idx}-${item.nodeHash}-${quoteMarkdownConfiguration.markdownTheme.tableTheme.tableStickyHeader}"
+                        }
+                        return "${idx}-${item.nodeHash}"
                 }
             )
         }

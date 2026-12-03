@@ -24,8 +24,12 @@ public class MarkdownImageCallbackUrlComponent {
     var urlCallbackImageRadius: Option<Length> // 图片圆角
     var urlCallbackImageAlign: Option<HorizontalAlign> // 图片对齐方式
     var urlCallbackImageNode: NodeView // 图片节点（缓存原始尺寸与最终显示宽高，对齐ArkUI item引用）
-    @State
-    var urlCallbackImageType: Int64 = 0 // 图片加载 0：开始加载。1：加载成功完成。2：加载失败
+    @Consume
+    var placeholderPixelMap: ?PixelMap // 占位图预解码缓存（@Consume自MarkdownComponent，双端同参原尺寸解码）
+    @Consume
+    var placeholderImageWidth: Float64 // 占位图自然宽（@Consume自MarkdownComponent）- 单位px
+    @Consume
+    var placeholderImageHeight: Float64 // 占位图自然高（@Consume自MarkdownComponent）- 单位px
     @State
     var urlCallbackHeight: Float64 = 0.0 // 图片最终高度 - 单位px
     @State
@@ -42,8 +46,6 @@ public class MarkdownImageCallbackUrlComponent {
     var urlCallbackThemeHeight: Option<Float64> = Option<Float64>.None // 图片设置高度 - 单位px
     @State
     var urlCallbackThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
-    @State
-    var urlCallbackPlaceholderWidth: Float64 = 0.0 // 占位图片宽度 - 单位px
     @State
     var urlCallbackReplaceWidth: ?Float64 = Option<Float64>.None // 替换之后的图片宽度 - 单位px
     @State
@@ -100,13 +102,6 @@ public class MarkdownImageCallbackUrlComponent {
         urlCallbackRadiusBottomRight =  radius[3] // 图片右下圆角
         urlCallbackThemeWidth = widthHeightLength2FloatPx(urlCallbackImageWidth, urlCallbackMarkdownTheme.imageTheme.imageWidth, urlCallbackComponentImageWidth) // 图片设置宽度
         urlCallbackThemeHeight = widthHeightLength2FloatPx(urlCallbackImageHeight, urlCallbackMarkdownTheme.imageTheme.imageHeight, urlCallbackComponentImageWidth) // 图片设置高度
-        // 图片占位图宽度（对齐ArkTS alt分支：基准=控件宽×maximumWidth，fixedRatioWidth只作用于加载成功分支，并被imageMaxWidth约束）
-        let urlCallbackPlaceholderBaseWidth = urlCallbackComponentImageWidth * urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth
-        urlCallbackPlaceholderWidth = if (urlCallbackMarkdownTheme.imageTheme.imageMaxWidth.isSome() && vp2px(urlCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value < urlCallbackPlaceholderBaseWidth) {
-            vp2px(urlCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value
-        } else {
-            urlCallbackPlaceholderBaseWidth
-        }
         // 图片对齐
         urlCallbackHorizontalAlign = if (urlCallbackImageAlign.isSome()) {
             urlCallbackImageAlign()
@@ -132,34 +127,55 @@ public class MarkdownImageCallbackUrlComponent {
         }
     }
 
+    /**
+     * URL图渲染尺寸（对齐ArkUI imageWidth ?? 占位图尺寸 ?? 0）：加载完成用最终显示宽高；
+     * 加载中/加载失败用占位图尺寸（受图片style宽高/主题宽高/最大宽高/占父布局比例/最大宽度比例约束），未配置占位图为0x0
+     *
+     * @return (宽度px, 高度px)
+     */
+    func urlCallbackRenderSize(): (Float64, Float64) {
+        return placeholderRenderSize(urlCallbackWidth, urlCallbackHeight, urlCallbackImageNode, placeholderImageWidth, placeholderImageHeight, urlCallbackComponentImageWidth, urlCallbackMarkdownTheme)
+    }
+
+    /**
+     * 替换图渲染尺寸（对齐ArkUI 替换分支 item.imageWidth ?? 占位图尺寸 ?? 0）
+     *
+     * @return (宽度px, 高度px)
+     */
+    func urlCallbackReplaceRenderSize(): (Float64, Float64) {
+        return placeholderRenderSize(urlCallbackReplaceWidth.getOrReplace(0.0), urlCallbackReplaceHeight.getOrReplace(0.0), urlCallbackImageNode, placeholderImageWidth, placeholderImageHeight, urlCallbackComponentImageWidth, urlCallbackMarkdownTheme)
+    }
+
     func build() {
          Column() {
              Column() {
                 if (urlCallbackReplaceImageType == 1) {
-                    // 替换之后的图片
+                    // 替换之后的图片（宽高：最终宽高已算出沿用，未算出时取占位图尺寸，未配置占位图0x0）
+                    let replaceRenderSize = urlCallbackReplaceRenderSize()
                     Image(urlCallbackReplaceImagePixelMap())
                         .borderRadius(topLeft: urlCallbackRadiusTopLeft, topRight: urlCallbackRadiusTopRight, bottomLeft: urlCallbackRadiusBottomLeft, bottomRight: urlCallbackRadiusBottomRight)
                         .borderWidth(urlCallbackMarkdownTheme.imageTheme.imageBorderWidth)
                         .borderColor(urlCallbackMarkdownTheme.imageTheme.imageBorderColor)
                         .borderStyle(urlCallbackMarkdownTheme.imageTheme.imageBorderStyle)
-                        .width(imageBlockDisplayWidth(urlCallbackReplaceWidth(), urlCallbackComponentWidth, urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth))
-                        .height(urlCallbackReplaceHeight().px)
+                        .width(replaceRenderSize[0].px)
+                        .height(replaceRenderSize[1].px)
                         .objectFit(urlCallbackMarkdownTheme.imageTheme.imageFitType)
                         .autoResize(urlCallbackMarkdownTheme.imageTheme.imageAutoResize)
                         .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, urlCallbackMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(urlCallbackMarkdownTheme.imageTheme.imageMaxHeight))
                         .onClick {
                             evt => imageSpanOnClick(urlCallbackLink, urlCallbackImageCallback, urlCallbackLinkCallback, urlCallbackLinkUrl, urlCallbackDestination)
                         }
-                } else {
-                    if (urlCallbackImageType != 2) {
-                        // 加载图片
+                } else if (urlCallbackReplaceImageType == 2) {
+                    // 替换解析失败：回退加载URL（对齐ArkUI replaceFailed回退分支 Image(url).alt(placeholder)）
+                    if (placeholderPixelMap.isNone()) {
+                        // 未配置占位图：直接渲染URL图（宽高未算出时0x0）
                         Image(urlCallbackDestination)
                             .borderRadius(topLeft: urlCallbackRadiusTopLeft, topRight: urlCallbackRadiusTopRight, bottomLeft: urlCallbackRadiusBottomLeft, bottomRight: urlCallbackRadiusBottomRight)
                             .borderWidth(urlCallbackMarkdownTheme.imageTheme.imageBorderWidth)
                             .borderColor(urlCallbackMarkdownTheme.imageTheme.imageBorderColor)
                             .borderStyle(urlCallbackMarkdownTheme.imageTheme.imageBorderStyle)
-                            .width(imageBlockDisplayWidth(urlCallbackWidth, urlCallbackComponentWidth, urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth))
-                            .height(urlCallbackHeight.px)
+                            .width(urlCallbackRenderSize()[0].px)
+                            .height(urlCallbackRenderSize()[1].px)
                             .objectFit(urlCallbackMarkdownTheme.imageTheme.imageFitType)
                             .autoResize(urlCallbackMarkdownTheme.imageTheme.imageAutoResize)
                             .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, urlCallbackMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(urlCallbackMarkdownTheme.imageTheme.imageMaxHeight))
@@ -179,24 +195,71 @@ public class MarkdownImageCallbackUrlComponent {
                                         urlCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth,
                                         urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth
                                     )
+                                    // 对齐ArkUI applyImageDimensions：自然尺寸先写回节点缓存（最终宽高未算出时，后续控件宽度就绪可凭缓存重算）
+                                    if (imageLoadResult.width > 0.0 && imageLoadResult.height > 0.0) {
+                                        urlCallbackImageNode.imageNaturalWidth = Some(imageLoadResult.width)
+                                        urlCallbackImageNode.imageNaturalHeight = Some(imageLoadResult.height)
+                                    }
                                     // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
                                     if (res[0] > 0.0 && res[1] > 0.0) {
                                         urlCallbackWidth = res[0]
                                         urlCallbackHeight = res[1]
-                                        // 对齐ArkUI：原始尺寸与最终显示宽高写回节点缓存，供增量刷新复用
+                                        // 对齐ArkUI：最终显示宽高写回节点缓存，供增量刷新复用
                                         cacheImageSizeToNode(urlCallbackImageNode, imageLoadResult.width, imageLoadResult.height, res[0], res[1])
-                                        urlCallbackImageType = 1
                                     }
                             }
-                            .onError {
-                                imageError => urlCallbackImageType = 2
+                    } else {
+                        // 已配置占位图：加载前后始终是同一个Image(url).alt(placeholder)节点（对齐ArkUI），
+                    // 不按加载态切换分支重建；加载中/失败显示alt，宽高未算出时取占位图显示尺寸（与原图同一套约束算法）
+                        Image(urlCallbackDestination)
+                            .alt(placeholderPixelMap.getOrThrow())
+                            .borderRadius(topLeft: urlCallbackRadiusTopLeft, topRight: urlCallbackRadiusTopRight, bottomLeft: urlCallbackRadiusBottomLeft, bottomRight: urlCallbackRadiusBottomRight)
+                            .borderWidth(urlCallbackMarkdownTheme.imageTheme.imageBorderWidth)
+                            .borderColor(urlCallbackMarkdownTheme.imageTheme.imageBorderColor)
+                            .borderStyle(urlCallbackMarkdownTheme.imageTheme.imageBorderStyle)
+                            .width(urlCallbackRenderSize()[0].px)
+                            .height(urlCallbackRenderSize()[1].px)
+                            .objectFit(urlCallbackMarkdownTheme.imageTheme.imageFitType)
+                            .autoResize(urlCallbackMarkdownTheme.imageTheme.imageAutoResize)
+                            .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, urlCallbackMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(urlCallbackMarkdownTheme.imageTheme.imageMaxHeight))
+                            .onClick {
+                                evt => imageSpanOnClick(urlCallbackLink, urlCallbackImageCallback, urlCallbackLinkCallback, urlCallbackLinkUrl, urlCallbackDestination)
+                            }
+                            .onComplete {
+                                imageLoadResult =>
+                                    let res = imageWidthAndHeight(
+                                        vp2px(urlCallbackComponentWidth.vp)().value,
+                                        imageLoadResult.width,
+                                        imageLoadResult.height,
+                                        urlCallbackThemeWidth,
+                                        urlCallbackThemeHeight,
+                                        urlCallbackMarkdownTheme.imageTheme.imageMaxWidth,
+                                        urlCallbackMarkdownTheme.imageTheme.imageMaxHeight,
+                                        urlCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth,
+                                        urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth
+                                    )
+                                    // 对齐ArkUI applyImageDimensions：自然尺寸先写回节点缓存（最终宽高未算出时，后续控件宽度就绪可凭缓存重算）
+                                    if (imageLoadResult.width > 0.0 && imageLoadResult.height > 0.0) {
+                                        urlCallbackImageNode.imageNaturalWidth = Some(imageLoadResult.width)
+                                        urlCallbackImageNode.imageNaturalHeight = Some(imageLoadResult.height)
+                                    }
+                                    // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
+                                    if (res[0] > 0.0 && res[1] > 0.0) {
+                                        urlCallbackWidth = res[0]
+                                        urlCallbackHeight = res[1]
+                                        // 对齐ArkUI：最终显示宽高写回节点缓存，供增量刷新复用
+                                        cacheImageSizeToNode(urlCallbackImageNode, imageLoadResult.width, imageLoadResult.height, res[0], res[1])
+                                    }
                             }
                     }
-                    if (urlCallbackMarkdownTheme.imageTheme.imagePlaceholder.isSome() && urlCallbackImageType != 1) {
-                        // 图片占位图
+                } else {
+                    // 替换进行中：仅渲染占位图，不加载URL（对齐ArkUI MarkdownImageBlock替换中分支，
+                    // 避免先渲染URL图片再切换替换图导致闪屏）
+                    if (placeholderPixelMap.isSome()) {
+                        // 图片占位图：宽高 = 图片最终宽高已算出时沿用，未算出时取占位图尺寸（与原图同一套约束算法）
                         imagePlaceholderComponent(
-                            urlCallbackMarkdownTheme.imageTheme.imagePlaceholder(),
-                            urlCallbackPlaceholderWidth,
+                            placeholderPixelMap.getOrThrow(),
+                            placeholderRenderSize(urlCallbackWidth, urlCallbackHeight, urlCallbackImageNode, placeholderImageWidth, placeholderImageHeight, urlCallbackComponentImageWidth, urlCallbackMarkdownTheme),
                             urlCallbackRadiusTopLeft,
                             urlCallbackRadiusTopRight,
                             urlCallbackRadiusBottomLeft,
@@ -205,6 +268,7 @@ public class MarkdownImageCallbackUrlComponent {
                             urlCallbackMarkdownTheme.imageTheme.imageBorderColor,
                             urlCallbackMarkdownTheme.imageTheme.imageBorderStyle,
                             urlCallbackMarkdownTheme.imageTheme.imageFitType,
+                            urlCallbackMarkdownTheme.imageTheme.imageMaxWidth,
                             urlCallbackMarkdownTheme.imageTheme.imageMaxHeight
                         )
                     }
@@ -227,6 +291,7 @@ public class MarkdownImageCallbackUrlComponent {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             imagePixelMap, imageResWidth, imageResHeight => launch {
                 if (imagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
+                    // 对齐ArkUI：替换图解码成功即显示（不因最终宽高未算出而丢弃替换图回退URL）
                     this.urlCallbackReplaceImagePixelMap = imagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(urlCallbackComponentWidth.vp)().value,
@@ -239,16 +304,20 @@ public class MarkdownImageCallbackUrlComponent {
                         urlCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth,
                         urlCallbackMarkdownTheme.imageTheme.imageMaximumWidth
                     )
+                    // 对齐ArkUI applyImageDimensions：自然尺寸先写回节点缓存（最终宽高未算出时，后续控件宽度就绪可凭缓存重算）
+                    urlCallbackImageNode.imageNaturalWidth = Some(imageResWidth())
+                    urlCallbackImageNode.imageNaturalHeight = Some(imageResHeight())
                     // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
                     if (res[0] > 0.0 && res[1] > 0.0) {
                         urlCallbackReplaceWidth = res[0]
                         urlCallbackReplaceHeight = res[1]
-                        // 写回尺寸缓存（对齐ArkUI oldImageSizes保留逻辑）
                         cacheImageSizeToNode(urlCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
-                        urlCallbackReplaceImageType = 1
-                    } else {
-                        urlCallbackReplaceImageType = 2
                     }
+                    urlCallbackReplaceImageType = 1
+                } else {
+                    // 替换数据缺失/解码失败：置失败标记回退URL（对齐ArkUI replaceFailed回退分支，
+                    // 避免type停留0永久停留占位图不回退）
+                    urlCallbackReplaceImageType = 2
                 }
             }
         }

@@ -159,7 +159,7 @@ public class MarkdownListComponent {
                     }
                 },
                 keyGeneratorFunc: {
-                    item: NodeView, idx: Int64 => return "${idx}-${item.nodeHash}-${item.contentHash}"
+                    item: NodeView, idx: Int64 => return "${idx}-${item.nodeHash}"
                 }
             )
         }

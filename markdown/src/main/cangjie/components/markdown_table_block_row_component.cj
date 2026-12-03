@@ -63,7 +63,7 @@ class MarkdownTableBlockRowComponent {
                     }
                 },
                 keyGeneratorFunc: {
-                    nodeview: NodeView, idx: Int64 => return "${idx}-${nodeview.nodeHash}-${nodeview.contentHash}"
+                    nodeview: NodeView, idx: Int64 => return "${idx}-${nodeview.nodeHash}"
                 }
             )
         }

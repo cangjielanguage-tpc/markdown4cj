@@ -28,6 +28,12 @@ public class MarkdownImageCallbackRawFileComponent {
     var rawFileCallbackImageType: Int64 = 0 // 图片加载 0：开始加载。1：加载成功完成。2：加载失败
     @State
     var rawFileCallbackImagePixelMap: Option<PixelMap> = Option<PixelMap>.None // 图片数据
+    @Consume
+    var placeholderPixelMap: ?PixelMap // 占位图预解码缓存（@Consume自MarkdownComponent，双端同参原尺寸解码）
+    @Consume
+    var placeholderImageWidth: Float64 // 占位图自然宽（@Consume自MarkdownComponent）- 单位px
+    @Consume
+    var placeholderImageHeight: Float64 // 占位图自然高（@Consume自MarkdownComponent）- 单位px
     @State
     var rawFileCallbackHeight: Float64 = 0.0 // 图片最终高度 - 单位px
     @State
@@ -44,8 +50,6 @@ public class MarkdownImageCallbackRawFileComponent {
     var rawFileCallbackThemeHeight: Option<Float64> = Option<Float64>.None // 图片设置高度 - 单位px
     @State
     var rawFileCallbackThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
-    @State
-    var rawFileCallbackPlaceholderWidth: Float64 = 0.0 // 占位图片宽度 - 单位px
     @State
     var rawFileCallbackReplaceWidth: ?Float64 = Option<Float64>.None // 替换之后的图片宽度 - 单位px
     @State
@@ -107,13 +111,6 @@ public class MarkdownImageCallbackRawFileComponent {
         rawFileCallbackRadiusBottomRight =  radius[3] // 图片右下圆角
         rawFileCallbackThemeWidth = widthHeightLength2FloatPx(rawFileCallbackImageWidth, rawFileCallbackMarkdownTheme.imageTheme.imageWidth, rawFileCallbackComponentImageWidth) // 图片设置宽度
         rawFileCallbackThemeHeight = widthHeightLength2FloatPx(rawFileCallbackImageHeight, rawFileCallbackMarkdownTheme.imageTheme.imageHeight, rawFileCallbackComponentImageWidth) // 图片设置高度
-        // 图片占位图宽度（对齐ArkTS alt分支：基准=控件宽×maximumWidth，fixedRatioWidth只作用于加载成功分支，并被imageMaxWidth约束）
-        let rawFileCallbackPlaceholderBaseWidth = rawFileCallbackComponentImageWidth * rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth
-        rawFileCallbackPlaceholderWidth = if (rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth.isSome() && vp2px(rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value < rawFileCallbackPlaceholderBaseWidth) {
-            vp2px(rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth().vp)().value
-        } else {
-            rawFileCallbackPlaceholderBaseWidth
-        }
         // 图片对齐
         rawFileCallbackHorizontalAlign = if (rawFileCallbackImageAlign.isSome()) {
             rawFileCallbackImageAlign()
@@ -143,21 +140,22 @@ public class MarkdownImageCallbackRawFileComponent {
         Column() {
              Column() {
                 if (rawFileCallbackReplaceImageType == 1) {
-                    // 替换之后的图片
+                    // 替换之后的图片（宽高：最终宽高已算出沿用，未算出时取占位图尺寸，未配置占位图0x0）
                     Image(rawFileCallbackReplaceImagePixelMap())
                         .borderRadius(topLeft: rawFileCallbackRadiusTopLeft, topRight: rawFileCallbackRadiusTopRight, bottomLeft: rawFileCallbackRadiusBottomLeft, bottomRight: rawFileCallbackRadiusBottomRight)
                         .borderWidth(rawFileCallbackMarkdownTheme.imageTheme.imageBorderWidth)
                         .borderColor(rawFileCallbackMarkdownTheme.imageTheme.imageBorderColor)
                         .borderStyle(rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle)
-                        .width(imageBlockDisplayWidth(rawFileCallbackReplaceWidth(), rawFileCallbackComponentWidth, rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth))
-                        .height(rawFileCallbackReplaceHeight().px)
+                        .width(rawFileCallbackReplaceRenderSize()[0].px)
+                        .height(rawFileCallbackReplaceRenderSize()[1].px)
                         .objectFit(rawFileCallbackMarkdownTheme.imageTheme.imageFitType)
                         .autoResize(rawFileCallbackMarkdownTheme.imageTheme.imageAutoResize)
                         .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(rawFileCallbackMarkdownTheme.imageTheme.imageMaxHeight))
                         .onClick {
                             evt => imageSpanOnClick(rawFileCallbackLink, rawFileCallbackImageCallback, rawFileCallbackLinkCallback, rawFileCallbackLinkUrl, rawFileCallbackDestination)
                         }
-                } else {
+                } else if (rawFileCallbackReplaceImageType == 2) {
+                    // 替换解析失败：回退显示本地图/占位图（对齐ArkUI replaceFailed回退分支）
                     if (rawFileCallbackImageType == 1) {
                         // 加载图片
                         Image(rawFileCallbackImagePixelMap())
@@ -165,20 +163,19 @@ public class MarkdownImageCallbackRawFileComponent {
                             .borderWidth(rawFileCallbackMarkdownTheme.imageTheme.imageBorderWidth)
                             .borderColor(rawFileCallbackMarkdownTheme.imageTheme.imageBorderColor)
                             .borderStyle(rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle)
-                            .width(imageBlockDisplayWidth(rawFileCallbackWidth, rawFileCallbackComponentWidth, rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth))
-                            .height(rawFileCallbackHeight.px)
+                            .width(rawFileCallbackRenderSize()[0].px)
+                            .height(rawFileCallbackRenderSize()[1].px)
                             .objectFit(rawFileCallbackMarkdownTheme.imageTheme.imageFitType)
-                            .autoResize(rawFileCallbackMarkdownTheme.imageTheme.imageAutoResize)
                             .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(rawFileCallbackMarkdownTheme.imageTheme.imageMaxHeight))
                             .onClick {
                                 evt => imageSpanOnClick(rawFileCallbackLink, rawFileCallbackImageCallback, rawFileCallbackLinkCallback, rawFileCallbackLinkUrl, rawFileCallbackDestination)
                             }
                     }
-                    if (rawFileCallbackMarkdownTheme.imageTheme.imagePlaceholder.isSome() && rawFileCallbackImageType != 1) {
-                        // 图片占位图
+                    if (placeholderPixelMap.isSome() && rawFileCallbackImageType != 1) {
+                        // 图片占位图：宽高 = 图片最终宽高已算出时沿用，未算出时取占位图尺寸（与原图同一套约束算法）
                         imagePlaceholderComponent(
-                            rawFileCallbackMarkdownTheme.imageTheme.imagePlaceholder(),
-                            rawFileCallbackPlaceholderWidth,
+                            placeholderPixelMap.getOrThrow(),
+                            rawFileCallbackRenderSize(),
                             rawFileCallbackRadiusTopLeft,
                             rawFileCallbackRadiusTopRight,
                             rawFileCallbackRadiusBottomLeft,
@@ -187,6 +184,27 @@ public class MarkdownImageCallbackRawFileComponent {
                             rawFileCallbackMarkdownTheme.imageTheme.imageBorderColor,
                             rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle,
                             rawFileCallbackMarkdownTheme.imageTheme.imageFitType,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageMaxHeight
+                        )
+                    }
+                } else {
+                    // 替换进行中：仅渲染占位图，不显示本地图（对齐ArkUI MarkdownImageBlock替换中分支，
+                    // 避免先渲染本地图再切换替换图导致闪屏）
+                    if (placeholderPixelMap.isSome()) {
+                        // 图片占位图：宽高 = 图片最终宽高已算出时沿用，未算出时取占位图尺寸（与原图同一套约束算法）
+                        imagePlaceholderComponent(
+                            placeholderPixelMap.getOrThrow(),
+                            rawFileCallbackRenderSize(),
+                            rawFileCallbackRadiusTopLeft,
+                            rawFileCallbackRadiusTopRight,
+                            rawFileCallbackRadiusBottomLeft,
+                            rawFileCallbackRadiusBottomRight,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageBorderWidth,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageBorderColor,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageBorderStyle,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageFitType,
+                            rawFileCallbackMarkdownTheme.imageTheme.imageMaxWidth,
                             rawFileCallbackMarkdownTheme.imageTheme.imageMaxHeight
                         )
                     }
@@ -205,10 +223,30 @@ public class MarkdownImageCallbackRawFileComponent {
         }
     }
 
+    /**
+     * 本地图渲染尺寸（对齐ArkUI item.imageWidth ?? 占位图尺寸 ?? 0）：最终宽高已算出沿用，
+     * 未算出时取占位图尺寸（受图片style宽高/主题宽高/最大宽高/占父布局比例/最大宽度比例约束），未配置占位图为0x0
+     *
+     * @return (宽度px, 高度px)
+     */
+    func rawFileCallbackRenderSize(): (Float64, Float64) {
+        return placeholderRenderSize(rawFileCallbackWidth, rawFileCallbackHeight, rawFileCallbackImageNode, placeholderImageWidth, placeholderImageHeight, rawFileCallbackComponentImageWidth, rawFileCallbackMarkdownTheme)
+    }
+
+    /**
+     * 替换图渲染尺寸（对齐ArkUI 替换分支 item.imageWidth ?? 占位图尺寸 ?? 0）
+     *
+     * @return (宽度px, 高度px)
+     */
+    func rawFileCallbackReplaceRenderSize(): (Float64, Float64) {
+        return placeholderRenderSize(rawFileCallbackReplaceWidth.getOrReplace(0.0), rawFileCallbackReplaceHeight.getOrReplace(0.0), rawFileCallbackImageNode, placeholderImageWidth, placeholderImageHeight, rawFileCallbackComponentImageWidth, rawFileCallbackMarkdownTheme)
+    }
+
     func imageCallbackPixelmap() {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             imagePixelMap, imageResWidth, imageResHeight => launch {
                 if (imagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
+                    // 对齐ArkUI：替换图解码成功即显示（不因最终宽高未算出而丢弃替换图回退本地图）
                     this.rawFileCallbackReplaceImagePixelMap = imagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(rawFileCallbackComponentWidth.vp)().value,
@@ -221,16 +259,21 @@ public class MarkdownImageCallbackRawFileComponent {
                         rawFileCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth,
                         rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth
                     )
+                    // 对齐ArkUI applyImageDimensions：自然尺寸先写回节点缓存（最终宽高未算出时，后续控件宽度就绪可凭缓存重算）
+                    rawFileCallbackImageNode.imageNaturalWidth = Some(imageResWidth())
+                    rawFileCallbackImageNode.imageNaturalHeight = Some(imageResHeight())
                     // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
                     if (res[0] > 0.0 && res[1] > 0.0) {
                         rawFileCallbackReplaceWidth = res[0]
                         rawFileCallbackReplaceHeight = res[1]
-                        // 对齐callback_url：替换图成功也写回节点缓存（原逻辑漏写导致增量刷新无缓存可用）
+                        // 替换图成功也写回节点缓存，供增量刷新复用
                         cacheImageSizeToNode(rawFileCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
-                        rawFileCallbackReplaceImageType = 1
-                    } else {
-                        rawFileCallbackReplaceImageType = 2
                     }
+                    rawFileCallbackReplaceImageType = 1
+                } else {
+                    // 替换数据缺失/解码失败：置失败标记回退本地图/占位图（对齐ArkUI replaceFailed回退分支，
+                    // 避免type停留0永久停留占位图不回退）
+                    rawFileCallbackReplaceImageType = 2
                 }
             }
         }
@@ -248,6 +291,7 @@ public class MarkdownImageCallbackRawFileComponent {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             rawFileCallbackImagePixelMap, imageResWidth, imageResHeight => launch {
                 if (rawFileCallbackImagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
+                    // 对齐ArkUI decodeRawFileImage：字节解码成功即显示（不因最终宽高未算出而停留在占位态）
                     this.rawFileCallbackImagePixelMap = rawFileCallbackImagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(rawFileCallbackComponentWidth.vp)().value,
@@ -260,16 +304,16 @@ public class MarkdownImageCallbackRawFileComponent {
                         rawFileCallbackMarkdownTheme.imageTheme.imageFixedRatioWidth,
                         rawFileCallbackMarkdownTheme.imageTheme.imageMaximumWidth
                     )
+                    // 对齐ArkUI applyImageDimensions：自然尺寸先写回节点缓存（最终宽高未算出时，后续控件宽度就绪可凭缓存重算）
+                    rawFileCallbackImageNode.imageNaturalWidth = Some(imageResWidth())
+                    rawFileCallbackImageNode.imageNaturalHeight = Some(imageResHeight())
                     // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
                     if (res[0] > 0.0 && res[1] > 0.0) {
                         rawFileCallbackWidth = res[0]
                         rawFileCallbackHeight = res[1]
-                        // 写回尺寸缓存（对齐ArkUI oldImageSizes保留逻辑）
                         cacheImageSizeToNode(rawFileCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
-                        rawFileCallbackImageType = 1
                     }
-                    // 对齐url/callback_url系：res无效时不置type=1，停留加载/占位态
-                    // （原逻辑置1会以0高扁条渲染真图分支）
+                    rawFileCallbackImageType = 1
                 } else {
                     rawFileCallbackImageType = 2
                 }

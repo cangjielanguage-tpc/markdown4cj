@@ -107,9 +107,8 @@ func CustomTableLineBuilder(nodeView: NodeView, idx: Int64) { /* cjlint-ignore !
 /**
  * 图片占位图
  *
- * @param imageResource 占位图图片
- * @param placeholderWidth 图片宽度
- * @param placeholderHeight 图片高度
+ * @param placeholderPixelMap 占位图预解码PixelMap（双端同参数原尺寸解码，1:1渲染）
+ * @param placeholderSize 占位图显示尺寸[宽,高]（px）：图片最终宽高未算出时为占位图尺寸（与原图同一套约束算法），已算出时沿用最终宽高
  * @param placeholderRadiusTopLeft 图片左上圆角
  * @param placeholderRadiusTopRight 图片右上圆角
  * @param placeholderRadiusBottomLeft 图片左下圆角
@@ -117,11 +116,12 @@ func CustomTableLineBuilder(nodeView: NodeView, idx: Int64) { /* cjlint-ignore !
  * @param imageBorderWidth 占位图边框宽度
  * @param imageBorderColor 占位图边框颜色
  * @param imageBorderStyle 占位图边框样式
+ * @param placeholderMaxWidth 主题图片最大宽度（>0时作为占位图最大宽度约束，否则100%） - 单位vp
  */
 @Builder
 func imagePlaceholderComponent(
-    imageResource: AppResource,
-    placeholderWidth: Float64,
+    placeholderPixelMap: PixelMap,
+    placeholderSize: (Float64, Float64),
     placeholderRadiusTopLeft: Float64,
     placeholderRadiusTopRight: Float64,
     placeholderRadiusBottomLeft: Float64,
@@ -130,17 +130,20 @@ func imagePlaceholderComponent(
     imageBorderColor: Color,
     imageBorderStyle: BorderStyle,
     placeholderImageFit: ImageFit,
+    placeholderMaxWidth: ?Float64,
     placeholderMaxHeight: ?Float64
 ) {
-    // 不设固定高度：Image按占位图源自然比例自适应（对齐ArkUI alt随Image组件的行为），高度受imageMaxHeight约束
-    Image(imageResource)
+    // 宽高取placeholderSize：图片style宽高/主题宽高/最大宽高/占父布局比例/最大宽度比例与原图同一套约束（对齐ArkUI占位图分支）
+    Image(placeholderPixelMap)
         .borderRadius(topLeft: placeholderRadiusTopLeft, topRight: placeholderRadiusTopRight, bottomLeft: placeholderRadiusBottomLeft, bottomRight: placeholderRadiusBottomRight)
         .borderWidth(imageBorderWidth)
         .borderColor(imageBorderColor)
         .borderStyle(imageBorderStyle)
-        .width(placeholderWidth.px)
+        .width(placeholderSize[0].px)
+        .height(placeholderSize[1].px)
         .objectFit(placeholderImageFit)
-        .constraintSize(maxWidth: 100.percent, maxHeight: imageMaxHeightLength(placeholderMaxHeight))
+        // 最大宽度约束与ArkUI占位分支一致：主题imageMaxWidth>0时生效，否则100%
+        .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, placeholderMaxWidth), maxHeight: imageMaxHeightLength(placeholderMaxHeight))
 }
 
 /**
@@ -385,6 +388,18 @@ func spanLinkIconComponent(
 /**
  * Image：图片节点， StyleImage：图片Style节点，ImageHtmlNode：HTML图片
  * 图片数据由容器通过refreshSpanAsyncResources异步解析后写回NodeView，此处仅做纯声明式渲染
+ *
+ * @param spanListNodeView 行内节点
+ * @param spanListMarkdownConfiguration markdown配置
+ * @param spanListComponentWidth 控件宽度 - 单位vp
+ * @param spanListImageCallback 图片点击事件
+ * @param spanListImageWidthCallback 图片加载完成后实际显示宽度回调 - 单位vp
+ * @param spanListImageCellMaxWidth 表格单元格最大宽度（宽度计算基准） - 单位vp
+ * @param spanListImageConstraintMaxWidth 图片宽度约束（单元格内容区宽度，None时回退spanListImageCellMaxWidth） - 单位vp
+ * @param spanListOnAsyncUpdated 行内异步资源写回后的通知回调
+ * @param spanListPlaceholderPixelMap 图片占位图预解码缓存（未配置为None）
+ * @param spanListPlaceholderWidth 占位图自然宽度 - 单位px
+ * @param spanListPlaceholderHeight 占位图自然高度 - 单位px
  */
 @Builder
 func spanImageComponent(
@@ -395,7 +410,10 @@ func spanImageComponent(
     spanListImageWidthCallback: ?(Float64) -> Unit,
     spanListImageCellMaxWidth: ?Float64,
     spanListImageConstraintMaxWidth: ?Float64,
-    spanListOnAsyncUpdated: () -> Unit
+    spanListOnAsyncUpdated: () -> Unit,
+    spanListPlaceholderPixelMap: ?PixelMap,
+    spanListPlaceholderWidth: Float64,
+    spanListPlaceholderHeight: Float64
 ) {
     // 对齐ArkUI：imageUrl为空时不渲染图片（item.imageUrl !== undefined 判断），避免getOrThrow异常
     if (let Some(imageUrl) <- spanListNodeView.imageUrl) {
@@ -404,12 +422,15 @@ func spanImageComponent(
             if (isRawFileImageUrl(imageUrl)) {
                 // 本地图片
                 if (spanListNodeView.spanImageLoadType == 1 && spanListNodeView.spanImagePixelMap.isSome()) {
-                    // 加载图片（对齐ArkUI：行内图加载完成前宽度为0，不渲染占位图）
+                    // 解析完成：渲染解码后的PixelMap
                     spanImagePixelMapComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth)
+                } else if (let Some(placeholder) <- spanListPlaceholderPixelMap) {
+                    // 解码中/解码失败：显示占位图（对齐ArkUI ImageSpan($rawfile).alt(placeholder) 的加载中与失败态）
+                    spanImagePlaceholderComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, placeholder, spanListPlaceholderWidth, spanListPlaceholderHeight)
                 }
             } else {
                 // url
-                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated)
+                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated, spanListPlaceholderPixelMap, spanListPlaceholderWidth, spanListPlaceholderHeight)
             }
         } else {
             // 有图片替换回调接口
@@ -419,12 +440,15 @@ func spanImageComponent(
             } else if (isRawFileImageUrl(imageUrl)) {
                 // 本地图片
                 if (spanListNodeView.spanImageLoadType == 1 && spanListNodeView.spanImagePixelMap.isSome()) {
-                    // 加载图片（对齐ArkUI：行内图加载完成前宽度为0，不渲染占位图）
+                    // 解析完成：渲染解码后的PixelMap
                     spanImagePixelMapComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth)
+                } else if (let Some(placeholder) <- spanListPlaceholderPixelMap) {
+                    // 解码中/解码失败：显示占位图（对齐ArkUI ImageSpan($rawfile).alt(placeholder) 的加载中与失败态）
+                    spanImagePlaceholderComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, placeholder, spanListPlaceholderWidth, spanListPlaceholderHeight)
                 }
             } else {
                 // url
-                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated)
+                spanImageUrlLoadComponent(spanListNodeView, spanListMarkdownConfiguration, imageUrl, spanListImageCallback, spanListImageCellMaxWidth, spanListImageConstraintMaxWidth, spanListComponentWidth, spanListImageWidthCallback, spanListOnAsyncUpdated, spanListPlaceholderPixelMap, spanListPlaceholderWidth, spanListPlaceholderHeight)
             }
         }
     }
@@ -466,6 +490,52 @@ func spanImagePixelMapComponent(
 }
 
 /**
+ * 行内本地图占位态：字节解码中/解码失败时渲染占位图
+ * （对齐ArkUI行内分支 ImageSpan($rawfile).alt(placeholder) 的加载中与失败态）
+ *
+ * @param spanPlaceholderNodeView 图片节点
+ * @param spanPlaceholderMarkdownConfiguration markdown配置
+ * @param spanPlaceholderDestination 图片链接
+ * @param spanPlaceholderImageCallback 图片点击事件
+ * @param spanPlaceholderCellMaxWidth 表格单元格最大宽度（宽度计算基准） - 单位vp
+ * @param spanPlaceholderConstraintMaxWidth 图片宽度约束（单元格内容区宽度，None时回退spanPlaceholderCellMaxWidth） - 单位vp
+ * @param spanPlaceholderComponentWidth 控件宽度 - 单位vp
+ * @param spanPlaceholderPixelMap 占位图预解码缓存
+ * @param spanPlaceholderWidth 占位图自然宽度 - 单位px
+ * @param spanPlaceholderHeight 占位图自然高度 - 单位px
+ */
+@Builder
+func spanImagePlaceholderComponent(
+    spanPlaceholderNodeView: NodeView,
+    spanPlaceholderMarkdownConfiguration: MarkdownConfiguration,
+    spanPlaceholderDestination: String,
+    spanPlaceholderImageCallback: (String) -> Unit,
+    spanPlaceholderCellMaxWidth: ?Float64,
+    spanPlaceholderConstraintMaxWidth: ?Float64,
+    spanPlaceholderComponentWidth: Float64,
+    spanPlaceholderPixelMap: PixelMap,
+    spanPlaceholderWidth: Float64,
+    spanPlaceholderHeight: Float64
+) {
+    // 宽高取占位图显示尺寸：图片style宽高/主题宽高/最大宽高/占父布局比例/最大宽度比例与原图同一套约束
+    let placeholderSize = spanImageUrlPlaceholderSize(spanPlaceholderNodeView, spanPlaceholderCellMaxWidth, spanPlaceholderComponentWidth, spanPlaceholderMarkdownConfiguration, spanPlaceholderWidth, spanPlaceholderHeight)
+    ImageSpan(spanPlaceholderPixelMap)
+        .margin(top: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginTop, right: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginRight, bottom: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginBottom, left: spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMarginLeft)
+        .borderRadius(topLeft: spanPlaceholderNodeView.spanImageRadiusTopLeft, topRight: spanPlaceholderNodeView.spanImageRadiusTopRight, bottomLeft: spanPlaceholderNodeView.spanImageRadiusBottomLeft, bottomRight: spanPlaceholderNodeView.spanImageRadiusBottomRight)
+        .borderWidth(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageBorderWidth)
+        .borderColor(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageBorderColor)
+        .borderStyle(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageBorderStyle)
+        .width(placeholderSize[0].px)
+        .height(placeholderSize[1].px)
+        .objectFit(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageFitType)
+        .verticalAlign(ImageSpanAlignment.CENTER)
+        .constraintSize(maxWidth: imageSpanConstraintMaxWidth(imageSpanConstraintCellWidth(spanPlaceholderConstraintMaxWidth, spanPlaceholderCellMaxWidth), spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanPlaceholderMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
+        .onClick {
+            evt => imageSpanOnClick(spanPlaceholderNodeView.isLink, spanPlaceholderImageCallback, spanPlaceholderMarkdownConfiguration.linkCallback, spanPlaceholderNodeView.linkUrl, spanPlaceholderDestination)
+        }
+}
+
+/**
  * 行内图片（替换图解析完成）：渲染替换后的PixelMap
  *
  * @param spanReplaceNodeView 图片节点
@@ -499,27 +569,81 @@ func spanImageReplaceComponent(
 }
 
 /**
- * url图片渲染宽度：对齐ArkUI，主图加载完成前宽度为0（加载中/失败不显示占位），完成后用实际宽度
+ * 行内url图片占位态显示尺寸[宽,高]（px）：加载中/加载失败时占位图的显示宽高。
+ * 宽度基准与onComplete写回一致（单元格最大宽度 → 控件宽度 → 占位图自然宽），
+ * 图片style宽高/主题宽高/最大宽高/占父布局比例/最大宽度比例与原图同一套算法
+ *
+ * @param spanPlaceholderNodeView 行内节点
+ * @param spanPlaceholderCellMaxWidth 表格单元格最大宽度（宽度计算基准） - 单位vp
+ * @param spanPlaceholderComponentWidth 控件宽度 - 单位vp
+ * @param spanPlaceholderMarkdownConfiguration markdown配置
+ * @param spanPlaceholderWidth 占位图自然宽度 - 单位px
+ * @param spanPlaceholderHeight 占位图自然高度 - 单位px
+ * @return (宽度px, 高度px)
  */
-func spanImageUrlRenderWidth(spanImageNodeView: NodeView): Float64 {
+func spanImageUrlPlaceholderSize(
+    spanPlaceholderNodeView: NodeView,
+    spanPlaceholderCellMaxWidth: ?Float64,
+    spanPlaceholderComponentWidth: Float64,
+    spanPlaceholderMarkdownConfiguration: MarkdownConfiguration,
+    spanPlaceholderWidth: Float64,
+    spanPlaceholderHeight: Float64
+): (Float64, Float64) {
+    return placeholderSpanSize(
+        spanPlaceholderNodeView,
+        spanPlaceholderWidth,
+        spanPlaceholderHeight,
+        spanImageOnCompleteBaseWidth(spanPlaceholderCellMaxWidth, spanPlaceholderComponentWidth, 0.0),
+        spanPlaceholderMarkdownConfiguration.markdownTheme
+    )
+}
+
+/**
+ * 行内图片item key的占位图段：占位图解码完成（自然宽由0变为>0）后图片节点key变化、item重建，
+ * 使早于占位图解码完成而构建的行内图片能补上alt占位；非图片节点返回空串（不触发重建）
+ *
+ * @param spanKeyNodeView 行内节点
+ * @param spanKeyPlaceholderWidth 占位图自然宽度 - 单位px
+ * @return 占位图key段
+ */
+func spanImagePlaceholderKeySegment(spanKeyNodeView: NodeView, spanKeyPlaceholderWidth: Float64): String {
+    if (spanKeyPlaceholderWidth > 0.0 && (spanKeyNodeView.nodeType == "Image" || spanKeyNodeView.nodeType == "StyleImage" || spanKeyNodeView.nodeType == "ImageHtmlNode")) {
+        return "-p1"
+    }
+    return ""
+}
+
+/**
+ * url图片渲染宽度：加载完成用实际宽度；加载中/失败用占位图显示宽度（未配置占位图为0）
+ *
+ * @param spanImageNodeView 行内节点
+ * @param spanImageFallbackWidth 加载中/失败的显示宽度 - 单位px
+ * @return 渲染宽度 - 单位px
+ */
+func spanImageUrlRenderWidth(spanImageNodeView: NodeView, spanImageFallbackWidth: Float64): Float64 {
     if (spanImageNodeView.spanImageLoadType != 1) {
-        return 0.0
+        return spanImageFallbackWidth
     }
     return spanImageNodeView.spanImageWidth
 }
 
 /**
- * url图片渲染高度：对齐ArkUI，主图加载完成前高度为0（加载中/失败不显示占位），完成后用实际高度
+ * url图片渲染高度：加载完成用实际高度；加载中/失败用占位图显示高度（未配置占位图为0）
+ *
+ * @param spanImageNodeView 行内节点
+ * @param spanImageFallbackHeight 加载中/失败的显示高度 - 单位px
+ * @return 渲染高度 - 单位px
  */
-func spanImageUrlRenderHeight(spanImageNodeView: NodeView): Float64 {
+func spanImageUrlRenderHeight(spanImageNodeView: NodeView, spanImageFallbackHeight: Float64): Float64 {
     if (spanImageNodeView.spanImageLoadType != 1) {
-        return 0.0
+        return spanImageFallbackHeight
     }
     return spanImageNodeView.spanImageHeight
 }
 
 /**
- * 行内图片（URL加载）：加载完成前用占位图作为alt渲染，加载完成事件写回NodeView并触发容器刷新
+ * 行内图片（URL加载）：占位图作为alt渲染，加载中/失败都显示占位图（宽高未写回时取占位图显示尺寸），
+ * 加载完成事件写回NodeView并触发容器刷新；失败不回调、不重建（对齐ArkUI，无onError）
  *
  * @param spanUrlNodeView 图片节点
  * @param spanUrlMarkdownConfiguration markdown配置
@@ -530,6 +654,9 @@ func spanImageUrlRenderHeight(spanImageNodeView: NodeView): Float64 {
  * @param spanUrlComponentWidth 控件宽度 - 单位vp
  * @param spanUrlWidthCallback 图片加载完成后实际显示宽度回调 - 单位vp
  * @param spanUrlOnAsyncUpdated 异步写回完成回调
+ * @param spanUrlPlaceholderPixelMap 图片占位图预解码缓存（未配置为None）
+ * @param spanUrlPlaceholderWidth 占位图自然宽度 - 单位px
+ * @param spanUrlPlaceholderHeight 占位图自然高度 - 单位px
  */
 @Builder
 func spanImageUrlLoadComponent(
@@ -541,18 +668,22 @@ func spanImageUrlLoadComponent(
     spanUrlConstraintMaxWidth: ?Float64,
     spanUrlComponentWidth: Float64,
     spanUrlWidthCallback: ?(Float64) -> Unit,
-    spanUrlOnAsyncUpdated: () -> Unit
+    spanUrlOnAsyncUpdated: () -> Unit,
+    spanUrlPlaceholderPixelMap: ?PixelMap,
+    spanUrlPlaceholderWidth: Float64,
+    spanUrlPlaceholderHeight: Float64
 ) {
-    if (spanUrlNodeView.spanImageLoadType != 2) {
-        // 加载中/加载失败：0x0不显示占位（对齐ArkUI行内ImageSpan行为，alt不参与显示）；加载完成后显示实际尺寸
+    if (let Some(spanUrlPlaceholder) <- spanUrlPlaceholderPixelMap) {
+        // 加载中/失败：显示alt占位图，宽高取占位图显示尺寸；加载完成后显示实际尺寸
         ImageSpan(spanUrlDestination)
+            .alt(spanUrlPlaceholder)
             .margin(top: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginTop, right: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginRight, bottom: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginBottom, left: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginLeft)
             .borderRadius(topLeft: spanUrlNodeView.spanImageRadiusTopLeft, topRight: spanUrlNodeView.spanImageRadiusTopRight, bottomLeft: spanUrlNodeView.spanImageRadiusBottomLeft, bottomRight: spanUrlNodeView.spanImageRadiusBottomRight)
             .borderWidth(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageBorderWidth)
             .borderColor(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageBorderColor)
             .borderStyle(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageBorderStyle)
-            .width(spanImageUrlRenderWidth(spanUrlNodeView).px)
-            .height(spanImageUrlRenderHeight(spanUrlNodeView).px)
+            .width(spanImageUrlRenderWidth(spanUrlNodeView, spanImageUrlPlaceholderSize(spanUrlNodeView, spanUrlCellMaxWidth, spanUrlComponentWidth, spanUrlMarkdownConfiguration, spanUrlPlaceholderWidth, spanUrlPlaceholderHeight)[0]).px)
+            .height(spanImageUrlRenderHeight(spanUrlNodeView, spanImageUrlPlaceholderSize(spanUrlNodeView, spanUrlCellMaxWidth, spanUrlComponentWidth, spanUrlMarkdownConfiguration, spanUrlPlaceholderWidth, spanUrlPlaceholderHeight)[1]).px)
             .objectFit(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageFitType)
             .verticalAlign(ImageSpanAlignment.CENTER)
             .constraintSize(maxWidth: imageSpanConstraintMaxWidth(imageSpanConstraintCellWidth(spanUrlConstraintMaxWidth, spanUrlCellMaxWidth), spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
@@ -563,13 +694,25 @@ func spanImageUrlLoadComponent(
                 imageLoadResult =>
                 spanImageOnLoadComplete(spanUrlNodeView, spanUrlMarkdownConfiguration.markdownTheme, spanImageOnCompleteBaseWidth(spanUrlCellMaxWidth, spanImageBaseComponentWidth(spanUrlNodeView, spanUrlComponentWidth), imageLoadResult.width), imageLoadResult.width, imageLoadResult.height, spanUrlWidthCallback, spanUrlOnAsyncUpdated)
             }
-            .onError {
-                imageError => if (spanUrlNodeView.spanImageLoadType != 2) {
-                    spanUrlNodeView.spanImageLoadType = 2
-                    // 版本号自增，使该节点item重建进入失败态（对齐成功路径的重建触发）
-                    spanUrlNodeView.spanRenderVersion += 1
-                    spanUrlOnAsyncUpdated()
-                }
+    } else {
+        // 未配置占位图：加载完成前宽高为0；加载完成后显示实际尺寸
+        ImageSpan(spanUrlDestination)
+            .margin(top: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginTop, right: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginRight, bottom: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginBottom, left: spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMarginLeft)
+            .borderRadius(topLeft: spanUrlNodeView.spanImageRadiusTopLeft, topRight: spanUrlNodeView.spanImageRadiusTopRight, bottomLeft: spanUrlNodeView.spanImageRadiusBottomLeft, bottomRight: spanUrlNodeView.spanImageRadiusBottomRight)
+            .borderWidth(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageBorderWidth)
+            .borderColor(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageBorderColor)
+            .borderStyle(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageBorderStyle)
+            .width(spanImageUrlRenderWidth(spanUrlNodeView, 0.0).px)
+            .height(spanImageUrlRenderHeight(spanUrlNodeView, 0.0).px)
+            .objectFit(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageFitType)
+            .verticalAlign(ImageSpanAlignment.CENTER)
+            .constraintSize(maxWidth: imageSpanConstraintMaxWidth(imageSpanConstraintCellWidth(spanUrlConstraintMaxWidth, spanUrlCellMaxWidth), spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(spanUrlMarkdownConfiguration.markdownTheme.imageTheme.imageMaxHeight))
+            .onClick {
+                evt => imageSpanOnClick(spanUrlNodeView.isLink, spanUrlImageCallback, spanUrlMarkdownConfiguration.linkCallback, spanUrlNodeView.linkUrl, spanUrlDestination)
+            }
+            .onComplete {
+                imageLoadResult =>
+                spanImageOnLoadComplete(spanUrlNodeView, spanUrlMarkdownConfiguration.markdownTheme, spanImageOnCompleteBaseWidth(spanUrlCellMaxWidth, spanImageBaseComponentWidth(spanUrlNodeView, spanUrlComponentWidth), imageLoadResult.width), imageLoadResult.width, imageLoadResult.height, spanUrlWidthCallback, spanUrlOnAsyncUpdated)
             }
     }
 }

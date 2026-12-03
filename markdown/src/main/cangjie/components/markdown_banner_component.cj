@@ -33,6 +33,10 @@ class MarkdownBannerComponent {
                         } else {
                             // 其他节点
                         }
+                    },
+                    keyGeneratorFunc: {
+                        // 对齐ArkUI：index-nodeType-imageUrl，节点类型或图片地址变化时重建
+                        item: NodeView, idx: Int64 => return "${idx}-${item.nodeType}-${getStrFromOptStr(item.imageUrl)}"
                     }
                 )
             }

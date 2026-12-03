@@ -1682,25 +1682,6 @@ func imageMaxHeightLength(maxHeight: ?Float64): Length {
 }
 
 /**
- * 块级图片最终显示宽度（对齐ArkUI .width(item.imageWidth ?? componentWidth * imageMaximumWidth)）
- * 优先级：已计算的显示宽度（px）→ 父容器宽度×imageMaximumWidth（父布局百分比）→ 父布局100%
- *
- * @param displayPx 已计算的显示宽度 - 单位px
- * @param componentVp 控件宽度 - 单位vp
- * @param maximumWidth 图片最大宽度比例
- * @return 宽度Length
- */
-func imageBlockDisplayWidth(displayPx: Float64, componentVp: Float64, maximumWidth: Float64): Length {
-    if (displayPx > 0.0) {
-        return displayPx.px
-    }
-    if (componentVp > 0.0) {
-        return (componentVp * maximumWidth).vp
-    }
-    return 100.percent
-}
-
-/**
  * 用节点缓存的图片原始尺寸重算最终显示宽高（对齐ArkUI recalculateImageDimensions）
  * 增量刷新时图片URL不变→组件重建后onComplete不回调，需用缓存的原始尺寸重新计算
  *
@@ -1762,7 +1743,78 @@ func cacheImageSizeToNode(
 }
 
 /**
+ * 占位图显示尺寸[宽,高]（对齐ArkUI placeholderSpanSize）：行内与单行图片在加载中/加载失败（图片尺寸未出）时使用。
+ * 与原图加载成功后的尺寸计算同源（图片style宽高含百分比/主题宽高/最大宽高/占父布局比例/最大宽度比例全部生效），
+ * 仅自然尺寸换成占位图尺寸。
+ *
+ * @param placeholderNode 图片节点（取图片style宽高）
+ * @param placeholderWidth 占位图自然宽度 - 单位px
+ * @param placeholderHeight 占位图自然高度 - 单位px
+ * @param placeholderComponentImageWidth 控件宽度 - 单位px（≤0时以占位图自然宽为基准）
+ * @param placeholderMarkdownTheme markdown样式
+ * @return (宽度px, 高度px)
+ */
+func placeholderSpanSize(
+    placeholderNode: NodeView,
+    placeholderWidth: Float64,
+    placeholderHeight: Float64,
+    placeholderComponentImageWidth: Float64,
+    placeholderMarkdownTheme: MarkdownTheme
+): (Float64, Float64) {
+    let effectiveWidth = if (placeholderComponentImageWidth > 0.0) {
+        placeholderComponentImageWidth
+    } else {
+        placeholderWidth
+    }
+    let placeholderSize = imageWidthAndHeight(
+        effectiveWidth,
+        placeholderWidth,
+        placeholderHeight,
+        widthHeightLength2FloatPx(placeholderNode.imageWidth, placeholderMarkdownTheme.imageTheme.imageWidth, effectiveWidth),
+        widthHeightLength2FloatPx(placeholderNode.imageHeight, placeholderMarkdownTheme.imageTheme.imageHeight, effectiveWidth),
+        placeholderMarkdownTheme.imageTheme.imageMaxWidth,
+        placeholderMarkdownTheme.imageTheme.imageMaxHeight,
+        placeholderMarkdownTheme.imageTheme.imageFixedRatioWidth,
+        placeholderMarkdownTheme.imageTheme.imageMaximumWidth
+    )
+    if (placeholderSize[0] > 0.0 && placeholderSize[1] > 0.0) {
+        return placeholderSize
+    }
+    return (placeholderWidth, placeholderHeight)
+}
+
+/**
+ * 块级图片占位态渲染尺寸（对齐ArkUI：imageWidth ?? 占位图尺寸 ?? 0）：
+ * 图片最终显示宽高已算出时沿用；未算出（加载中/加载失败）时取占位图尺寸；未配置占位图（自然宽高为0）时为0x0
+ *
+ * @param renderDisplayWidth 图片最终显示宽度 - 单位px
+ * @param renderDisplayHeight 图片最终显示高度 - 单位px（>0表示宽高已算出）
+ * @param renderNode 图片节点
+ * @param renderPlaceholderWidth 占位图自然宽度 - 单位px
+ * @param renderPlaceholderHeight 占位图自然高度 - 单位px
+ * @param renderComponentImageWidth 控件宽度 - 单位px
+ * @param renderMarkdownTheme markdown样式
+ * @return (宽度px, 高度px)
+ */
+func placeholderRenderSize(
+    renderDisplayWidth: Float64,
+    renderDisplayHeight: Float64,
+    renderNode: NodeView,
+    renderPlaceholderWidth: Float64,
+    renderPlaceholderHeight: Float64,
+    renderComponentImageWidth: Float64,
+    renderMarkdownTheme: MarkdownTheme
+): (Float64, Float64) {
+    if (renderDisplayHeight > 0.0) {
+        return (renderDisplayWidth, renderDisplayHeight)
+    }
+    return placeholderSpanSize(renderNode, renderPlaceholderWidth, renderPlaceholderHeight, renderComponentImageWidth, renderMarkdownTheme)
+}
+
+/**
  * 处理图片的宽高
+ *
+ * 优先级：图片设置宽高（宽高都设/只设宽/只设高÷原图比例）> 基于父布局百分比（设置后自身宽度缩放百分比跳过）> 基于自身宽度缩放百分比（基准先钳到最大宽再乘）> 最大宽高限制（宽度不超过控件宽100%）> 图片自身宽高
  *
  * @param componentImageWidth 控件宽度
  * @param imageResWidth 图片真实宽度
@@ -1806,6 +1858,7 @@ func imageWidthAndHeight(
     // 4 个分支仅在这两个变量上有差异，其余计算逻辑完全相同（消除原 4x 重复）
     var baseWidth: Float64 = 0.0
     var aspectRatioNew: Float64 = aspectRatio
+    var scaleByMaximumWidth: Bool = true
     if (imageWidthPx.isSome() && imageHeightPx.isSome()) {
         baseWidth = imageWidthPx()
         aspectRatioNew = if (imageWidthPx() > 0.0) {
@@ -1818,19 +1871,26 @@ func imageWidthAndHeight(
     } else if (imageHeightPx.isSome()) {
         baseWidth = imageHeightPx() / aspectRatio
     } else {
-        baseWidth = imageResWidth
+        // 未设置图片宽高：基于父布局百分比（控件宽×比例）次之，再没有用图片自身宽
+        baseWidth = if (imageFixedRatioWidth.isSome()) {
+            componentImageWidth * imageFixedRatioWidth()
+        } else {
+            imageResWidth
+        }
+        // 已按父布局比例定宽时，自身宽度缩放百分比跳过
+        scaleByMaximumWidth = imageFixedRatioWidth.isNone()
     }
 
-    // 共享的 widthNew / heightNew / imageMaxHeight 约束计算
-    var widthNew = if (imageFixedRatioWidth.isSome()) {
-        componentImageWidth * imageFixedRatioWidth()
+    // 基于自身宽度缩放百分比（先钳到最大宽再乘）→ 最大宽（含不超过控件宽100%）→ 最大高；已按父布局比例定宽时不再缩放
+    let baseWidthClamped = if (baseWidth < componentImageWidthNew) {
+        baseWidth
     } else {
-        let baseClamped = if (baseWidth < componentImageWidthNew) {
-            baseWidth
-        } else {
-            componentImageWidthNew
-        }
-        baseClamped * imageMaximumWidth
+        componentImageWidthNew
+    }
+    var widthNew = if (scaleByMaximumWidth) {
+        baseWidthClamped * imageMaximumWidth
+    } else {
+        baseWidth
     }
     widthNew = if (widthNew < componentImageWidthNew) {
         widthNew
@@ -2860,4 +2920,68 @@ func colorStringToColor(colorString: String): ?Color {
         // 非纯数字，忽略
     }
     return Option<Color>.None
+}
+
+/**
+ * 构造内联节点的ForEach key（段落/标题共用，对齐ArkUI buildInlineItemKey编码）。
+ *
+ * 位段布局（与ArkUI一致）：
+ *   bit0-7   样式flag（withStyleFlags=true时编码，false时恒0）
+ *   bit8     latexPixelMap存在
+ *   bit9     imageReplacePixelMap存在
+ *   bit10    linkIconPixelMap存在
+ * i/l/k/m段编码图片/公式尺寸、链接图标信息与主题边距。
+ * 仓颉与ArkUI差异：主题边距为Float64（ArkUI为Length）；linkIconType无对应字段，以linkIconTried替代。
+ *
+ * @param idx ForEach索引
+ * @param item 内联节点
+ * @param withStyleFlags 是否编码8个样式flag
+ * @param circleMargin linkCircleIconMargin
+ * @param rectMargin linkRectIconMargin
+ * @param toolMargin linkRectToolIconMargin
+ * @return ForEach key字符串
+ */
+func buildInlineItemKey(idx: Int64, item: NodeView, withStyleFlags: Bool,
+    circleMargin: Float64, rectMargin: Float64, toolMargin: Float64): String {
+    var bits: Int64 = 0
+    if (withStyleFlags) {
+        if (item.isEmphasis) {
+            bits = bits | 1
+        }
+        if (item.isStrongEmphasis) {
+            bits = bits | 2
+        }
+        if (item.isInLineCode) {
+            bits = bits | 4
+        }
+        if (item.isStrikethrough) {
+            bits = bits | 8
+        }
+        if (item.isHighlight) {
+            bits = bits | 16
+        }
+        if (item.isUnderlineNode) {
+            bits = bits | 32
+        }
+        if (item.isSubNode) {
+            bits = bits | 64
+        }
+        if (item.isSupNode) {
+            bits = bits | 128
+        }
+    }
+    if (item.latexPixelMap.isSome()) {
+        bits = bits | 256
+    }
+    if (item.imageReplacePixelMap.isSome()) {
+        bits = bits | 512
+    }
+    if (item.linkIconPixelMap.isSome()) {
+        bits = bits | 1024
+    }
+    return "${idx}-${item.nodeHash}-${item.contentHash}-b${bits}" +
+        "-i${blockImageKeyLengthStr(item.imageWidth)}x${blockImageKeyLengthStr(item.imageHeight)}" +
+        "-l${item.latexImageWidth}x${item.latexImageHeight}" +
+        "-k${item.linkIconTried}.${item.linkIconWidth}.${item.linkIconHeight}" +
+        "-m${circleMargin}.${rectMargin}.${toolMargin}"
 }

@@ -27,6 +27,12 @@ public class MarkdownImageRawFileComponent {
     var rawFileImageType: Int64 = 0 // 图片加载 0：开始加载。1：加载成功完成。2：加载失败
     @State
     var rawFileImagePixelMap: Option<PixelMap> = Option<PixelMap>.None // 图片数据
+    @Consume
+    var placeholderPixelMap: ?PixelMap // 占位图预解码缓存（@Consume自MarkdownComponent，双端同参原尺寸解码）
+    @Consume
+    var placeholderImageWidth: Float64 // 占位图自然宽（@Consume自MarkdownComponent）- 单位px
+    @Consume
+    var placeholderImageHeight: Float64 // 占位图自然高（@Consume自MarkdownComponent）- 单位px
     @State
     var rawFileHeight: Float64 = 0.0 // 图片最终高度 - 单位px
     @State
@@ -43,8 +49,6 @@ public class MarkdownImageRawFileComponent {
     var rawFileThemeHeight: Option<Float64> = Option<Float64>.None // 图片设置高度 - 单位px
     @State
     var rawFileThemeWidth: Option<Float64> = Option<Float64>.None // 图片设置宽度 - 单位px
-    @State
-    var rawFilePlaceholderWidth: Float64 = 0.0 // 占位图片宽度 - 单位px
     @State
     var rawFileComponentImageWidth: Float64 = 0.0 // 图片最大宽度 - 单位px
     @State
@@ -93,13 +97,6 @@ public class MarkdownImageRawFileComponent {
         rawFileRadiusBottomRight =  radius[3] // 图片右下圆角
         rawFileThemeWidth = widthHeightLength2FloatPx(rawFileImageWidth, rawFileMarkdownTheme.imageTheme.imageWidth, rawFileComponentImageWidth) // 图片设置宽度
         rawFileThemeHeight = widthHeightLength2FloatPx(rawFileImageHeight, rawFileMarkdownTheme.imageTheme.imageHeight, rawFileComponentImageWidth) // 图片设置高度
-        // 图片占位图宽度（对齐ArkTS alt分支：基准=控件宽×maximumWidth，fixedRatioWidth只作用于加载成功分支，并被imageMaxWidth约束）
-        let rawFilePlaceholderBaseWidth = rawFileComponentImageWidth * rawFileMarkdownTheme.imageTheme.imageMaximumWidth
-        rawFilePlaceholderWidth = if (rawFileMarkdownTheme.imageTheme.imageMaxWidth.isSome() && vp2px(rawFileMarkdownTheme.imageTheme.imageMaxWidth().vp)().value < rawFilePlaceholderBaseWidth) {
-            vp2px(rawFileMarkdownTheme.imageTheme.imageMaxWidth().vp)().value
-        } else {
-            rawFilePlaceholderBaseWidth
-        }
         // 图片对齐
         rawFileHorizontalAlign = if (rawFileImageAlign.isSome()) {
             rawFileImageAlign()
@@ -135,20 +132,19 @@ public class MarkdownImageRawFileComponent {
                         .borderWidth(rawFileMarkdownTheme.imageTheme.imageBorderWidth)
                         .borderColor(rawFileMarkdownTheme.imageTheme.imageBorderColor)
                         .borderStyle(rawFileMarkdownTheme.imageTheme.imageBorderStyle)
-                        .width(imageBlockDisplayWidth(rawFileWidth, rawFileComponentWidth, rawFileMarkdownTheme.imageTheme.imageMaximumWidth))
-                        .height(rawFileHeight.px)
+                        .width(rawFileRenderSize()[0].px)
+                        .height(rawFileRenderSize()[1].px)
                         .objectFit(rawFileMarkdownTheme.imageTheme.imageFitType)
-                        .autoResize(rawFileMarkdownTheme.imageTheme.imageAutoResize)
                         .constraintSize(maxWidth: imageSpanConstraintMaxWidth(Option<Float64>.None, rawFileMarkdownTheme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightLength(rawFileMarkdownTheme.imageTheme.imageMaxHeight))
                         .onClick {
                             evt => imageSpanOnClick(rawFileLink, rawFileImageCallback, rawFileLinkCallback, rawFileLinkUrl, rawFileDestination)
                         }
                 }
-                if (rawFileMarkdownTheme.imageTheme.imagePlaceholder.isSome() && rawFileImageType != 1) {
-                    // 图片占位图
+                if (placeholderPixelMap.isSome() && rawFileImageType != 1) {
+                    // 图片占位图：宽高 = 图片最终宽高已算出时沿用，未算出时取占位图尺寸（与原图同一套约束算法）
                     imagePlaceholderComponent(
-                        rawFileMarkdownTheme.imageTheme.imagePlaceholder(),
-                        rawFilePlaceholderWidth,
+                        placeholderPixelMap.getOrThrow(),
+                        rawFileRenderSize(),
                         rawFileRadiusTopLeft,
                         rawFileRadiusTopRight,
                         rawFileRadiusBottomLeft,
@@ -157,6 +153,7 @@ public class MarkdownImageRawFileComponent {
                         rawFileMarkdownTheme.imageTheme.imageBorderColor,
                         rawFileMarkdownTheme.imageTheme.imageBorderStyle,
                         rawFileMarkdownTheme.imageTheme.imageFitType,
+                        rawFileMarkdownTheme.imageTheme.imageMaxWidth,
                         rawFileMarkdownTheme.imageTheme.imageMaxHeight
                     )
                 }
@@ -175,12 +172,23 @@ public class MarkdownImageRawFileComponent {
     }
 
     /**
+     * 图片渲染尺寸（对齐ArkUI item.imageWidth ?? 占位图尺寸 ?? 0）：最终宽高已算出沿用，
+     * 未算出时取占位图尺寸（受图片style宽高/主题宽高/最大宽高/占父布局比例/最大宽度比例约束），未配置占位图为0x0
+     *
+     * @return (宽度px, 高度px)
+     */
+    func rawFileRenderSize(): (Float64, Float64) {
+        return placeholderRenderSize(rawFileWidth, rawFileHeight, rawFileImageNode, placeholderImageWidth, placeholderImageHeight, rawFileComponentImageWidth, rawFileMarkdownTheme)
+    }
+
+    /**
      * 本地图片加载
      */
     func imageRawFilePixelMap() {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             rawFileImagePixelMap, imageResWidth, imageResHeight => launch {
                 if (rawFileImagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
+                    // 对齐ArkUI decodeRawFileImage：字节解码成功即显示（不因最终宽高未算出而停留在占位态）
                     this.rawFileImagePixelMap = rawFileImagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(rawFileComponentWidth.vp)().value,
@@ -193,16 +201,16 @@ public class MarkdownImageRawFileComponent {
                         rawFileMarkdownTheme.imageTheme.imageFixedRatioWidth,
                         rawFileMarkdownTheme.imageTheme.imageMaximumWidth
                     )
+                    // 对齐ArkUI applyImageDimensions：自然尺寸先写回节点缓存（最终宽高未算出时，后续控件宽度就绪可凭缓存重算）
+                    rawFileImageNode.imageNaturalWidth = Some(imageResWidth())
+                    rawFileImageNode.imageNaturalHeight = Some(imageResHeight())
                     // 对齐ArkUI：仅计算结果有效时写回，避免异常结果覆盖已有宽高
                     if (res[0] > 0.0 && res[1] > 0.0) {
                         rawFileWidth = res[0]
                         rawFileHeight = res[1]
-                        // 对齐ArkUI：原始尺寸与最终显示宽高写回节点缓存，供增量刷新复用
                         cacheImageSizeToNode(rawFileImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
-                        rawFileImageType = 1
                     }
-                    // 对齐url/callback_url系：res无效时不置type=1，停留加载/占位态
-                    // （原逻辑置1会以0高扁条渲染真图分支）
+                    rawFileImageType = 1
                 } else {
                     rawFileImageType = 2
                 }

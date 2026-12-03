@@ -104,7 +104,8 @@ class MarkdownCodeComponent {
                                                                 .letterSpacing(markdownConfiguration.markdownTheme.codeBlockTheme.codeBlockTextLetterSpacing)
                                                         },
                                                         keyGeneratorFunc: {
-                                                            item: PrismNodesParseResUI, idx1: Int64 => "${idx1}-${item.getText()}"
+                                                            // 对齐ArkUI内层key的-color段：Color未实现ToString，改用其映射源types（token类型名，与颜色一一对应）
+                                                            item: PrismNodesParseResUI, idx1: Int64 => "${idx1}-${item.getText()}-${item.getType()}"
                                                         }
                                                     )
                                                 }

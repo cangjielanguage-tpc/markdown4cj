@@ -1,8 +1,22 @@
 package markdown.components
 
 import ohos.state_macro_manage.*
+import ohos.hilog.*
 
 protected let prism: Prism = Prism(GrammarLocatorGrammarUtils())
+
+// 对齐ArkUI内层key的-i段编码语义：Length未实现ToString，按单位类型展开为数值串（vp/px/percent自定界）
+func blockImageKeyLengthStr(length: ?Length): String {
+    if (let Some(l) <- length) {
+        return match (l.unitType) {
+            case LengthType.vp(v) => "v${v.value}"
+            case LengthType.px(v) => "p${px2vp(v.px)().value}"
+            case LengthType.percent(v) => "%${v}"
+            case _ => "x"
+        }
+    }
+    return "-"
+}
 
 /**
  * Markdown预览自定义控件
@@ -82,6 +96,13 @@ public class MarkdownComponent {
     var throttleTimer: ?Timer = None // 节流定时器
     @Provide["mdStickyHolder"]
     var stickyHolder: StickyScrollYHolder = StickyScrollYHolder() // 表格吸顶滚动Y持有者（@Provide供后代Table @Consume）
+    @Provide
+    var placeholderPixelMap: ?PixelMap = Option<PixelMap>.None // 图片占位图预解码缓存（对齐ArkUI @Provide placeholderImage：双端同参数原尺寸解码后1:1渲染，规避两端Image组件各自降采样的线条灰度差异）
+    @Provide
+    var placeholderImageWidth: Float64 = 0.0 // 占位图自然宽（对齐ArkUI @Provide placeholderImageWidth）- 单位px；与占位图同一次解码写回，子组件据此按约束计算占位图显示尺寸
+    @Provide
+    var placeholderImageHeight: Float64 = 0.0 // 占位图自然高 - 单位px
+    var placeholderFut: ?Future<Unit> = Option<Future<Unit>>.None // 占位图解码子线程
     // 根 List 的唯一 id（.id() 用）
     // 子组件 onVisibleAreaChange 已考虑所有祖先裁剪，不再需要查询 List rect
     var listRootId: String = ""
@@ -108,6 +129,7 @@ public class MarkdownComponent {
             ctrl.setListener({ y: Float64 => stickyHolder.setY(y) })
         }
         refreshData() // 首次加载
+        loadPlaceholderPixelMap() // 占位图处理
         // 链接曝光初始化
         if (let Some(cb) <- markdownConfiguration.elementExposureCallback) {
             MarkdownLinkExposureRegistry.setExposureCallback(cb)
@@ -128,6 +150,95 @@ public class MarkdownComponent {
         stickyHolder.clearListeners()
         if (let Some(ctrl) <- markdownConfiguration.scrollController) {
             ctrl.setListener(Option<(Float64) -> Unit>.None)
+        }
+        placeholderPixelMap?.Release()
+        placeholderPixelMap = Option<PixelMap>.None
+    }
+
+    /**
+     * 图片占位图预解码（对齐ArkUI loadPlaceholderImage/decodePlaceholder）：
+     * resourceManager取字节 → createImageSource → createPixelMap()（无desiredSize原尺寸解码）。
+     * 双端解码参数完全一致，位图逐字节一致，渲染时同一渲染引擎等比缩放，
+     * 消除两端Image组件各自autoResize降采样核差异导致的占位图线条灰度差异。
+     * 仅支持@r media资源（与两端setPlaceholder文档示例一致），解码失败保持None（等同未配置占位图）。
+     */
+    private func loadPlaceholderPixelMap(): Unit {
+        if (let Some(res) <- markdownConfiguration.markdownTheme.imageTheme.imagePlaceholder) {
+            // 防重解码：已成功解码则跳过（失败/未解码时每次refreshData重试——aboutToAppear时机
+            // globalTheme上下文可能未就绪，refreshData由output推送触发，此时上下文必就绪）。
+            // 注意：运行时热更换占位图资源需重新创建组件（@Prop无配置变更Watch钩子）
+            if (placeholderPixelMap.isSome()) {
+                return
+            }
+            placeholderFut?.cancel()
+            // 线程外先取上下文引用，spawn内不读@Prop（对齐rawfileToPixelmap传参模式）
+            let uiCtx = markdownConfiguration.markdownTheme.globalTheme.uiAbilityContext
+            let stCtx = markdownConfiguration.markdownTheme.globalTheme.stageContext
+            Hilog.info(0, "MDPlaceholder", "decode start ctx=${uiCtx.isSome()}/${stCtx.isSome()}")
+            let localFut: Future<Unit> = spawn {
+                var pixelMap: ?PixelMap = Option<PixelMap>.None
+                var placeholderWidth: Float64 = 0.0
+                var placeholderHeight: Float64 = 0.0
+                var imageSource: ?ImageSource = Option<ImageSource>.None
+                try (imageLoadLimiter = ImageLoadLimiter()) {
+                    if (Thread.currentThread.hasPendingCancellation) {
+                        return
+                    }
+                    var resourceManager: ?ResourceManager = None
+                    if (let Some(ctx) <- uiCtx) {
+                        resourceManager = ResourceManager.getResourceManager(getStageContext(ctx))
+                    } else {
+                        if (let Some(ctx) <- stCtx) {
+                            resourceManager = ResourceManager.getResourceManager(ctx)
+                        }
+                    }
+                    if (let Some(rm) <- resourceManager) {
+                        if (Thread.currentThread.hasPendingCancellation) {
+                            return
+                        }
+                        let bytes: Array<UInt8> = rm.getMediaContent(res, 0)
+                        Hilog.info(0, "MDPlaceholder", "bytes=${bytes.size}")
+                        if (Thread.currentThread.hasPendingCancellation) {
+                            return
+                        }
+                        imageSource = createImageSource(bytes)
+                        if (Thread.currentThread.hasPendingCancellation) {
+                            return
+                        }
+                        pixelMap = imageSource?.createPixelMap()
+                        if (let Some(pm) <- pixelMap) {
+                            let size: Size = pm.getImageInfo().size
+                            placeholderWidth = Float64(size.width)
+                            placeholderHeight = Float64(size.height)
+                            Hilog.info(0, "MDPlaceholder", "decoded ${size.width}x${size.height}")
+                        }
+                    } else {
+                        Hilog.error(0, "MDPlaceholder", "resourceManager unavailable")
+                    }
+                } catch (e: Exception) {
+                    Hilog.error(0, "MDPlaceholder", "decode failed msg=${e.message}")
+                    pixelMap?.Release()
+                    pixelMap = Option<PixelMap>.None
+                } finally {
+                    imageSource?.Release()
+                    imageSource = Option<ImageSource>.None
+                }
+                // 绑定为不可变值再进launch：仓颉lambda不允许捕获外层spawn的可变局部变量
+                let finalPixelMap = pixelMap
+                let finalPlaceholderWidth = placeholderWidth
+                let finalPlaceholderHeight = placeholderHeight
+                launch {
+                    if (isAlive.load()) {
+                        // 先写宽高再写占位图（对齐ArkUI decodePlaceholder）：消费方读到占位图时自然宽高已就绪
+                        placeholderImageWidth = finalPlaceholderWidth
+                        placeholderImageHeight = finalPlaceholderHeight
+                        placeholderPixelMap = finalPixelMap
+                    } else {
+                        finalPixelMap?.Release() // 组件已销毁：释放避免泄漏
+                    }
+                }
+            }
+            placeholderFut = localFut
         }
     }
 
@@ -162,18 +273,8 @@ public class MarkdownComponent {
             .interopOnSizeChange({
                 old, new =>
                     if (componentWidth != new.width) {
-                        let needRebuild = componentWidth <= 0.0 // 仅首次宽度收敛（0→真实值）重建一次
                         componentWidth = new.width
                         tableBlockComponentWidth = new.width
-                        // 仓颉UI框架缺陷（ArkUI无此问题）：宽度经@Prop推送后子组件@Watch正常执行、
-                        // @State（如占位图宽）赋值成功，但组件build不随该赋值重新执行，UI停留在
-                        // width=0时渲染的首帧（块级占位图塌缩为红点）。首次宽度收敛时重建LazyForEach
-                        // 子项使宽度依赖组件（占位图/行内公式/表格列宽）以真实宽度重新创建。
-                        // 仅首帧收敛触发一次：增量流式追加不改变List宽度不触发，旋转/分屏等后续
-                        // 宽度变化沿用旧有行为不做全量重建，避免已加载图片闪烁与重复构建开销
-                        if (needRebuild) {
-                            nodeViewDataSource.notifyChange()
-                        }
                     }
             })
         } else {
@@ -197,6 +298,8 @@ public class MarkdownComponent {
                         }
                     },
                     keyGeneratorFunc: {
+                        // 纯代码模式分支仅渲染FencedCodeBlock/IndentedCodeBlock（见itemGeneratorFunc），
+                        // 不含图片/Latex/Table节点，无需任何特判key
                         item: NodeView, idx: Int64 => "${idx}-${item.nodeHash}"
                     }
                 )
@@ -205,13 +308,8 @@ public class MarkdownComponent {
             .interopOnSizeChange({
                 old, new =>
                     if (componentWidth != new.width) {
-                        let needRebuild = componentWidth <= 0.0 // 仅首次宽度收敛（0→真实值）重建一次
                         componentWidth = new.width
                         tableBlockComponentWidth = new.width
-                        // 同主分支：首次宽度收敛时强制重建LazyForEach子项，保证宽度依赖组件以真实宽度创建
-                        if (needRebuild) {
-                            nodeViewDataSource.notifyChange()
-                        }
                     }
             })
         }
@@ -503,15 +601,53 @@ public class MarkdownComponent {
                 }
             },
             keyGeneratorFunc: {
-                item: NodeView, idx: Int64 => if (item.nodeType == "LatexMathBlock") {
-                    return "${idx}-${item.nodeHash}-${item.contentHash}"
-                }
-                if (item.nodeType == "TableBlock") {
-                    return "${idx}-${item.nodeHash}-${markdownConfiguration.markdownTheme.tableTheme.tableStickyHeader}"
-                }
-                return "${idx}-${item.nodeHash}"
+                item: NodeView, idx: Int64 =>
+                    // 同主分支：块级图片item走buildBlockImageItemKey
+                    if (isBlockImageItem(item)) {
+                        return buildBlockImageItemKey(item, idx, componentWidth)
+                    }
+                    if (item.nodeType == "LatexMathBlock") {
+                        return "${idx}-${item.nodeHash}-${item.contentHash}"
+                    }
+                    if (item.nodeType == "TableBlock") {
+                        return "${idx}-${item.nodeHash}-${markdownConfiguration.markdownTheme.tableTheme.tableStickyHeader}"
+                    }
+                    return "${idx}-${item.nodeHash}"
             }
         )
+    }
+
+    /**
+     * 判断是否块级图片item：段落仅含单个图片类型子节点时按块级图片渲染，宽高依赖控件宽度
+     */
+    func isBlockImageItem(item: NodeView): Bool {
+        if (item.nodeType == "Paragraph" && item.children.size == 1) {
+            let childType = item.children[0].nodeType
+            return childType == "Image" || childType == "StyleImage" || childType == "ImageHtmlNode"
+        }
+        return false
+    }
+
+    /**
+     * 构造块级图片item的LazyForEach key（对齐ArkUI buildInlineItemKey的编码纪律）。
+     *
+     * 与行内key同构：nodeHash标识节点、contentHash标识内容版本、imageWidth/imageHeight
+     * 编码style解析的显示尺寸、componentWidth使控件宽度变化（首次布局收敛/旋转/分屏）时
+     * key变化触发item重建，图片显示尺寸按新宽度重算。仓颉UI缺陷下@Prop推送后build不重渲染，
+     * key变化是块级图片跟随宽度变化的唯一重建通道，故此key仅用于块级图片item，
+     * 纯文本等其余item保持 `${idx}-${nodeHash}` 稳定key不重建。
+     *
+     * @param item 块级图片item（isBlockImageItem为true）
+     * @param idx LazyForEach索引
+     * @param width 当前控件宽度
+     * @return key字符串
+     */
+    func buildBlockImageItemKey(item: NodeView, idx: Int64, width: Float64): String {
+        let img = item.children[0]
+        // Length未实现ToString，不能直接插值，按单位类型展开为数值串（对齐ArkUI -i段语义）
+        return "${idx}-${item.nodeHash}-${item.contentHash}" +
+            "-i${blockImageKeyLengthStr(img.imageWidth)}x${blockImageKeyLengthStr(img.imageHeight)}" +
+            "-${width}"
     }
 
     /**
@@ -520,6 +656,7 @@ public class MarkdownComponent {
      * enableParseThrottle为false时，直接触发解析，由调用方自行控制节流
      */
     func refreshData(): Unit {
+        loadPlaceholderPixelMap() // 占位图补解码（aboutToAppear时机globalTheme上下文可能未就绪，output推送后重试）
         if (!markdownConfiguration.markdownTheme.globalTheme.enableParseThrottle) {
             executeRefresh()
             return
