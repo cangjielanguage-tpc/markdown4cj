@@ -21,6 +21,13 @@ public class MarkdownLinkExposureRegistry {
     // 子组件 onVisibleAreaChange 已考虑所有祖先裁剪，不再需要查询 List rect
     static var listRootId: String = ""
     static var listIdCounter: Int64 = 0
+    // 节点文档序表（nodeHash → DFS序）：由 MarkdownComponent.rebuildIndexes 数据刷新时重建，
+    // 跨组件曝光评估按文档序串行执行，使上报顺序与文档阅读序一致（对齐ArkUI setTimeout(0) FIFO语义）
+    static var docOrders: HashMap<Int64, Int64> = HashMap<Int64, Int64>()
+    static var docOrderCounter: Int64 = 0
+    // 全局统一防抖：nodeHash → 待执行评估闭包（合并同一组件的连续触发），到期按文档序串行执行
+    static var pendingEvaluators: HashMap<Int64, () -> Unit> = HashMap<Int64, () -> Unit>()
+    static var flushScheduled: Bool = false
 
     /**
      * 设置曝光回调
@@ -154,6 +161,10 @@ public class MarkdownLinkExposureRegistry {
     public static func clearData(): Unit {
         linkCounts.clear()
         componentUrls.clear()
+        pendingEvaluators.clear()
+        docOrders.clear()
+        docOrderCounter = 0
+        flushScheduled = false
     }
 
     /**
@@ -166,6 +177,10 @@ public class MarkdownLinkExposureRegistry {
         listRootId = ""
         linkCounts.clear()
         componentUrls.clear()
+        pendingEvaluators.clear()
+        docOrders.clear()
+        docOrderCounter = 0
+        flushScheduled = false
     }
 
     /**
@@ -196,6 +211,113 @@ public class MarkdownLinkExposureRegistry {
         }
         for (child in node.children) {
             collectHttpLinks(child, seen, urls)
+        }
+    }
+
+    /**
+     * 重建文档序表：按根children DFS序给曝光组件节点nodeHash分配递增序号
+     * 只记录组件级节点（Paragraph/Heading/IdHeading/TableCell，与三个曝光组件
+     * 在各父组件中的分发nodeType严格一致），行内span/link/text节点不入表，避免内存放大
+     * 由MarkdownComponent.rebuildIndexes在数据刷新时调用（曝光未启用时跳过，不占内存）
+     * DFS序即文档阅读序：段落/标题/表格cell无论嵌套在列表/引用/表格哪一层都按阅读顺序编号
+     */
+    public static func rebuildDocOrder(children: ArrayList<NodeView>): Unit {
+        if (!isExposureEnabled()) {
+            return
+        }
+        docOrders.clear()
+        docOrderCounter = 0
+        for (child in children) {
+            assignDocOrder(child)
+        }
+    }
+
+    private static func assignDocOrder(node: NodeView): Unit {
+        if (node.nodeType == "Paragraph" || node.nodeType == "Heading" ||
+            node.nodeType == "IdHeading" || node.nodeType == "TableCell") {
+            docOrders[node.nodeHash] = docOrderCounter
+            docOrderCounter = docOrderCounter + 1
+        }
+        for (child in node.children) {
+            assignDocOrder(child)
+        }
+    }
+
+    /**
+     * 获取组件文档序
+     * 未收录（流式新增/曝光中途开启）时按到达序兜底分配，保证相对顺序稳定
+     */
+    public static func getDocOrder(nodeHash: Int64): Int64 {
+        if (let Some(order) <- docOrders.get(nodeHash)) {
+            return order
+        }
+        let order = docOrderCounter
+        docOrderCounter = docOrderCounter + 1
+        docOrders[nodeHash] = order
+        return order
+    }
+
+    /**
+     * 全局统一防抖调度曝光评估（替代各组件独立spawn+sleep，消除跨组件完成顺序的线程竞态）
+     * 同一nodeHash的连续触发合并为一次；16ms到期后按文档序串行执行全部pending评估，
+     * 使跨组件的可见性回调顺序与文档阅读序一致（对齐ArkUI setTimeout(0) FIFO语义）
+     *
+     * 线程模型：scheduleEvaluate 由 UI 回调（onVisibleAreaChange/onAreaChange，主线程）调用；
+     * spawn 线程仅 sleep，launch 回主线程执行 flush —— pendingEvaluators/docOrders 均只在主线程读写
+     *
+     * @param nodeHash 组件节点hash（合并键）
+     * @param evaluator 评估闭包（组件内部自行判断 isAlive/viewportReady 后执行 evaluateExposure）
+     */
+    public static func scheduleEvaluate(nodeHash: Int64, evaluator: () -> Unit): Unit {
+        pendingEvaluators[nodeHash] = evaluator
+        if (flushScheduled) {
+            return
+        }
+        flushScheduled = true
+        spawn {
+            sleep(Duration.millisecond * 16)
+            launch {
+                flushScheduled = false
+                flushPendingEvaluations()
+            }
+        }
+    }
+
+    /**
+     * 执行本轮pending曝光评估：按文档序稳定排序后逐个执行
+     * 先取出再清空：评估闭包内可能再次scheduleEvaluate（防抖重入）
+     * 排序用选择排序（仅依赖ArrayList.add与Array下标读写；可视区组件数量少，O(K²)足够）
+     */
+    private static func flushPendingEvaluations(): Unit {
+        if (pendingEvaluators.size == 0) {
+            return
+        }
+        let entries = ArrayList<(Int64, () -> Unit)>()
+        let orders = ArrayList<Int64>()
+        for ((hash, evaluator) in pendingEvaluators) {
+            entries.add((hash, evaluator))
+            // getDocOrder同时为未收录节点（流式新增/曝光中途开启）兜底分配到达序
+            orders.add(getDocOrder(hash))
+        }
+        pendingEvaluators.clear()
+        // 按文档序选择排序：每轮取最小order，相同order时取先收集者（保持稳定）
+        let count = entries.size
+        let picked = Array<Bool>(count, repeat: false)
+        let sorted = ArrayList<(Int64, () -> Unit)>()
+        for (_ in 0..count) {
+            var best: Int64 = -1
+            var bestOrder: Int64 = 0
+            for (i in 0..count) {
+                if (!picked[i] && (best == -1 || orders[i] < bestOrder)) {
+                    best = i
+                    bestOrder = orders[i]
+                }
+            }
+            picked[best] = true
+            sorted.add(entries[best])
+        }
+        for (entry in sorted) {
+            entry[1]()
         }
     }
 }

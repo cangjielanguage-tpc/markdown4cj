@@ -1,7 +1,6 @@
 package markdown.components
 
 import ohos.state_macro_manage.*
-import ohos.hilog.*
 
 protected let prism: Prism = Prism(GrammarLocatorGrammarUtils())
 
@@ -128,13 +127,15 @@ public class MarkdownComponent {
             // 外层Scroll滚动模式（非固定高度场景）：页面通过controller传递relativeScrollY
             ctrl.setListener({ y: Float64 => stickyHolder.setY(y) })
         }
-        refreshData() // 首次加载
-        loadPlaceholderPixelMap() // 占位图处理
-        // 链接曝光初始化
+        // 链接曝光初始化（必须在 refreshData 之前：同步解析路径下 refreshData 会立即
+        // executeRefresh→rebuildIndexes→rebuildDocOrder，若回调未先注册则文档序表被跳过，
+        // 曝光评估排序将退化为到达序（HashMap迭代序），顺序不确定）
         if (let Some(cb) <- markdownConfiguration.elementExposureCallback) {
             MarkdownLinkExposureRegistry.setExposureCallback(cb)
             MarkdownLinkExposureRegistry.setExposureThreshold(markdownConfiguration.exposureThreshold)
         }
+        refreshData() // 首次加载
+        loadPlaceholderPixelMap() // 占位图处理
         // 注册根 List 的唯一 id
         listRootId = MarkdownLinkExposureRegistry.generateListId()
         MarkdownLinkExposureRegistry.setListRootId(listRootId)
@@ -174,7 +175,6 @@ public class MarkdownComponent {
             // 线程外先取上下文引用，spawn内不读@Prop（对齐rawfileToPixelmap传参模式）
             let uiCtx = markdownConfiguration.markdownTheme.globalTheme.uiAbilityContext
             let stCtx = markdownConfiguration.markdownTheme.globalTheme.stageContext
-            Hilog.info(0, "MDPlaceholder", "decode start ctx=${uiCtx.isSome()}/${stCtx.isSome()}")
             let localFut: Future<Unit> = spawn {
                 var pixelMap: ?PixelMap = Option<PixelMap>.None
                 var placeholderWidth: Float64 = 0.0
@@ -197,7 +197,6 @@ public class MarkdownComponent {
                             return
                         }
                         let bytes: Array<UInt8> = rm.getMediaContent(res, 0)
-                        Hilog.info(0, "MDPlaceholder", "bytes=${bytes.size}")
                         if (Thread.currentThread.hasPendingCancellation) {
                             return
                         }
@@ -210,13 +209,9 @@ public class MarkdownComponent {
                             let size: Size = pm.getImageInfo().size
                             placeholderWidth = Float64(size.width)
                             placeholderHeight = Float64(size.height)
-                            Hilog.info(0, "MDPlaceholder", "decoded ${size.width}x${size.height}")
                         }
-                    } else {
-                        Hilog.error(0, "MDPlaceholder", "resourceManager unavailable")
                     }
-                } catch (e: Exception) {
-                    Hilog.error(0, "MDPlaceholder", "decode failed msg=${e.message}")
+                } catch (_: Exception) {
                     pixelMap?.Release()
                     pixelMap = Option<PixelMap>.None
                 } finally {
@@ -797,6 +792,9 @@ public class MarkdownComponent {
             }
         }
         markdownConfiguration.markdownHighlightParagraph.setAllParagraphItems(highlightParagraphItems)
+        // 链接曝光：按DFS重建文档序表（曝光未启用时内部跳过）；
+        // 曝光评估由Registry全局统一防抖并按此文档序串行执行，跨组件上报顺序=文档阅读序
+        MarkdownLinkExposureRegistry.rebuildDocOrder(children)
         lastViewIndex = nodeViewDataSource.totalCount() - 1
     }
 

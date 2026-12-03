@@ -48,7 +48,6 @@ class MarkdownTableBlockCellComponent {
     var tableBlockCellId: String = "" // Cell Text的唯一id
     var viewportReady: Bool = false // onAreaChange是否触发过
     var isAlive: Bool = true // 组件是否存活
-    var exposureScheduled: Bool = false // 曝光评估是否已调度（防抖标志，避免onVisibleAreaChange多次阈值回调每次都spawn协程）
     var lastVisibleRatio: Float64 = 0.0 // onVisibleAreaChange 最近一次回调的可见比例（0=完全不可见，1=完全可见，已考虑所有祖先裁剪）
     var prevTextLength: Int64 = 0 // 上次刷新时的子节点文本总长度（内容缩短检测用）
     @State
@@ -105,9 +104,7 @@ class MarkdownTableBlockCellComponent {
     }
 
     /**
-     * 防抖触发曝光评估
-     * 优化：用exposureScheduled标志位避免在onVisibleAreaChange的7个阈值回调里各spawn一个协程，
-     * 一帧内多次触发只调度一次评估（与段落组件语义一致：合并连续触发）
+     * 触发曝光评估（全局统一防抖由 Registry 调度：同一nodeHash合并触发，到期按文档序串行执行）
      */
     func scheduleExposure(): Unit {
         if (!isAlive) {
@@ -119,19 +116,11 @@ class MarkdownTableBlockCellComponent {
         if (tableBlockCellExposureUrls.size == 0) {
             return
         }
-        if (exposureScheduled) {
-            return
-        }
-        exposureScheduled = true
-        spawn {
-            sleep(Duration.millisecond * 16)
-            launch {
-                exposureScheduled = false
-                if (isAlive && viewportReady) {
-                    evaluateExposure()
-                }
+        MarkdownLinkExposureRegistry.scheduleEvaluate(tableBlockCellNodeView.nodeHash, { =>
+            if (isAlive && viewportReady) {
+                evaluateExposure()
             }
-        }
+        })
     }
 
     /**

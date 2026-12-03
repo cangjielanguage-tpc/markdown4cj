@@ -62,7 +62,6 @@ class MarkdownParagraphComponent {
     var paragraphId: String = "" // 段落Text的唯一id（aboutToAppear赋值）
     var viewportReady: Bool = false // onAreaChange是否触发过（尺寸已就绪）
     var isAlive: Bool = true // 组件是否存活
-    var exposureScheduled: Bool = false // 曝光评估是否已调度（防抖标志，避免onVisibleAreaChange多次阈值回调每次都spawn协程）
     var lastVisibleRatio: Float64 = 0.0 // onVisibleAreaChange 最近一次回调的可见比例（0=完全不可见，1=完全可见，已考虑所有祖先裁剪）
 
     protected override func aboutToAppear(): Unit {
@@ -161,11 +160,14 @@ class MarkdownParagraphComponent {
     }
 
     /**
-     * 防抖触发曝光评估。合并连续的 onAreaChange/onVisibleAreaChange 触发。
+     * 触发曝光评估。合并连续的 onAreaChange/onVisibleAreaChange 触发。
      * 评估后对「本次显示」的链接回调 visible=true，「本次消失」的回调 visible=false。
      *
      * 可见性判定：直接使用 onVisibleAreaChange 回调缓存的 lastVisibleRatio（已考虑所有祖先裁剪），
      * 无需手动用 componentUtils.getRectangleById 求交。
+     *
+     * 全局统一防抖由 Registry 调度：同一nodeHash合并触发，到期后按文档序串行执行，
+     * 跨组件回调顺序与文档阅读序一致（对齐ArkUI setTimeout(0) FIFO语义）
      */
     func scheduleExposure(): Unit {
         if (!isAlive) {
@@ -177,20 +179,11 @@ class MarkdownParagraphComponent {
         if (paragraphExposureUrls.size == 0) {
             return
         }
-        if (exposureScheduled) {
-            return
-        }
-        exposureScheduled = true
-        // 防抖：16ms（~1帧）后执行评估，合并连续触发
-        spawn {
-            sleep(Duration.millisecond * 16)
-            launch {
-                exposureScheduled = false
-                if (isAlive && viewportReady) {
-                    evaluateExposure()
-                }
+        MarkdownLinkExposureRegistry.scheduleEvaluate(paragraphNodeView.nodeHash, { =>
+            if (isAlive && viewportReady) {
+                evaluateExposure()
             }
-        }
+        })
     }
 
     /**
