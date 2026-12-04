@@ -1,6 +1,20 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "./sign/default_MarkdownCangjieUI_3wh--4LjlzvpNrA0SEvZ872pyI8G9Iid_pKsA31uLNg=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B9B4541AB728F5B84B4E5187B088B1709DF14CD695173018FD1CD9FB2461F57590BCFC5C944BA7A",
+          "profile": "./sign/default_MarkdownCangjieUI_3wh--4LjlzvpNrA0SEvZ872pyI8G9Iid_pKsA31uLNg=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "./sign/default_MarkdownCangjieUI_3wh--4LjlzvpNrA0SEvZ872pyI8G9Iid_pKsA31uLNg=.p12",
+          "storePassword": "0000001BDA2401943C3E1A5E5F327CC5513A9429F239C437C27F51216C91269686D85469870E1221C73DA1"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",

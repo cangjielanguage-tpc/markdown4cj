@@ -17,7 +17,7 @@
   [dependencies.markdown]
     path = "${cangjie_tpc_markdown}"
   [dependencies.markdown_parser]
-    tag = "v1.0.1-markdown-parser"
+    tag = "v1.0.2-markdown-parser"
     git = "https://gitcode.com/Cangjie-TPC/markdown4cj.git"
 
 [package]
