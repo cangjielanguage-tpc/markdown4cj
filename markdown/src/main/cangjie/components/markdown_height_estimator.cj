@@ -611,6 +611,19 @@ func calcHeadingHeight(node: Heading, theme: MarkdownTheme, componentWidth: Floa
 }
 
 /**
+ * px转vp的安全换算（px2vp失败时按默认虚拟像素比兜底，避免裸解包抛NoneValueException）
+ *
+ * @param pxValue px数值
+ * @return vp数值
+ */
+func px2vpSafe(pxValue: Float64): Float64 {
+    match (px2vp(pxValue.px)) {
+        case Some(v) => v.value
+        case None => pxValue / 3.0 // 兜底：OpenHarmony默认虚拟像素比
+    }
+}
+
+/**
  * 获取 MarkdownComponent 实际渲染宽度（屏幕宽度 - 左右父容器 padding）
  *
  * 调用方应在父容器有 padding 时传入对应值（左右 padding 之和），让预计算宽度
@@ -622,7 +635,7 @@ func calcHeadingHeight(node: Heading, theme: MarkdownTheme, componentWidth: Floa
  */
 public func getMarkdownComponentWidth(paddingH!: Float64 = 0.0): Float64 {
     let sw: Int32 = getDefaultDisplaySync().width
-    let screenWidthVp: Float64 = px2vp(Float64(sw).px).getOrThrow().value
+    let screenWidthVp: Float64 = px2vpSafe(Float64(sw))
     return screenWidthVp - paddingH * 2.0
 }
 
@@ -851,7 +864,7 @@ func estimateListNodeHeight(node: CommonmarkNode, theme: MarkdownTheme, componen
             fontWeight: orderedTheme.orderedListMarkerTextFontWeight,
             fontStyle: orderedTheme.orderedListMarkerTextFontStyle
         ))
-        px2vp(markerWidthPx.px).getOrThrow().value + orderedTheme.orderedListMarkerSpacing
+        px2vpSafe(markerWidthPx) + orderedTheme.orderedListMarkerSpacing
     } else if (isTaskList) {
         bulletTheme.bulletListCheckboxWidth + bulletTheme.bulletListCheckboxSpacing
     } else {
@@ -861,7 +874,7 @@ func estimateListNodeHeight(node: CommonmarkNode, theme: MarkdownTheme, componen
             fontWeight: bulletTheme.bulletListBulletTextFontWeight,
             fontStyle: bulletTheme.bulletListBulletTextFontStyle
         ))
-        px2vp(bulletWidthPx.px).getOrThrow().value + bulletTheme.bulletListBulletSpacing
+        px2vpSafe(bulletWidthPx) + bulletTheme.bulletListBulletSpacing
     }
     // 内容宽度 = 控件宽度 - 前缀宽度 - 列表左右内边距
     let listPaddingH: Float64 = if (isOrdered) {

@@ -955,6 +955,7 @@ func releaseSpanListPixelMaps(spanListNodes: ObservedArrayList<NodeView>): Unit 
  * @param spanListImageCellMaxWidth 表格单元格最大宽度 - 单位vp（表格场景传入，作为图片宽度计算基准与约束宽度）
  * @param spanListLatexWidthCallback 数学公式图片解析完成后实际显示宽度回调 - 单位vp（表格列宽跟踪用）
  * @param spanListOnAsyncUpdated 异步写回完成回调（容器据此触发刷新）
+ * @param spanListIsAlive 宿主组件存活检查（销毁后异步回调直接释放解码结果并跳过写回，防止PixelMap泄漏与已销毁组件状态更新）
  */
 func refreshSpanAsyncResources(
     spanListNodes: ObservedArrayList<NodeView>,
@@ -965,19 +966,20 @@ func refreshSpanAsyncResources(
     spanListImageWidthCallback: ?(Float64) -> Unit,
     spanListImageCellMaxWidth: ?Float64,
     spanListLatexWidthCallback: ?(Float64) -> Unit,
-    spanListOnAsyncUpdated: () -> Unit
+    spanListOnAsyncUpdated: () -> Unit,
+    spanListIsAlive: () -> Bool
 ): Unit {
     for (i in 0..spanListNodes.size) {
         let node = spanListNodes[i]
         if (node.nodeType == "Link" || node.nodeType == "HeadLink") {
             // 链接图标
-            refreshSpanLinkIcon(node, spanListConfiguration, spanListIsOneLink, spanListOnAsyncUpdated)
+            refreshSpanLinkIcon(node, spanListConfiguration, spanListIsOneLink, spanListOnAsyncUpdated, spanListIsAlive)
         } else if (node.nodeType == "LatexMathNode") {
             // 行内数学公式
-            refreshSpanLatexMath(node, spanListConfiguration, spanListComponentWidth, spanListLatexWidthCallback, spanListOnAsyncUpdated)
+            refreshSpanLatexMath(node, spanListConfiguration, spanListComponentWidth, spanListLatexWidthCallback, spanListOnAsyncUpdated, spanListIsAlive)
         } else if (node.nodeType == "Image" || node.nodeType == "StyleImage" || node.nodeType == "ImageHtmlNode") {
             // 行内图片
-            refreshSpanImage(node, spanListConfiguration, spanListComponentWidth, spanListImageCallback, spanListImageWidthCallback, spanListImageCellMaxWidth, spanListOnAsyncUpdated)
+            refreshSpanImage(node, spanListConfiguration, spanListComponentWidth, spanListImageCallback, spanListImageWidthCallback, spanListImageCellMaxWidth, spanListOnAsyncUpdated, spanListIsAlive)
         }
     }
 }
@@ -989,12 +991,14 @@ func refreshSpanAsyncResources(
  * @param spanLinkIconConfiguration markdown配置
  * @param spanLinkIconIsOneLink 是否单链接场景
  * @param spanLinkIconOnAsyncUpdated 异步写回完成回调
+ * @param spanLinkIconIsAlive 宿主组件存活检查
  */
 func refreshSpanLinkIcon(
     spanLinkIconNodeView: NodeView,
     spanLinkIconConfiguration: MarkdownConfiguration,
     spanLinkIconIsOneLink: Bool,
-    spanLinkIconOnAsyncUpdated: () -> Unit
+    spanLinkIconOnAsyncUpdated: () -> Unit,
+    spanLinkIconIsAlive: () -> Bool
 ): Unit {
     if (spanLinkIconNodeView.linkIconTried) {
         return
@@ -1011,6 +1015,11 @@ func refreshSpanLinkIcon(
     let linkIconStrText = spanLinkIconNodeView.nodeText.trimAscii()
     let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
         pixelMap, height, width => launch {
+            // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
+            if (!spanLinkIconIsAlive()) {
+                pixelMap?.Release()
+                return
+            }
             if (pixelMap.isSome() && height.isSome() && width.isSome()) {
                 spanLinkIconNodeView.linkIconPixelMap?.Release()
                 spanLinkIconNodeView.linkIconPixelMap = pixelMap
@@ -1061,13 +1070,15 @@ func refreshSpanLinkIcon(
  * @param spanLatexAsyncComponentWidth 控件宽度 - 单位vp
  * @param spanLatexAsyncWidthCallback 数学公式图片解析完成后实际显示宽度回调 - 单位vp（表格列宽跟踪用）
  * @param spanLatexAsyncOnAsyncUpdated 异步写回完成回调
+ * @param spanLatexAsyncIsAlive 宿主组件存活检查
  */
 func refreshSpanLatexMath(
     spanLatexAsyncNodeView: NodeView,
     spanLatexAsyncConfiguration: MarkdownConfiguration,
     spanLatexAsyncComponentWidth: Float64,
     spanLatexAsyncWidthCallback: ?(Float64) -> Unit,
-    spanLatexAsyncOnAsyncUpdated: () -> Unit
+    spanLatexAsyncOnAsyncUpdated: () -> Unit,
+    spanLatexAsyncIsAlive: () -> Bool
 ): Unit {
     if (spanLatexAsyncNodeView.latexTried) {
         return
@@ -1077,6 +1088,11 @@ func refreshSpanLatexMath(
     let componentWidth = vp2px(spanLatexAsyncComponentWidth.vp)().value
     let latexCallback: (?PixelMap, ?Float64, ?Float64, ?Array<UInt8>) -> Unit = {
         pixelMap, height, width, arr => launch {
+            // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
+            if (!spanLatexAsyncIsAlive()) {
+                pixelMap?.Release()
+                return
+            }
             if (pixelMap.isSome() && height.isSome() && width.isSome()) {
                 spanLatexAsyncNodeView.latexPixelMap?.Release()
                 spanLatexAsyncNodeView.latexPixelMap = pixelMap
@@ -1084,13 +1100,16 @@ func refreshSpanLatexMath(
                 spanLatexAsyncNodeView.latexImageWidth = width()
                 // 数学公式图片解析完成后，回调实际显示宽度（vp），供表格列宽跟踪使用
                 // 宽度上限受tableMaxCellWidth约束，与单元格的maxWidth约束一致
-                if (spanLatexAsyncWidthCallback.isSome()) {
-                    var wVp = px2vp(width().px).getOrThrow().value
+                if (let Some(latexWidthCb) <- spanLatexAsyncWidthCallback) {
+                    var wVp = match (px2vp(width().px)) {
+                        case Some(v) => v.value
+                        case None => width() / 3.0 // px2vp失败兜底：按默认虚拟像素比换算
+                    }
                     let maxW = spanLatexAsyncConfiguration.markdownTheme.tableTheme.tableMaxCellWidth
                     if (wVp > maxW) {
                         wVp = maxW
                     }
-                    spanLatexAsyncWidthCallback.getOrThrow()(wVp)
+                    latexWidthCb(wVp)
                 }
             }
             spanLatexAsyncNodeView.latexImageData = arr
@@ -1114,6 +1133,7 @@ func refreshSpanLatexMath(
  * @param spanImageAsyncWidthCallback 图片加载完成后实际显示宽度回调 - 单位vp（表格列宽跟踪用）
  * @param spanImageAsyncCellMaxWidth 表格单元格最大宽度 - 单位vp
  * @param spanImageAsyncOnAsyncUpdated 异步写回完成回调
+ * @param spanImageAsyncIsAlive 宿主组件存活检查
  */
 func refreshSpanImage(
     spanImageAsyncNodeView: NodeView,
@@ -1122,7 +1142,8 @@ func refreshSpanImage(
     spanImageAsyncImageCallback: (String) -> Unit,
     spanImageAsyncWidthCallback: ?(Float64) -> Unit,
     spanImageAsyncCellMaxWidth: ?Float64,
-    spanImageAsyncOnAsyncUpdated: () -> Unit
+    spanImageAsyncOnAsyncUpdated: () -> Unit,
+    spanImageAsyncIsAlive: () -> Bool
 ): Unit {
     if (spanImageAsyncNodeView.imageUrl.isNone()) {
         return
@@ -1172,6 +1193,11 @@ func refreshSpanImage(
         spanImageAsyncNodeView.spanImageTried = true
         let rawFileCallback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             pixelMap, imageResWidth, imageResHeight => launch {
+                // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
+                if (!spanImageAsyncIsAlive()) {
+                    pixelMap?.Release()
+                    return
+                }
                 if (pixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
                     spanImageAsyncNodeView.spanImagePixelMap?.Release()
                     spanImageAsyncNodeView.spanImagePixelMap = pixelMap
@@ -1193,7 +1219,10 @@ func refreshSpanImage(
                         cacheImageSizeToNode(spanImageAsyncNodeView, imageResWidth(), imageResHeight(), res[0], res[1])
                         spanImageAsyncNodeView.spanImageLoadType = 1
                         if (spanImageAsyncWidthCallback.isSome()) {
-                            spanImageAsyncWidthCallback.getOrThrow()(px2vp(res[0].px).getOrThrow().value)
+                            match (px2vp(res[0].px)) {
+                                case Some(v) => spanImageAsyncWidthCallback.getOrThrow()(v.value)
+                                case None => spanImageAsyncWidthCallback.getOrThrow()(res[0] / 3.0) // px2vp失败兜底
+                            }
                         }
                     } else {
                         // 对齐块级rawfile：res无效置失败态（原逻辑无res>0校验，0/负宽高会直接写入ImageSpan）
@@ -1214,6 +1243,11 @@ func refreshSpanImage(
         spanImageAsyncNodeView.imageReplaceTried = true
         let replaceCallback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             replacePixelMap, replaceResWidth, replaceResHeight => launch {
+                // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
+                if (!spanImageAsyncIsAlive()) {
+                    replacePixelMap?.Release()
+                    return
+                }
                 if (replacePixelMap.isSome() && replaceResWidth.isSome() && replaceResHeight.isSome()) {
                     let res = imageWidthAndHeight(
                         spanImageOnCompleteBaseWidth(spanImageAsyncCellMaxWidth, spanImageBaseComponentWidth(spanImageAsyncNodeView, spanImageAsyncComponentWidth), replaceResWidth()),
@@ -1236,7 +1270,10 @@ func refreshSpanImage(
                         cacheImageSizeToNode(spanImageAsyncNodeView, replaceResWidth(), replaceResHeight(), res[0], res[1])
                     }
                     if (spanImageAsyncWidthCallback.isSome()) {
-                        spanImageAsyncWidthCallback.getOrThrow()(px2vp(res[0].px).getOrThrow().value)
+                        match (px2vp(res[0].px)) {
+                            case Some(v) => spanImageAsyncWidthCallback.getOrThrow()(v.value)
+                            case None => spanImageAsyncWidthCallback.getOrThrow()(res[0] / 3.0) // px2vp失败兜底
+                        }
                     }
                     spanImageAsyncNodeView.spanRenderVersion += 1 // 版本号自增，使该节点item重建显示替换图片
                     spanImageAsyncOnAsyncUpdated()

@@ -75,10 +75,21 @@ public class MarkdownImageUrlComponent {
     }
 
     /**
+     * vp→px换算：vp2px返回Option<Length>，UI实例未就绪等场景返回None时不裸解包，
+     * 兜底按默认虚拟像素比3.0换算（与markdown_height_estimator.px2vpSafe策略一致）
+     */
+    func urlComponentWidthPx(): Float64 {
+        return match (vp2px(urlComponentWidth.vp)) {
+            case Some(pxLen) => pxLen.value
+            case None => urlComponentWidth / 3.0
+        }
+    }
+
+    /**
      * 图片尺寸初始化
      */
     func refreshImageUrlSize(): Unit {
-        urlComponentImageWidth = vp2px(urlComponentWidth.vp)().value // 图片最大宽度单位转换
+        urlComponentImageWidth = urlComponentWidthPx() // 图片最大宽度单位转换
         // 图片圆角
         let radius = imageSpanBorderRadius(urlImageRadius, urlMarkdownTheme.imageTheme.imageRadiusTopLeft, urlMarkdownTheme.imageTheme.imageRadiusTopRight, urlMarkdownTheme.imageTheme.imageRadiusBottomLeft, urlMarkdownTheme.imageTheme.imageRadiusBottomRight)
         urlRadiusTopLeft =  radius[0] // 图片左上圆角
@@ -125,9 +136,13 @@ public class MarkdownImageUrlComponent {
     func build() {
         Column() {
             Column() {
-                if (placeholderPixelMap.isNone()) {
-                    // 未配置占位图：直接渲染URL图（宽高未算出时0x0）
+                // 解构一次读取占位图：条件判断与值绑定同时完成，避免if条件与else分支对@Consume状态
+                // 二次读取不一致（销毁/刷新竞态下第二次读为None）抛NoneValueException导致rerender崩溃
+                if (let Some(placeholder) <- placeholderPixelMap) {
+                    // 已配置占位图：加载前后始终是同一个Image(url).alt(placeholder)节点（对齐ArkUI），
+                    // 不按加载态切换分支重建；加载中/失败显示alt，宽高未算出时取占位图显示尺寸
                     Image(urlDestination)
+                        .alt(placeholder)
                         .borderRadius(topLeft: urlRadiusTopLeft, topRight: urlRadiusTopRight, bottomLeft: urlRadiusBottomLeft, bottomRight: urlRadiusBottomRight)
                         .borderWidth(urlMarkdownTheme.imageTheme.imageBorderWidth)
                         .borderColor(urlMarkdownTheme.imageTheme.imageBorderColor)
@@ -143,7 +158,7 @@ public class MarkdownImageUrlComponent {
                         .onComplete {
                             imageLoadResult =>
                                 let res = imageWidthAndHeight(
-                                    vp2px(urlComponentWidth.vp)().value,
+                                    urlComponentWidthPx(),
                                     imageLoadResult.width,
                                     imageLoadResult.height,
                                     urlThemeWidth,
@@ -167,10 +182,8 @@ public class MarkdownImageUrlComponent {
                                 }
                         }
                 } else {
-                    // 已配置占位图：加载前后始终是同一个Image(url).alt(placeholder)节点（对齐ArkUI），
-                    // 不按加载态切换分支重建；加载中/失败显示alt，宽高未算出时取占位图显示尺寸
+                    // 未配置占位图：直接渲染URL图（宽高未算出时0x0）
                     Image(urlDestination)
-                        .alt(placeholderPixelMap.getOrThrow())
                         .borderRadius(topLeft: urlRadiusTopLeft, topRight: urlRadiusTopRight, bottomLeft: urlRadiusBottomLeft, bottomRight: urlRadiusBottomRight)
                         .borderWidth(urlMarkdownTheme.imageTheme.imageBorderWidth)
                         .borderColor(urlMarkdownTheme.imageTheme.imageBorderColor)
@@ -186,7 +199,7 @@ public class MarkdownImageUrlComponent {
                         .onComplete {
                             imageLoadResult =>
                                 let res = imageWidthAndHeight(
-                                    vp2px(urlComponentWidth.vp)().value,
+                                    urlComponentWidthPx(),
                                     imageLoadResult.width,
                                     imageLoadResult.height,
                                     urlThemeWidth,

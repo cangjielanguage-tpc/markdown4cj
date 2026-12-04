@@ -9,7 +9,10 @@ func blockImageKeyLengthStr(length: ?Length): String {
     if (let Some(l) <- length) {
         return match (l.unitType) {
             case LengthType.vp(v) => "v${v.value}"
-            case LengthType.px(v) => "p${px2vp(v.px)().value}"
+            case LengthType.px(v) => match (px2vp(v.px)) {
+                case Some(vpLen) => "p${vpLen.value}"
+                case None => "p${v.px.value}" // px2vp失败兜底：直接用px数值保证key稳定
+            }
             case LengthType.percent(v) => "%${v}"
             case _ => "x"
         }
@@ -718,14 +721,20 @@ public class MarkdownComponent {
                         let refreshNodeViewChildren = v.children // 子节点数据
                         let syncCounter: SyncCounter = SyncCounter(1)
                         launch {
-                            if (refreshNodeViewChildren.size == 0) {
-                                nodeViewDataSource.clear()
-                                rebuildIndexes(ArrayList<NodeView>())
-                            } else {
-                                nodeViewDataSource.smartUpdateDataArray(refreshNodeViewChildren)
-                                rebuildIndexes(refreshNodeViewChildren)
+                            // 防死锁：写回异常必须保证dec()执行，否则waitUntilZero永久阻塞且parseReentrantMutex被永久占用
+                            try {
+                                if (refreshNodeViewChildren.size == 0) {
+                                    nodeViewDataSource.clear()
+                                    rebuildIndexes(ArrayList<NodeView>())
+                                } else {
+                                    nodeViewDataSource.smartUpdateDataArray(refreshNodeViewChildren)
+                                    rebuildIndexes(refreshNodeViewChildren)
+                                }
+                            } catch (e: Exception) {
+                                println("[MarkdownComponent] executeRefresh launch write-back failed: ${e.message}")
+                            } finally {
+                                syncCounter.dec()
                             }
-                            syncCounter.dec()
                         }
                         syncCounter.waitUntilZero()
                     }

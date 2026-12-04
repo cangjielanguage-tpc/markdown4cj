@@ -121,7 +121,8 @@ class MarkdownHeadingComponent {
             Option<(Float64) -> Unit>.None,
             Option<Float64>.None,
             Option<(Float64) -> Unit>.None,
-            onSpanAsyncUpdated
+            onSpanAsyncUpdated,
+            { => this.isAlive }
         )
         onSpanAsyncUpdated()
     }
@@ -555,7 +556,8 @@ class MarkdownHeadingComponent {
             Option<(Float64) -> Unit>.None,
             Option<Float64>.None,
             Option<(Float64) -> Unit>.None,
-            onSpanAsyncUpdated
+            onSpanAsyncUpdated,
+            { => this.isAlive }
         )
     }
 }

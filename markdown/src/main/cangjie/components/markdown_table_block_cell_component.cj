@@ -540,7 +540,8 @@ class MarkdownTableBlockCellComponent {
                         imageWidthCallback,
                         tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableMaxCellWidth,
                         latexWidthCallback,
-                        onSpanAsyncUpdated
+                        onSpanAsyncUpdated,
+                        { => this.isAlive }
                     )
                 }
             }
@@ -554,7 +555,8 @@ class MarkdownTableBlockCellComponent {
                 imageWidthCallback,
                 tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableMaxCellWidth,
                 latexWidthCallback,
-                onSpanAsyncUpdated
+                onSpanAsyncUpdated,
+                { => this.isAlive }
             )
         }
     }
