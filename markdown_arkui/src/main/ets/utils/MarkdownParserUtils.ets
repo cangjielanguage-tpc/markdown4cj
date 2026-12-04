@@ -109,39 +109,6 @@ function findImageUrlFromDescendants(node: JsNodeImpl | undefined): string | und
 }
 
 /**
- * 从JsNode.toStr中解析tabs数组
- * FencedCodeBlockListBlock的toStr格式类似于: "name:mylist, tabs=[tab1, tab2, tab3]"
- * 如果解析失败返回undefined
- *
- * @param toStr to字符串
- * @return 解析出的标签数组，无法解析时返回undefined
- */
-function parseTabsFromToStr(toStr: string): Array<string> | undefined {
-  if (!toStr) {
-    return undefined
-  }
-  if (toStr.length === 0) {
-    return undefined
-  }
-  let tabsKey = 'tabs=['
-  let startIdx = toStr.indexOf(tabsKey)
-  if (startIdx < 0) {
-    return undefined
-  }
-  startIdx += tabsKey.length
-  let endIdx = toStr.indexOf(']', startIdx)
-  if (endIdx < 0) {
-    return undefined
-  }
-  let tabsContent = toStr.substring(startIdx, endIdx)
-  if (tabsContent.length === 0) {
-    return []
-  }
-  let tabs = tabsContent.split(', ')
-  return tabs
-}
-
-/**
  * 递归提取Link节点下所有子节点的文本
  * 用于链接块状化时获取链接显示文本
  *
@@ -740,7 +707,7 @@ function nodeToNodeViewInternal(
         targetParentView.children.push(currentView)
         break
       case 'FencedCodeBlockListBlock': // 代码块列表
-        currentView.codeListTab = parseTabsFromToStr(currentJsNode.toStr)
+        currentView.codeListTab = currentJsNode.tabs
         nodeToNodeView(currentJsNode, currentView, currentView, prevChild?.children)
         targetParentView.children.push(currentView)
         break

@@ -24,8 +24,8 @@ const ARTIFACTS = [
     },
     {
         name: 'markdown_parser_hybrid.har',
-        url: 'https://gitcode.com/Cangjie-TPC/markdown4cj/releases/download/v2.0.2-markdown-parser-hybrid/markdown_parser_hybrid_6.1.1-v2.0.2-markdown-parser-hybrid.har',
-        sha256: '94779015bb33f9faa60bf92084f20b84f0553cbd15fd68ee32ef152a4217ba07'
+        url: 'https://gitcode.com/Cangjie-TPC/markdown4cj/releases/download/v2.0.3-markdown-parser-hybrid/markdown_parser_hybrid_6.1.1-v2.0.3-markdown-parser-hybrid.har',
+        sha256: 'f07d3d4bda93f181e6f6d3209c1a56a2a12fa28f05cb65046394e2f50ff03789'
     },
     {
         name: 'formula_hybrid.har',
