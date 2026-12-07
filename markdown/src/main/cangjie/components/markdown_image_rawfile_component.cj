@@ -54,8 +54,10 @@ public class MarkdownImageRawFileComponent {
     @State
     var rawFileHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
     var rawFileFut: ?Future<Unit> = Option<Future<Unit>>.None // 解析子线程
+    var isAlive: Bool = false // 组件是否存活（销毁后在途解码回调不再回写，防位图泄漏）
 
     protected override func aboutToAppear(): Unit {
+        isAlive = true
         // 注册就地刷新（对齐ArkUI @Watch refreshData）：contentHash变化（nodeHash不变）时
         // 由MarkdownRefreshRegistry回调本组件应用新样式，避免组件实例复用时旧样式残留
         MarkdownRefreshRegistry.register(rawFileImageNode.nodeHash, refreshRawFileImageData)
@@ -64,6 +66,7 @@ public class MarkdownImageRawFileComponent {
     }
 
     protected override func aboutToDisappear(): Unit {
+        isAlive = false
         MarkdownRefreshRegistry.unregister(rawFileImageNode.nodeHash)
         // 清除缓存数据
         rawFileImagePixelMap?.Release()
@@ -187,8 +190,15 @@ public class MarkdownImageRawFileComponent {
     func imageRawFilePixelMap() {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             rawFileImagePixelMap, imageResWidth, imageResHeight => launch {
+                if (!isAlive) {
+                    // 组件已销毁：释放刚解码的位图，防止死组件回写泄漏
+                    rawFileImagePixelMap?.Release()
+                    return
+                }
                 if (rawFileImagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
                     // 对齐ArkUI decodeRawFileImage：字节解码成功即显示（不因最终宽高未算出而停留在占位态）
+                    // 先换新图再释放旧图：保证重渲染帧不会引用已释放的旧位图
+                    let oldPixelMap = this.rawFileImagePixelMap
                     this.rawFileImagePixelMap = rawFileImagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(rawFileComponentWidth.vp)().value,
@@ -211,7 +221,10 @@ public class MarkdownImageRawFileComponent {
                         cacheImageSizeToNode(rawFileImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
                     }
                     rawFileImageType = 1
+                    oldPixelMap?.Release()
                 } else {
+                    // 解码结果被丢弃（尺寸缺失/失败）：释放位图防泄漏
+                    rawFileImagePixelMap?.Release()
                     rawFileImageType = 2
                 }
             }

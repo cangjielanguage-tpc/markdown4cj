@@ -154,11 +154,13 @@ public class MarkdownLinkExposureRegistry {
     }
 
     /**
-     * 清空组件数据（linkCounts + componentUrls），但保留回调
-     * 由MarkdownComponent在aboutToDisappear时调用
-     * 不清 exposureCallback：避免 MarkdownComponent 重建后 @Prop 深拷贝丢失回调导致 registry 为空
+     * 清空组件数据（linkCounts + componentUrls + 回调），由 MarkdownComponent 在 aboutToDisappear 时调用
+     * 清 exposureCallback：组件销毁后回调闭包滞留静态字段会泄漏页面上下文，且下一组件实例
+     * 未配置回调时子组件会向旧闭包持续上报（脏回调）。重建场景由新实例 aboutToAppear 重新
+     * setExposureCallback 恢复；若重建后 @Prop 深拷贝丢失回调字段，曝光安全降级关闭（不再上报）。
      */
     public static func clearData(): Unit {
+        exposureCallback = None
         linkCounts.clear()
         componentUrls.clear()
         pendingEvaluators.clear()

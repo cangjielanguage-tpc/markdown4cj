@@ -23,13 +23,16 @@ class MarkdownLatexMathBlockComponent {
     var isLatexMathBlockParserEnd: Bool = false // 解析是否结束
     var latexMathBlockFut: ?Future<Unit> = Option<Future<Unit>>.None // 解析子线程
     var latexMathTextSize: Float64 = 0.0 // 数学公式文本大小 - 单位px
+    var isAlive: Bool = false // 组件是否存活（销毁后在途解析回调不再回写，防位图泄漏）
 
     protected override func aboutToAppear(): Unit {
+        isAlive = true
         latexMathTextSize = fp2px(markdownTheme.latexMathTheme.latexMathTextSize.fp)().value
         latexMathBlockParser()
     }
 
     protected override func aboutToDisappear(): Unit {
+        isAlive = false
         latexMathBlockPixelMap?.Release()
         latexMathBlockPixelMap = Option<PixelMap>.None
         latexMathBlockData = Option<Array<UInt8>>.None
@@ -114,11 +117,19 @@ class MarkdownLatexMathBlockComponent {
     func latexMathBlockParser(): Unit {
         let callback: (?PixelMap, ?Float64, ?Float64, ?Array<UInt8>) -> Unit = {
             pixelMap, height, width, arr => launch {
+                if (!isAlive) {
+                    // 组件已销毁：释放刚解码的位图，防止死组件回写泄漏
+                    pixelMap?.Release()
+                    return
+                }
+                // 先换新图再释放旧图：保证重渲染帧不会引用已释放的旧位图
+                let oldPixelMap = latexMathBlockPixelMap
                 latexMathBlockPixelMap = pixelMap
                 latexMathBlockHeight = height
                 latexMathBlockWidth = width
                 latexMathBlockData = arr
                 isLatexMathBlockParserEnd = true
+                oldPixelMap?.Release()
             }
         }
         latexMathBlockFut = MarkdownParseLatexUtil.latexMathStrToPixelMap(latexMathBlockStr, markdownTheme, latexMathTextSize, latexStrCallback, callback)
