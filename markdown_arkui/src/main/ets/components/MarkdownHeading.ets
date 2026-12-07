@@ -1002,8 +1002,8 @@ export struct MarkdownHeading {
         .borderStyle(this.theme.imageTheme.imageBorderStyle)
         // 已配置占位图且图片尺寸未出（加载中/加载失败）时，按占位图自身尺寸（叠加样式/主题宽高约束）定宽高，
         // 让alt在加载过程中先占位；失败原图无自然尺寸，不能沿用imageWidth(0)
-        .width(item.imageWidth ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[0] : 0))
-        .height(item.imageHeight ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[1] : 0))
+        .width((item.imageReplaceWidth ?? item.imageWidth ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[0] : 0)))
+        .height((item.imageReplaceHeight ?? item.imageHeight ?? ((this.placeholderImage !== undefined) ? this.spanPlaceholderSize(item)[1] : 0)))
         .objectFit(this.theme.imageTheme.imageFitType)
         .verticalAlign(ImageSpanAlignment.CENTER)
         .constraintSize({ maxWidth: imageMaxWidthConstraint(this.theme.imageTheme.imageMaxWidth), maxHeight: imageMaxHeightConstraint(this.theme.imageTheme.imageMaxHeight)})
@@ -1701,6 +1701,40 @@ export struct MarkdownHeading {
               return
             }
             child.imageReplacePixelMap = pm
+            // 对齐仓颉：按替换图自身尺寸重算行内替换图宽高，
+            // 避免复用原URL图缓存宽高在替换图比例不符时拉伸变形
+            const replaceInfo = pm.getImageInfoSync()
+            const replaceW: number = replaceInfo.size.width
+            const replaceH: number = replaceInfo.size.height
+            if (replaceW > 0 && replaceH > 0) {
+              const replaceEffectiveWidth: number = this.componentWidth > 0
+                ? this.componentWidth
+                : px2vp(replaceW)
+              const rl = imageWidthAndHeight(
+                replaceEffectiveWidth,
+                replaceW,
+                replaceH,
+                imageStyleWidthPx(child, vp2px(replaceEffectiveWidth)) ??
+                (this.theme.imageTheme.imageWidth !== undefined ? vp2px(this.theme.imageTheme.imageWidth) : undefined),
+                imageStyleHeightPx(child, vp2px(replaceEffectiveWidth)) ??
+                (this.theme.imageTheme.imageHeight !== undefined ? vp2px(this.theme.imageTheme.imageHeight) : undefined),
+                this.theme.imageTheme.imageMaxWidth,
+                this.theme.imageTheme.imageMaxHeight,
+                this.theme.imageTheme.imageFixedRatioWidth,
+                this.theme.imageTheme.imageMaximumWidth
+              )
+              if (rl[0] > 0 && rl[1] > 0) {
+                child.imageReplaceWidth = px2vp(rl[0])
+                child.imageReplaceHeight = px2vp(rl[1])
+                // 对齐仓颉：URL替换图写回节点尺寸缓存，本地图(rawfile)替换图不写回，避免污染原始图片缓存
+                const replaceUrl: string = child.imageUrl ?? ""
+                if (!replaceUrl.startsWith('./') && !replaceUrl.startsWith('../')) {
+                  child.imageNaturalWidth = replaceW
+                  child.imageNaturalHeight = replaceH
+                  this.imageNaturalSizes.set(replaceUrl, [replaceW, replaceH])
+                }
+              }
+            }
             this.list = [...this.list]
           }).catch((e: Error) => {
             console.error('Heading imageReplace failed: ' + (e instanceof Error ? e.stack : String(e)))
@@ -1814,7 +1848,8 @@ export struct MarkdownHeading {
   private loadLatexImage(item: NodeView): Promise<void> {
     const capturedNodeText: string = item.nodeText
     const strLatexMath: string = this.latexStrCallback(capturedNodeText)
-    const textSize: number = vp2px(this.theme.latexMathTheme.latexMathTextSize)
+    // 行内latex位图textSize用fp2px：与仓颉行内口径及ArkTS块级口径统一（同MarkdownParagraph行内latex）
+    const textSize: number = fp2px(this.theme.latexMathTheme.latexMathTextSize)
     const textColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathTextColor, getContext(this).resourceManager)
     const bgColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathBackgroundColor, getContext(this).resourceManager)
     const colorFormat: LatexMathColorFormat = this.theme.latexMathTheme.latexMathColorFormat === 0

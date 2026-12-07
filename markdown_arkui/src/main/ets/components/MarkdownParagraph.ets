@@ -1812,7 +1812,9 @@ export struct MarkdownParagraph {
   private loadLatexImage(item: NodeView): Promise<void> {
     const capturedNodeText: string = item.nodeText
     const strLatexMath: string = this.latexStrCallback(capturedNodeText)
-    const textSize: number = vp2px(this.theme.latexMathTheme.latexMathTextSize)
+    // 行内latex位图textSize用fp2px：与仓颉行内口径及ArkTS块级口径（MarkdownLatexMathBlock）统一，
+    // 系统字体缩放≠1时公式位图随字体缩放，避免vp2px口径下位图与文字比例不一致
+    const textSize: number = fp2px(this.theme.latexMathTheme.latexMathTextSize)
     const textColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathTextColor, getContext(this).resourceManager)
     const bgColor: number = resourceColorToNumber(this.theme.latexMathTheme.latexMathBackgroundColor, getContext(this).resourceManager)
     const colorFormat: LatexMathColorFormat = this.theme.latexMathTheme.latexMathColorFormat === 0

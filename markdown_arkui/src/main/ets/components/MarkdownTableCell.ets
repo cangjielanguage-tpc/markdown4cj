@@ -1968,7 +1968,8 @@ export struct MarkdownTableCell {
     try {
       const capturedNodeText: string = item.nodeText
       const strLatexMath: string = this.latexStrCallback(capturedNodeText)
-      const textSize: number = vp2px(this.latexMathTheme.latexMathTextSize)
+      // 行内latex位图textSize用fp2px：与仓颉行内口径及ArkTS块级口径统一（同MarkdownParagraph行内latex）
+      const textSize: number = fp2px(this.latexMathTheme.latexMathTextSize)
       const textColor: number = resourceColorToNumber(this.latexMathTheme.latexMathTextColor, getContext(this).resourceManager)
       const bgColor: number = resourceColorToNumber(this.latexMathTheme.latexMathBackgroundColor, getContext(this).resourceManager)
       const colorFormat: LatexMathColorFormat = this.latexMathTheme.latexMathColorFormat === 0
