@@ -33,11 +33,12 @@ class ImagePage {
     var selectedFileName: String = ""
     var arr: Array<Rune> = Array<Rune>()
     var scroller: Scroller = Scroller()
+    var contentScroller: Scroller = Scroller() // 内容区滚动容器专用，用于增量加载时保持居底
     var loadGeneration: Int64 = 0 // 流式加载世代计数：切换文件时使旧的流式循环失效，防止旧内容追加到新文件内容上
     @State
     var markdownConfiguration: MarkdownConfiguration = MarkdownConfiguration.createEmpty()
     // 插件按配置构建，对齐 ArkUI setPlugin()
-    var markdownPlugin: Markdown = Markdown.builder().build()
+    var markdownPlugin: Markdown = Markdown.builder().usePlugin(NodeIdPlugin.create()).includeSourceSpans(2) /* 增量解析必需：唯一ID标识插件+记录SourceSpan，均须最后添加 */.build()
     @State var cfg_isFull: String = "true"
     @State var cfg_incrementalAnalysis: String = "false"
     @State var cfg_enableParseThrottle: String = "false"
@@ -113,6 +114,8 @@ class ImagePage {
                 .usePlugin(HtmlPlugin.create())
                 .usePlugin(ImageStylePlugin.create())
                 .usePlugin(ImageCollectPlugin.create())
+                .usePlugin(NodeIdPlugin.create()) // 增量解析必需：唯一ID标识插件，须最后添加
+                .includeSourceSpans(2) // 增量解析必需：记录SourceSpan供增量定位脏块，须最后添加
                 .build()
         }
         return Markdown.builder()
@@ -120,20 +123,19 @@ class ImagePage {
             .usePlugin(ImageStylePlugin.create())
             .usePlugin(ImageCollectPlugin.create())
             .usePlugin(ImageTextMixPlugin.create())
+            .usePlugin(NodeIdPlugin.create()) // 增量解析必需：唯一ID标识插件，须最后添加
+            .includeSourceSpans(2) // 增量解析必需：记录SourceSpan供增量定位脏块，须最后添加
             .build()
     }
 
     func imageCallbackCallback(str: String): ?Array<UInt8> {
+        // 对齐ArkUI ImageDetailsPage.setImageReplaceCallback：所有URL无条件返回替换图字节
+        // （原4个写死URL白名单导致其余图片返回None回退原图，表现为"替换只生效一半/图片没有替换"）
         var arr: ?Array<UInt8> = Option<Array<UInt8>>.None
-        if (str == "https://markdown.com.cn/images/philly-magic-garden.jpg" ||
-            str == "https://this-image-does-not-exist.com" || // 错误的网络图片地址也走替换
-            str == "./1111.jpg" ||
-            str == "./11111.jpg") { // rawfile 里不存在的本地图片也走替换
-            let a =  @r(app.media.app_icon)
-            if (let Some(w) <- GlobalContext.getContext()) {
-                var resourceManager = ResourceManager.getResourceManager(w)
-                arr = resourceManager.getMediaContent(a, 0)
-            }
+        let a = @r(app.media.app_icon)
+        if (let Some(w) <- GlobalContext.getContext()) {
+            var resourceManager = ResourceManager.getResourceManager(w)
+            arr = resourceManager.getMediaContent(a, 0)
         }
         return arr
     }
@@ -190,7 +192,7 @@ class ImagePage {
                             total
                         }
                         mdStr += String(arr[i..size])
-                        scroller.scrollEdge(Edge.Bottom)
+                        contentScroller.scrollEdge(Edge.Bottom)
                         if (size >= total) {
                             isInputEnded = true
                         }
@@ -321,7 +323,7 @@ class ImagePage {
             .scrollable(ScrollDirection.Vertical)
             .scrollBar(BarState.Auto)
 
-            Scroll {
+            Scroll(contentScroller) {
                 Column {
 
                     Column {

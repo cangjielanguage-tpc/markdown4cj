@@ -54,6 +54,7 @@ class HeightDefPage {
     @State @Watch[onConfigChanged] var cfg_definitionListDescriptionIndent: String = "8"
     var arr: Array<Rune> = Array<Rune>()
     var scroller: Scroller = Scroller()
+    var contentScroller: Scroller = Scroller() // 内容区滚动容器专用，用于增量加载时保持居底
     var loadGeneration: Int64 = 0 // 流式加载世代计数：切换文件时使旧的流式循环失效，防止旧内容追加到新文件内容上
     @State
     var markdownConfiguration: MarkdownConfiguration = MarkdownConfiguration.createEmpty()
@@ -126,7 +127,7 @@ class HeightDefPage {
                             total
                         }
                         mdStr += String(arr[i..size])
-                        scroller.scrollEdge(Edge.Bottom)
+                        contentScroller.scrollEdge(Edge.Bottom)
                         if (size >= total) {
                             isInputEnded = true
                         }
@@ -214,7 +215,7 @@ class HeightDefPage {
                 .fontColor(0xFF666666)
                 .margin(top: 3.0, left: 5.0)
 
-            Scroll {
+            Scroll(contentScroller) {
                 if (mdStr != "") {
                     Column {
                         MarkdownComponent(

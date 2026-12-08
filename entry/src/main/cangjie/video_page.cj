@@ -2,6 +2,7 @@ package ohos_app_cangjie_entry
 
 import ohos.state_macro_manage.*
 import ohos.hybrid_base.*
+import ohos.hilog.*
 
 @HybridComponentEntry
 @Component
@@ -118,6 +119,7 @@ class VideoPage {
     @State @Watch[onConfigChanged] var cfg_videoDownloadButtonTextLineHeight: String = "22"
     var arr: Array<Rune> = Array<Rune>()
     var scroller: Scroller = Scroller()
+    var contentScroller: Scroller = Scroller() // 内容区滚动容器专用，用于增量加载时保持居底
     var loadGeneration: Int64 = 0 // 流式加载世代计数：切换文件时使旧的流式循环失效，防止旧内容追加到新文件内容上
     @State
     var markdownConfiguration: MarkdownConfiguration = MarkdownConfiguration.createEmpty()
@@ -138,6 +140,7 @@ class VideoPage {
         .usePlugin(TocPlugin.create())
         .usePlugin(ImageCollectPlugin.create())
         .usePlugin(NodeIdPlugin.create())
+        .includeSourceSpans(2) // 增量解析必需：记录SourceSpan供增量定位脏块，须最后添加
         .build()
     // 高度估算专用插件链：配置与渲染插件链一致，nodeId按内容哈希计算，与渲染结果一致
     // 主线程高度解析与worker渲染解析使用不同实例，避免并发共享插件内部状态导致解析树损坏闪退
@@ -164,7 +167,14 @@ class VideoPage {
 
     protected override func aboutToAppear(): Unit {
         markdownConfiguration.setMarkdownTheme(MarkdownTheme.createDefault())
+        markdownConfiguration.setVideoImageCallback(videoImageCallback) // 视频占位图和宽高比和视频时长的回调
         updateConfig()
+    }
+
+    // 视频的图片替换回调：图片url、宽高比、视频时长（对齐ArkUI VideoDetailsPage）
+    func videoImageCallback(url: String, coverCallback: (String, Float64, Int64) -> Unit): Unit {
+        Hilog.error(1, "1", "---url:${url}")
+        coverCallback("https://markdown.com.cn/images/philly-magic-garden.jpg", 16.0 / 9.0, 200)
     }
 
     func onConfigChanged(): Unit {
@@ -218,7 +228,7 @@ class VideoPage {
                             total
                         }
                         mdStr += String(arr[i..size])
-                        scroller.scrollEdge(Edge.Bottom)
+                        contentScroller.scrollEdge(Edge.Bottom)
                         if (size >= total) {
                             isInputEnded = true
                         }
@@ -385,7 +395,7 @@ class VideoPage {
             .scrollable(ScrollDirection.Vertical)
             .scrollBar(BarState.Auto)
 
-            Scroll {
+            Scroll(contentScroller) {
                 Column {
 
                     Column {

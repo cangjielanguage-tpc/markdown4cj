@@ -43,6 +43,7 @@ class HighlightParagraphPage {
     @State @Watch[onConfigChanged] var cfg_isDark: String = "false"
     var arr: Array<Rune> = Array<Rune>()
     var scroller: Scroller = Scroller()
+    var contentScroller: Scroller = Scroller() // 内容区滚动容器专用，用于增量加载时保持居底
     var loadGeneration: Int64 = 0 // 流式加载世代计数：切换文件时使旧的流式循环失效，防止旧内容追加到新文件内容上
     @State
     var markdownConfiguration: MarkdownConfiguration = MarkdownConfiguration.createEmpty()
@@ -63,6 +64,7 @@ class HighlightParagraphPage {
         .usePlugin(TocPlugin.create())
         .usePlugin(ImageCollectPlugin.create())
         .usePlugin(NodeIdPlugin.create())
+        .includeSourceSpans(2) // 增量解析必需：记录SourceSpan供增量定位脏块，须最后添加
         .build()
     var markdownHighlightParagraph: MarkdownHighlightParagraph = MarkdownHighlightParagraph.create()
     var allParagraphNodeHashList: ArrayList<String> = ArrayList<String>() // 存放所有段落的nodehash
@@ -123,7 +125,7 @@ class HighlightParagraphPage {
                             total
                         }
                         mdStr += String(arr[i..size])
-                        scroller.scrollEdge(Edge.Bottom)
+                        contentScroller.scrollEdge(Edge.Bottom)
                         if (size >= total) {
                             isInputEnded = true
                         }
@@ -182,7 +184,7 @@ class HighlightParagraphPage {
             .width(100.percent)
             .backgroundColor(0xFFEAEAEA)
 
-            Scroll {
+            Scroll(contentScroller) {
                 Column {
                     Column {
                         Row {

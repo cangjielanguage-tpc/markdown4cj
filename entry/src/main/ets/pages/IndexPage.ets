@@ -631,6 +631,319 @@ struct IndexPage {
               .fontSize(16)
               .onClick(() => router.pushUrl({ url: 'pages/HeightDefPage' }))
           }
+
+          ListItem() {
+            Button("47-1、视频对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/VideoComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-2、有序列表对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/OrderedListComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-3、链接图片化对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LinkComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-4、行内图片对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ImageInLineComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-5、Banner对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/BannerComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-6、HTML对比(不加载HtmlPlugin)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/HTMLComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-7、围栏代码无高亮对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/CodeBlockFencedNotSyntaxHighlightComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-8、ImageTheme自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ImageThemeCustomSelfComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-9、ImageTheme自定义对比-本地相对路径(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ImageThemeCustomSelfImage06ComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-10、链接图片主题自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LinkThemeCustomComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-11、链接默认主题对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LinkThemeDefaultComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-12、有序列表TaskList对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/OrderedListTaskListComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-13、数学公式主题自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LatexMathComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-14、图片网络图默认主题对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ImageStyleNetComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-15、ImageTheme自定义对比-全属性生效(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ImageThemeCustomAllComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-16、脚注主题自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/FootnoteThemeCustomAllComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-17、BlockQuote主题自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/BlockQuoteThemeCustomSelfComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-18、表格默认主题对比(MarkdownTheme_default)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/TableDefaultComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-19、段落主题自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ParagraphThemeCustomAllComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-20、视频默认主题对比(MarkdownTheme_default)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/VideoDefaultComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-21、表格主题自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/TableThemeCustomComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-22、图片对比-不加载ImageCollectPlugin(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/NotLoadImageCollectComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-23、有序列表主题自定义对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/OrderedListThemeCustomComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-24、ImageTheme自定义对比-全属性生效-本地相对路径(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ImageThemeCustomAllImage06ComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-25、视频VideoTheme默认对比(VideoTheme_default)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/VideoThemeDefaultComparePage' }))
+          }
+
+          ListItem() {
+            Button("47-26、表格主题自定义对比-混合表格(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/TableThemeCustom08ComparePage' }))
+          }
+
         }
         .alignListItem(ListItemAlign.Center)
       }

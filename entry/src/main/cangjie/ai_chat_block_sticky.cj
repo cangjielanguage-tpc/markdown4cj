@@ -44,6 +44,7 @@ class AIChatBlockSticky {
         .usePlugin(TocPlugin.create())
         .usePlugin(ImageCollectPlugin.create())
         .usePlugin(NodeIdPlugin.create())
+        .includeSourceSpans(2) // 增量解析必需：记录SourceSpan供增量定位脏块，须最后添加
         .build()
 
     protected override func aboutToAppear(): Unit {

@@ -39,6 +39,7 @@ class LineBreakPage {
     @State @Watch[onConfigChanged] var cfg_openGestureSwipe: String = "false"
     var arr: Array<Rune> = Array<Rune>()
     var scroller: Scroller = Scroller()
+    var contentScroller: Scroller = Scroller() // 内容区滚动容器专用，用于增量加载时保持居底
     var loadGeneration: Int64 = 0 // 流式加载世代计数：切换文件时使旧的流式循环失效，防止旧内容追加到新文件内容上
     @State
     var markdownConfiguration: MarkdownConfiguration = MarkdownConfiguration.createEmpty()
@@ -59,6 +60,7 @@ class LineBreakPage {
         .usePlugin(TocPlugin.create())
         .usePlugin(ImageCollectPlugin.create())
         .usePlugin(NodeIdPlugin.create())
+        .includeSourceSpans(2) // 增量解析必需：记录SourceSpan供增量定位脏块，须最后添加
         .build()
     // 高度估算专用插件链：配置与渲染插件链一致，nodeId按内容哈希计算，与渲染结果一致
     // 主线程高度解析与worker渲染解析使用不同实例，避免并发共享插件内部状态导致解析树损坏闪退
@@ -139,7 +141,7 @@ class LineBreakPage {
                             total
                         }
                         mdStr += String(arr[i..size])
-                        scroller.scrollEdge(Edge.Bottom)
+                        contentScroller.scrollEdge(Edge.Bottom)
                         if (size >= total) {
                             isInputEnded = true
                         }
@@ -203,7 +205,7 @@ class LineBreakPage {
             .scrollable(ScrollDirection.Vertical)
             .scrollBar(BarState.Auto)
 
-            Scroll {
+            Scroll(contentScroller) {
                 Column {
 
                     Column {
