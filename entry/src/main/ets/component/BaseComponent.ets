@@ -36,36 +36,30 @@ export function itemListComponentParams(text: string, backGroupColor: number, ro
 
 @Builder
 export function titleComponent(title: string, titleColor: number, isBack: boolean, safeTop: number) {
-  Column() {
-    Text("")
-      .height(safeTop)// 高度
-      .width("100%") // 宽度
-    Row() {
-      if (isBack) {
-        Image($r("app.media.return_icon"))
-          .width(20)// 高度
-          .height(20)// 宽度
-          .margin({ right: 20, left: 20 })// 外边距
-          .objectFit(ImageFit.Cover)// 设置图片的缩放类型
-          .onClick(e => {
-            router.back()
-          })
-      }
-      Text(title)
-        .height(40)// 高度
-        .layoutWeight(1)// 宽度
-        .fontColor(0xFFFFFFFF)// 文本颜色
-        .align(Alignment.Center)// 设置容器元素绘制区域内的子元素的对齐方式
-        .textAlign(TextAlign.Center)// 设置文本段落在水平方向的对齐方式
-        .fontSize(16) // 字体大小
-      if (isBack) {
-        Text("")
-          .width(20)// 高度
-          .height(20)// 宽度
-          .margin({ right: 20, left: 20 }) // 外边距
-      }
+  // 对齐仓颉宿主页标题栏（height(44+safeTop)+padding top safeTop，字号18，返回箭头"‹" fontSize24，边距15）
+  Row() {
+    if (isBack) {
+      Text("‹")
+        .fontSize(24)// 字体大小
+        .fontColor(Color.White)// 文本颜色
+        .margin({ left: 15, right: 15 })// 外边距
+        .onClick(() => {
+          router.back()
+        })
+    }
+    Text(title)
+      .fontSize(18)// 字体大小
+      .fontColor(Color.White)// 文本颜色
+      .layoutWeight(1)// 宽度
+      .textAlign(TextAlign.Center)// 设置文本段落在水平方向的对齐方式
+    if (isBack) {
+      Text("")
+        .width(24)// 宽度
+        .margin({ left: 15, right: 15 })// 外边距
     }
   }
+  .height(44 + safeTop)// 高度：44标题行+状态栏安全高度
+  .padding({ top: safeTop }) // 状态栏占位
   // 背景颜色
   .backgroundColor(titleColor)
 }

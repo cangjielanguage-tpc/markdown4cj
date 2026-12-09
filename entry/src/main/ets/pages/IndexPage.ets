@@ -363,6 +363,214 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
+              "41、视频对比(写死配置)",
+              0xFFFF9800,
+              "pages/VideoComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "42、有序列表对比(写死配置)",
+              0xFFFF9800,
+              "pages/OrderedListComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "43、链接图片化对比(写死配置)",
+              0xFFFF9800,
+              "pages/LinkComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "44、行内图片对比(写死配置)",
+              0xFFFF9800,
+              "pages/ImageInLineComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "45、Banner对比(写死配置)",
+              0xFFFF9800,
+              "pages/BannerComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "46、HTML对比(不加载HtmlPlugin)",
+              0xFFFF9800,
+              "pages/HTMLComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "47、围栏代码无高亮对比(写死配置)",
+              0xFFFF9800,
+              "pages/CodeBlockFencedNotSyntaxHighlightComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "48、ImageTheme自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/ImageThemeCustomSelfComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "49、ImageTheme自定义对比-本地相对路径(写死配置)",
+              0xFFFF9800,
+              "pages/ImageThemeCustomSelfImage06ComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "50、链接图片主题自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/LinkThemeCustomComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "51、链接默认主题对比(写死配置)",
+              0xFFFF9800,
+              "pages/LinkThemeDefaultComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "52、有序列表TaskList对比(写死配置)",
+              0xFFFF9800,
+              "pages/OrderedListTaskListComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "53、数学公式主题自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/LatexMathComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "54、图片网络图默认主题对比(写死配置)",
+              0xFFFF9800,
+              "pages/ImageStyleNetComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "55、ImageTheme自定义对比-全属性生效(写死配置)",
+              0xFFFF9800,
+              "pages/ImageThemeCustomAllComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "56、脚注主题自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/FootnoteThemeCustomAllComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "57、BlockQuote主题自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/BlockQuoteThemeCustomSelfComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "58、表格默认主题对比(MarkdownTheme_default)",
+              0xFFFF9800,
+              "pages/TableDefaultComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "59、段落主题自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/ParagraphThemeCustomAllComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "60、视频默认主题对比(MarkdownTheme_default)",
+              0xFFFF9800,
+              "pages/VideoDefaultComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "61、表格主题自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/TableThemeCustomComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "62、图片对比-不加载ImageCollectPlugin(写死配置)",
+              0xFFFF9800,
+              "pages/NotLoadImageCollectComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "63、有序列表主题自定义对比(写死配置)",
+              0xFFFF9800,
+              "pages/OrderedListThemeCustomComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "64、ImageTheme自定义对比-全属性生效-本地相对路径(写死配置)",
+              0xFFFF9800,
+              "pages/ImageThemeCustomAllImage06ComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "65、视频VideoTheme默认对比(VideoTheme_default)",
+              0xFFFF9800,
+              "pages/VideoThemeDefaultComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "66、表格主题自定义对比-混合表格(写死配置)",
+              0xFFFF9800,
+              "pages/TableThemeCustom08ComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
               "【已废弃接口】",
               0xFFFF0000,
               "pages/deprecated/DeprecatedIndexPage"
