@@ -1176,9 +1176,9 @@ function strictParseFloat(str: string): number | undefined {
 
 /**
  * 图片样式宽度换算为px（对齐仓颉 widthHeightLength2FloatPx）
- * 百分比优先换算：对齐仓颉 LengthType.percent 载荷为原始百分数值（50即50），
- * 公式 componentWidthPx * w（不除100），超宽由 imageWidthAndHeight 钳制到控件宽，
- * 净效果与仓颉一致：1~100%均撑满控件宽；其次vp值转px
+ * 百分比优先换算：仓颉 Length.percent 载荷为分数（50%→0.5），
+ * 公式 componentWidthPx * (pct/100)，真实百分比宽度生效；
+ * 其次vp值转px
  *
  * @param item 节点数据
  * @param componentWidthPx 控件宽度（px）
@@ -1186,7 +1186,10 @@ function strictParseFloat(str: string): number | undefined {
  */
 export function imageStyleWidthPx(item: NodeView, componentWidthPx: number): number | undefined {
   if (item.imageStyleWidthPercent !== undefined) {
-    return componentWidthPx * item.imageStyleWidthPercent
+    // 对齐仓颉 Length.percent 载荷为分数（50%→0.5）：宽度 = 控件宽 × pct/100，真实百分比生效
+    // （此前误按原始数值相乘（50即50倍），>1%即溢出被imageWidthAndHeight钳成满宽，
+    // 导致行内图片50%与100%无法区分、且与仓颉渲染不一致）
+    return componentWidthPx * (item.imageStyleWidthPercent / 100)
   }
   if (item.imageStyleWidth !== undefined) {
     return vp2px(item.imageStyleWidth)
@@ -1196,8 +1199,8 @@ export function imageStyleWidthPx(item: NodeView, componentWidthPx: number): num
 
 /**
  * 图片样式高度换算为px（对齐仓颉 widthHeightLength2FloatPx）
- * 注意：对齐仓颉 LengthType.percent，高度百分比也按控件宽度换算（非父容器高度），
- * 且同为原始百分数值乘法（不除100，见imageStyleWidthPx说明）
+ * 注意：高度百分比也按控件宽度换算（非父容器高度），
+ * 且同为真实百分比乘法（pct/100，见imageStyleWidthPx说明）
  *
  * @param item 节点数据
  * @param componentWidthPx 控件宽度（px）
@@ -1205,7 +1208,8 @@ export function imageStyleWidthPx(item: NodeView, componentWidthPx: number): num
  */
 export function imageStyleHeightPx(item: NodeView, componentWidthPx: number): number | undefined {
   if (item.imageStyleHeightPercent !== undefined) {
-    return componentWidthPx * item.imageStyleHeightPercent
+    // 对齐仓颉 Length.percent 载荷为分数（50%→0.5）：高度 = 控件宽 × pct/100，真实百分比生效
+    return componentWidthPx * (item.imageStyleHeightPercent / 100)
   }
   if (item.imageStyleHeight !== undefined) {
     return vp2px(item.imageStyleHeight)
