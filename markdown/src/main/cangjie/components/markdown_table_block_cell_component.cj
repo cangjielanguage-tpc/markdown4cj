@@ -130,11 +130,18 @@ class MarkdownTableBlockCellComponent {
     /**
      * 曝光评估：直接使用 onVisibleAreaChange 缓存的 lastVisibleRatio 判定可见性
      * ratio 已考虑所有祖先裁剪（Scroll/List/屏幕），无需手动用 componentUtils 求交
+     * 阈值语义对齐 ArkUI：threshold<=0 或 NaN → 单元格露出任意像素（ratio>0）即报；
+     * >0 → 可见比例达到阈值才报（仓颉侧为段落级判定，见 MarkdownLinkExposureRegistry 注释）
      */
     func evaluateExposure(): Unit {
         let ratio = lastVisibleRatio
         let threshold = MarkdownLinkExposureRegistry.getExposureThreshold()
-        let isVisible = ratio > 0.0 && ratio >= threshold
+        // NaN 不可落入 >= 分支（恒 false 会使曝光彻底失效），需与 threshold<=0 一起显式拦截
+        let isVisible = if (threshold <= 0.0 || threshold.isNaN()) {
+            ratio > 0.0
+        } else {
+            ratio > 0.0 && ratio >= threshold
+        }
         if (isVisible && !tableBlockCellExposureVisible) {
             tableBlockCellExposureVisible = true
             MarkdownLinkExposureRegistry.register(tableBlockCellNodeView.nodeHash, tableBlockCellExposureUrls)

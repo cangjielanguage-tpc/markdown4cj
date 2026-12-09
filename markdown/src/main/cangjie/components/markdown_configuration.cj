@@ -331,12 +331,17 @@ public class MarkdownConfiguration {
 
     /**
      * 设置曝光可见阈值
-     * 阈值范围 [0, 1]：>1 按 1 处理（完全可见才报），<0 按 0 处理（漏出即报）
+     * 阈值范围 [0, 1]：>1 按 1 处理（完全可见才报），<0 按 0 处理（漏出即报），NaN 忽略（保持原值）
      *
      * @param threshold 0~1，链接与可见区交集面积 / 链接面积 ≥ 此值才算可见。0=漏出任意像素即可见
      * @return MarkdownConfiguration MarkdownConfiguration对象
      */
     public func setExposureThreshold(threshold: Float64): MarkdownConfiguration {
+        // NaN 直接忽略（保持原值）：NaN 与任何数值比较均为 false，会穿透下方 [0,1] 收敛逻辑被存入，
+        // 导致曝光判定 `ratio >= NaN` 恒 false、曝光彻底失效（对齐 ArkUI setExposureThreshold 语义）
+        if (threshold.isNaN()) {
+            return this
+        }
         var t = threshold
         if (t > 1.0) {
             t = 1.0

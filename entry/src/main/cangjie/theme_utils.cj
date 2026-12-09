@@ -1,5 +1,7 @@
 ﻿package ohos_app_cangjie_entry
 
+import std.convert.*
+
 
 func parseColor(s: String): Color {
     match (s) {
@@ -29,49 +31,12 @@ func parseColor(s: String): Color {
 }
 
 func parseFloat64(s: String): Float64 {
-    match (s) {
-        case "0" => 0.0
-        case "0.5" => 0.5
-        case "1" => 1.0
-        case "2" => 2.0
-        case "3" => 3.0
-        case "4" => 4.0
-        case "5" => 5.0
-        case "6" => 6.0
-        case "8" => 8.0
-        case "10" => 10.0
-        case "11" => 11.0
-        case "12" => 12.0
-        case "13" => 13.0
-        case "14" => 14.0
-        case "15" => 15.0
-        case "16" => 16.0
-        case "17" => 17.0
-        case "18" => 18.0
-        case "20" => 20.0
-        case "21" => 21.0
-        case "22" => 22.0
-        case "24" => 24.0
-        case "25" => 25.0
-        case "30" => 30.0
-        case "32" => 32.0
-        case "36" => 36.0
-        case "40" => 40.0
-        case "44" => 44.0
-        case "50" => 50.0
-        case "60" => 60.0
-        case "80" => 80.0
-        case "84" => 84.0
-        case "100" => 100.0
-        case "144" => 144.0
-        case "150" => 150.0
-        case "296" => 296.0
-        case "300" => 300.0
-        case "500" => 500.0
-        case "-6" => -6.0
-        case "-4" => -4.0
-        case "-2" => -2.0
-        case _ => 0.0
+    // 通用十进制解析（std.convert.Float64.tryParse）：兼容小数与负数
+    // （如曝光阈值 "0.3"/"0.8"/"1.0"/"-0.5"），非法输入兜底 0.0（保持原兜底行为）；
+    // 替代原固定白名单 match——白名单漏档位时会静默退化为 0.0，导致配置项表现为错误档位
+    match (Float64.tryParse(s)) {
+        case Some(v) => v
+        case None => 0.0
     }
 }
 
