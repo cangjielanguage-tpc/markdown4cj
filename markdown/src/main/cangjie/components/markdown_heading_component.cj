@@ -44,9 +44,14 @@ class MarkdownHeadingComponent {
     var viewportReady: Bool = false // onAreaChange是否触发过
     var isAlive: Bool = true // 组件是否存活
     var lastVisibleRatio: Float64 = 0.0 // onVisibleAreaChange 最近一次回调的可见比例（0=完全不可见，1=完全可见，已考虑所有祖先裁剪）
+    // Registry owner身份（aboutToAppear时分配）：标题节点在同类型同位置场景下
+    // 会随父结构切换跨组件重建且nodeHash不变，注册/注销携带同一owner身份，
+    // 使旧组件销毁时的注销不会误删新组件已覆盖注册的回调（与Paragraph组件同款防御）
+    var registryOwnerId: Int64 = 0
 
     protected override func aboutToAppear(): Unit {
-        MarkdownRefreshRegistry.register(headingNodeView.nodeHash, refreshHeadingData)
+        registryOwnerId = MarkdownRefreshRegistry.allocateOwner()
+        MarkdownRefreshRegistry.register(headingNodeView.nodeHash, registryOwnerId, refreshHeadingData)
         refreshHeadingData(headingNodeView)
         // 标题Text的唯一id
         headingId = "md-exp-${headingNodeView.nodeHash}"
@@ -54,8 +59,8 @@ class MarkdownHeadingComponent {
         if (isExposureEnabled()) {
             headingExposureUrls = MarkdownLinkExposureRegistry.extractHttpLinks(headingNodeView)
         }
-        // 段落高亮注册
-        MarkdownHighlightRegistry.register(headingNodeView.nodeHash, { color: ?Color =>
+        // 段落高亮注册（带owner：见registryOwnerId注释，防同hash跨重建竞争误删）
+        MarkdownHighlightRegistry.register(headingNodeView.nodeHash, registryOwnerId, { color: ?Color =>
             if (let Some(c) <- color) {
                 headingHighlightColor = c
                 hasHeadingHighlight = true
@@ -69,12 +74,12 @@ class MarkdownHeadingComponent {
         isAlive = false
         // 释放span异步资源（链接图标/行内图片/行内公式的PixelMap）
         releaseSpanListPixelMaps(headingNodeViewList)
-        MarkdownRefreshRegistry.unregister(headingNodeView.nodeHash)
+        MarkdownRefreshRegistry.unregister(headingNodeView.nodeHash, registryOwnerId)
         if (headingExposureVisible) {
             MarkdownLinkExposureRegistry.unregister(headingNodeView.nodeHash)
             headingExposureVisible = false
         }
-        MarkdownHighlightRegistry.unregister(headingNodeView.nodeHash)
+        MarkdownHighlightRegistry.unregister(headingNodeView.nodeHash, registryOwnerId)
     }
 
     /**

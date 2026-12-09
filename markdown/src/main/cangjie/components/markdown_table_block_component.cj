@@ -26,8 +26,10 @@ class MarkdownTableBlockComponent {
     var cellWidthTracker: CellWidthTracker = CellWidthTracker() // 列宽跟踪器（非@Observed，onAreaChange只写不触发重渲染）
     @Provide["tableColumnWidths"]
     var columnWidths: Array<Float64> = Array<Float64>(0, repeat: 0.0) // 列宽快照（@Provide让TableCell通过@Consume直接读取）
-    @State
-    var tableBlockCellSize: Int64 = 0 // 表格总共有几列
+    @Provide["tableBlockCellSize"]
+    var tableBlockCellSize: Int64 = 0 // 表格总共有几列（@Provide：Cell经@Consume实时读取，增量加列后边框列判断即时同步）
+    @Provide["tableBlockRowSize"]
+    var tableBlockRowSizeLive: Int64 = 0 // 表格总行数实时值（@Provide：Cell经@Consume实时读取，增量加行后原最后一行底边框能正确绘制）
     @State
     var tableBlockBodyRows: ObservedArrayList<NodeView> = ObservedArrayList<NodeView>() // 表格body行数据（ForEach用）
     @State
@@ -202,7 +204,6 @@ class MarkdownTableBlockComponent {
                     blockMarginTopNum = tableBlockMarkdownConfiguration.markdownTheme.globalTheme.blockMarginTop
                     tableY = new.position.y
                     tableHeight = new.height
-                    println("[STICKY-TABLE-AREA] idx=${tableBlockListItemIndex} position.y=${new.position.y} height=${new.height}")
                     onTableAreaChanged()
             })
         } else {
@@ -294,6 +295,7 @@ class MarkdownTableBlockComponent {
         if (refreshNodeViewSize == 0) {
             tableBlockBodyRows.clear()
             tableBlockCellSize = 0
+            tableBlockRowSizeLive = 0
             cellWidthTracker.resize(0)
             columnWidths = Array<Float64>(0, repeat: 0.0)
             oldStickyRowCount = 0
@@ -309,6 +311,11 @@ class MarkdownTableBlockComponent {
             tableBlockCellSize = cellSize
             cellWidthTracker.resize(cellSize)
         }
+        // 同步总行数实时值（@Provide下游Cell边框依赖：增量加行后原最后一行bottomWidths按新行数画边框）；
+        // 变化时才重赋，避免每次增量同值赋值触发下游Cell重渲染
+        if (tableBlockRowSizeLive != refreshNodeViewSize) {
+            tableBlockRowSizeLive = refreshNodeViewSize
+        }
         // evenWidth缩小（容器变窄或列数增加）时才reset，避免每次增量更新都重置导致图片闪屏
         let evenWidth = if (tableBlockCellSize > 0 && tableBlockComponentWidth > 0.0) {
             tableBlockComponentWidth / Float64(tableBlockCellSize)
@@ -319,7 +326,14 @@ class MarkdownTableBlockComponent {
             cellWidthTracker.saveFallbackAndClear()
         }
         if (tableBlockMarkdownConfiguration.markdownTheme.tableTheme.tableStickyHeader && useOffsetSticky) {
-            tableBlockHeaderNodeView = refreshNodeViewChildren[0]
+            // 吸顶header行不在body数据源内（updateBodyRows从1开始），无人触达其Row组件；
+            // nodeHash不变仅contentHash变化（行内容流式变化）时，须手动经注册表触达header行刷新
+            let headerNode = refreshNodeViewChildren[0]
+            if (tableBlockHeaderNodeView.nodeHash == headerNode.nodeHash
+                && tableBlockHeaderNodeView.contentHash != headerNode.contentHash) {
+                MarkdownRefreshRegistry.refresh(headerNode.nodeHash, headerNode)
+            }
+            tableBlockHeaderNodeView = headerNode
             let newRowCount = refreshNodeViewSize
             if (newRowCount < oldStickyRowCount) {
                 for (i in newRowCount..oldStickyRowCount) {
@@ -357,6 +371,11 @@ class MarkdownTableBlockComponent {
                 // 图片节点：同URL时保留旧节点的尺寸缓存（对齐ArkUI oldImageSizes保留逻辑）
                 carryOverImageSizeCache(oldNode, newNode)
                 tableBlockBodyRows[i] = newNode
+                if (oldNode.nodeHash == newNode.nodeHash) {
+                    // nodeHash不变（仅contentHash变化）：body ForEach key仅含nodeHash，
+                    // ObservedArrayList元素替换不会重建item，须经注册表触达Row组件就地刷新
+                    MarkdownRefreshRegistry.refresh(oldNode.nodeHash, newNode)
+                }
             }
         }
         if (newLen > oldLen) {
@@ -498,10 +517,6 @@ class MarkdownTableBlockComponent {
             stickyOffset = upperBound
         } else {
             stickyOffset = offset
-        }
-        // [DEBUG] 吸顶调试日志（吸顶激活时输出，便于定位间隙来源）
-        if (stickyOffset > 0.0) {
-            println("[STICKY-DEBUG] idx=${tableBlockListItemIndex} scrollY=${scrollY} itemY=${itemY} listScrollY=${listScrollY} tableY(position.y)=${tableY} blockMarginTop=${blockMarginTopNum} tableBorderTop=${tableBorderTopNum} tablePaddingTop=${tablePaddingTopNum} tableYTotal=${tableYTotal} offset=${offset} upperBound=${upperBound} stickyOffset=${stickyOffset} tableHeight=${tableHeight} stickyContentHeight=${stickyContentHeight}")
         }
     }
 }

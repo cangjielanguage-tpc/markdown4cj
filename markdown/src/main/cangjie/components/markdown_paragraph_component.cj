@@ -63,9 +63,14 @@ class MarkdownParagraphComponent {
     var viewportReady: Bool = false // onAreaChange是否触发过（尺寸已就绪）
     var isAlive: Bool = true // 组件是否存活
     var lastVisibleRatio: Float64 = 0.0 // onVisibleAreaChange 最近一次回调的可见比例（0=完全不可见，1=完全可见，已考虑所有祖先裁剪）
+    // Registry owner身份（aboutToAppear时分配）：段落节点在同类型同位置场景下
+    // 会随父结构切换（如ListItem→TaskListItem）跨组件重建且nodeHash不变，
+    // 注册/注销携带同一owner身份，使旧组件销毁时的注销不会误删新组件已覆盖注册的回调
+    var registryOwnerId: Int64 = 0
 
     protected override func aboutToAppear(): Unit {
-        MarkdownRefreshRegistry.register(paragraphNodeView.nodeHash, refreshParagraphData)
+        registryOwnerId = MarkdownRefreshRegistry.allocateOwner()
+        MarkdownRefreshRegistry.register(paragraphNodeView.nodeHash, registryOwnerId, refreshParagraphData)
         refreshParagraphData(paragraphNodeView)
         // 段落Text的唯一id：用nodeHash保证流式复用同一节点时id稳定
         paragraphId = "md-exp-${paragraphNodeView.nodeHash}"
@@ -74,8 +79,8 @@ class MarkdownParagraphComponent {
         if (isExposureEnabled()) {
             paragraphExposureUrls = MarkdownLinkExposureRegistry.extractHttpLinks(paragraphNodeView)
         }
-        // 段落高亮注册
-        MarkdownHighlightRegistry.register(paragraphNodeView.nodeHash, { color: ?Color =>
+        // 段落高亮注册（带owner：见registryOwnerId注释，防同hash跨重建竞争误删）
+        MarkdownHighlightRegistry.register(paragraphNodeView.nodeHash, registryOwnerId, { color: ?Color =>
             if (let Some(c) <- color) {
                 paragraphHighlightColor = c
                 hasParagraphHighlight = true
@@ -89,13 +94,13 @@ class MarkdownParagraphComponent {
         isAlive = false
         // 释放span异步资源（链接图标/行内图片/行内公式的PixelMap）
         releaseSpanListPixelMaps(paragraphNodeViewList)
-        MarkdownRefreshRegistry.unregister(paragraphNodeView.nodeHash)
+        MarkdownRefreshRegistry.unregister(paragraphNodeView.nodeHash, registryOwnerId)
         // 组件销毁时若仍处于可见状态，补 unregister 保证显示/消失成对
         if (paragraphExposureVisible) {
             MarkdownLinkExposureRegistry.unregister(paragraphNodeView.nodeHash)
             paragraphExposureVisible = false
         }
-        MarkdownHighlightRegistry.unregister(paragraphNodeView.nodeHash)
+        MarkdownHighlightRegistry.unregister(paragraphNodeView.nodeHash, registryOwnerId)
         // 组件销毁时清理选区菜单隐藏定时器
         if (paragraphSelectionMenuTimer.isSome()) {
             paragraphSelectionMenuTimer.getOrThrow().cancel()

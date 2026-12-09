@@ -177,6 +177,7 @@ internal import ohos.state_manage.ObservedArrayList
 internal import ohos.state_manage.ObservedComplexAbstract
 internal import ohos.state_manage.ViewStackProcessor
 internal import ohos.state_manage.SubscriberManager
+internal import ohos.hilog.*
 
 // 互操作
 internal import ohos.ark_interop_helper.*

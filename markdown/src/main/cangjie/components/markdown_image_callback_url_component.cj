@@ -55,12 +55,14 @@ public class MarkdownImageCallbackUrlComponent {
     @State
     var urlCallbackReplaceImageType: Int64 = 0 // 解析加载 0：开始解析。1：解析成功完成。2：解析失败
     var urlCallbackReplaceFut: ?Future<Unit> = Option<Future<Unit>>.None // 替换子线程
+    var isAlive: Bool = false // 组件是否存活（销毁后在途解码回调不再回写，防位图泄漏）
     @State
     var urlCallbackComponentImageWidth: Float64 = 0.0 // 图片最大宽度 - 单位px
     @State
     var urlCallbackHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
 
     protected override func aboutToAppear(): Unit {
+        isAlive = true
         // 注册就地刷新（对齐ArkUI @Watch refreshData）：contentHash变化（nodeHash不变）时
         // 由MarkdownRefreshRegistry回调本组件应用新样式，避免组件实例复用时旧样式残留
         MarkdownRefreshRegistry.register(urlCallbackImageNode.nodeHash, refreshUrlCallbackImageData)
@@ -69,6 +71,7 @@ public class MarkdownImageCallbackUrlComponent {
     }
 
     protected override func aboutToDisappear(): Unit {
+        isAlive = false
         MarkdownRefreshRegistry.unregister(urlCallbackImageNode.nodeHash)
         // 清除缓存数据
         urlCallbackReplaceImagePixelMap?.Release()
@@ -289,8 +292,15 @@ public class MarkdownImageCallbackUrlComponent {
     func imageCallbackPixelmap() {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             imagePixelMap, imageResWidth, imageResHeight => launch {
+                if (!isAlive) {
+                    // 组件已销毁：释放刚解码的替换位图，防止死组件回写泄漏（对齐块级rawfile版守卫）
+                    imagePixelMap?.Release()
+                    return
+                }
                 if (imagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
-                    // 对齐ArkUI：替换图解码成功即显示（不因最终宽高未算出而丢弃替换图回退URL）
+                    // 对齐ArkUI：替换图解码成功即显示（不因最终宽高未算出而丢弃替换图回退URL）。
+                    // 先换新图再释放旧图：保证重渲染帧不会引用已释放的旧位图（对齐块级rawfile版写法）
+                    let oldReplacePixelMap = this.urlCallbackReplaceImagePixelMap
                     this.urlCallbackReplaceImagePixelMap = imagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(urlCallbackComponentWidth.vp)().value,
@@ -313,9 +323,12 @@ public class MarkdownImageCallbackUrlComponent {
                         cacheImageSizeToNode(urlCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
                     }
                     urlCallbackReplaceImageType = 1
+                    // 旧位图已不再被渲染引用，此处统一释放（正常生命周期旧值恒为None，防御复用路径变化引入泄漏）
+                    oldReplacePixelMap?.Release()
                 } else {
                     // 替换数据缺失/解码失败：置失败标记回退URL（对齐ArkUI replaceFailed回退分支，
-                    // 避免type停留0永久停留占位图不回退）
+                    // 避免type停留0永久停留占位图不回退）。位图非None时释放，防丢弃泄漏
+                    imagePixelMap?.Release()
                     urlCallbackReplaceImageType = 2
                 }
             }

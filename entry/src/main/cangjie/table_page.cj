@@ -192,13 +192,14 @@ class TablePage {
         let incremental = parseBool(cfg_incrementalAnalysis)
         incrementalAnalysis = incremental
         arr = fullContent.toRuneArray()
-        isInputEnded = isFull
         // 世代计数：无论哪种模式都使进行中的流式循环失效，防止旧文件内容继续追加
         loadGeneration += 1
         if (isFull) {
+            isInputEnded = true
             mdStr = fullContent
             estimatedHeightByNode = preMarkwonHeightByNode(fullContent, markdownConfiguration, markdownHeightPlugin, componentWidth: getMarkdownComponentWidth(paddingH: 5.0))
         } else {
+            isInputEnded = false
             mdStr = ""
             let number = textNumber
             let time = timeMs

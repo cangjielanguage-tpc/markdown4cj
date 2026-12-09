@@ -92,6 +92,12 @@ class MarkdownTableBlockRowComponent {
                 // 图片节点：同URL时保留旧节点的尺寸缓存（对齐ArkUI oldImageSizes保留逻辑）
                 carryOverImageSizeCache(oldNode, newNode)
                 tableBlockRowNodeViewList[i] = newNode
+                if (oldNode.nodeHash == newNode.nodeHash) {
+                    // nodeHash不变（仅contentHash变化）：Cell的ForEach key仅含nodeHash，
+                    // ObservedArrayList元素替换不会重建item，须经注册表触达Cell组件
+                    // 调用refreshTableBlockCellData就地刷新，否则单元格内容永停旧帧
+                    MarkdownRefreshRegistry.refresh(oldNode.nodeHash, newNode)
+                }
             }
         }
         if (refreshNodeViewSize > dataSourceSize) {

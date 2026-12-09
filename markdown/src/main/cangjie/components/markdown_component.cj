@@ -731,7 +731,8 @@ public class MarkdownComponent {
                                     rebuildIndexes(refreshNodeViewChildren)
                                 }
                             } catch (e: Exception) {
-                                println("[MarkdownComponent] executeRefresh launch write-back failed: ${e.message}")
+                                // 异常兜底日志用Hilog.error（error级别真机常显，可见性与原println一致）
+                                Hilog.error(1, "MD-MarkdownComponent", "executeRefresh launch write-back failed: ${e.message}")
                             } finally {
                                 syncCounter.dec()
                             }
@@ -757,11 +758,12 @@ public class MarkdownComponent {
      */
     func mdparse(): ?NodeView {
         try {
-            let doc = if (incrementalAnalysis) {
-                // 增量解析
+            let doc = if (incrementalAnalysis && !isInputEnded) {
+                // 增量解析（仅流式输入过程中）：逐段增量解析保证性能
                 incBase().parseIncremental(output)
             } else {
-                // 全量解析
+                // 全量解析：非增量模式，或流式输入已结束——收尾必须与全量口径一致，
+                // 消除增量解析中间态（TOC/脚注/引用链接/未闭合块等）与全量结果的差异
                 markdownPlugin.toMarkdown(output)
             }
             oldOutput = output
@@ -811,6 +813,12 @@ public class MarkdownComponent {
      * 数据是否输入结束
      */
     func inputEndedData(): Unit {
+        // 流式输入结束：触发一次收尾刷新（与@Watch[refreshData]同入口，内部有节流/解析锁防重）。
+        // mdparse此时按全量口径重新解析，收敛增量中间态；若output与isInputEnded同帧变化，
+        // output的@Watch已触发刷新，此处重复触发由节流/锁与流式保护兜底去重。
+        if (isInputEnded) {
+            refreshData()
+        }
     }
 
     /**

@@ -62,10 +62,12 @@ public class MarkdownImageCallbackRawFileComponent {
     @State
     var rawFileCallbackComponentImageWidth: Float64 = 0.0 // 图片最大宽度 - 单位px
     var rawFileCallbackFut: ?Future<Unit> = Option<Future<Unit>>.None // 解析子线程
+    var isAlive: Bool = false // 组件是否存活（销毁后在途解码回调不再回写，防位图泄漏）
     @State
     var rawFileCallbackHorizontalAlign: HorizontalAlign = HorizontalAlign.Start // 图片对齐
 
     protected override func aboutToAppear(): Unit {
+        isAlive = true
         // 注册就地刷新（对齐ArkUI @Watch refreshData）：contentHash变化（nodeHash不变）时
         // 由MarkdownRefreshRegistry回调本组件应用新样式，避免组件实例复用时旧样式残留
         MarkdownRefreshRegistry.register(rawFileCallbackImageNode.nodeHash, refreshRawFileCallbackImageData)
@@ -75,6 +77,7 @@ public class MarkdownImageCallbackRawFileComponent {
     }
 
     protected override func aboutToDisappear(): Unit {
+        isAlive = false
         MarkdownRefreshRegistry.unregister(rawFileCallbackImageNode.nodeHash)
         // 清除缓存数据
         rawFileCallbackReplaceImagePixelMap?.Release()
@@ -245,8 +248,15 @@ public class MarkdownImageCallbackRawFileComponent {
     func imageCallbackPixelmap() {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             imagePixelMap, imageResWidth, imageResHeight => launch {
+                if (!isAlive) {
+                    // 组件已销毁：释放刚解码的替换位图，防止死组件回写泄漏（对齐块级rawfile版守卫）
+                    imagePixelMap?.Release()
+                    return
+                }
                 if (imagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
-                    // 对齐ArkUI：替换图解码成功即显示（不因最终宽高未算出而丢弃替换图回退本地图）
+                    // 对齐ArkUI：替换图解码成功即显示（不因最终宽高未算出而丢弃替换图回退本地图）。
+                    // 先换新图再释放旧图：保证重渲染帧不会引用已释放的旧位图（对齐块级rawfile版写法）
+                    let oldReplacePixelMap = this.rawFileCallbackReplaceImagePixelMap
                     this.rawFileCallbackReplaceImagePixelMap = imagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(rawFileCallbackComponentWidth.vp)().value,
@@ -270,9 +280,12 @@ public class MarkdownImageCallbackRawFileComponent {
                         cacheImageSizeToNode(rawFileCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
                     }
                     rawFileCallbackReplaceImageType = 1
+                    // 旧位图已不再被渲染引用，此处统一释放（正常生命周期旧值恒为None，防御复用路径变化引入泄漏）
+                    oldReplacePixelMap?.Release()
                 } else {
                     // 替换数据缺失/解码失败：置失败标记回退本地图/占位图（对齐ArkUI replaceFailed回退分支，
-                    // 避免type停留0永久停留占位图不回退）
+                    // 避免type停留0永久停留占位图不回退）。位图非None时释放，防丢弃泄漏
+                    imagePixelMap?.Release()
                     rawFileCallbackReplaceImageType = 2
                 }
             }
@@ -290,8 +303,15 @@ public class MarkdownImageCallbackRawFileComponent {
     func localRowImageToPixelMap() {
         let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             rawFileCallbackImagePixelMap, imageResWidth, imageResHeight => launch {
+                if (!isAlive) {
+                    // 组件已销毁：释放刚解码的位图，防止死组件回写泄漏（对齐块级rawfile版守卫）
+                    rawFileCallbackImagePixelMap?.Release()
+                    return
+                }
                 if (rawFileCallbackImagePixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
-                    // 对齐ArkUI decodeRawFileImage：字节解码成功即显示（不因最终宽高未算出而停留在占位态）
+                    // 对齐ArkUI decodeRawFileImage：字节解码成功即显示（不因最终宽高未算出而停留在占位态）。
+                    // 先换新图再释放旧图：保证重渲染帧不会引用已释放的旧位图（对齐块级rawfile版写法）
+                    let oldLocalPixelMap = this.rawFileCallbackImagePixelMap
                     this.rawFileCallbackImagePixelMap = rawFileCallbackImagePixelMap
                     let res = imageWidthAndHeight(
                         vp2px(rawFileCallbackComponentWidth.vp)().value,
@@ -314,7 +334,11 @@ public class MarkdownImageCallbackRawFileComponent {
                         cacheImageSizeToNode(rawFileCallbackImageNode, imageResWidth(), imageResHeight(), res[0], res[1])
                     }
                     rawFileCallbackImageType = 1
+                    // 旧位图已不再被渲染引用，此处统一释放（正常生命周期旧值恒为None，防御复用路径变化引入泄漏）
+                    oldLocalPixelMap?.Release()
                 } else {
+                    // 防御：解码结果被丢弃（宽高缺失/失败，对齐块级rawfile版），释放位图避免泄漏
+                    rawFileCallbackImagePixelMap?.Release()
                     rawFileCallbackImageType = 2
                 }
             }

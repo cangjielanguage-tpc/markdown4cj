@@ -1015,9 +1015,12 @@ func refreshSpanLinkIcon(
     let linkIconStrText = spanLinkIconNodeView.nodeText.trimAscii()
     let callback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
         pixelMap, height, width => launch {
-            // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
+            // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）。
+            // 同refreshSpanLatexMath：重置防重入标志并通知新宿主重发解析，避免链接图标永不刷新
             if (!spanLinkIconIsAlive()) {
                 pixelMap?.Release()
+                spanLinkIconNodeView.linkIconTried = false
+                MarkdownRefreshRegistry.refresh(spanLinkIconNodeView.nodeHash, spanLinkIconNodeView)
                 return
             }
             if (pixelMap.isSome() && height.isSome() && width.isSome()) {
@@ -1027,6 +1030,9 @@ func refreshSpanLinkIcon(
                 spanLinkIconNodeView.linkIconWidth = width()
                 spanLinkIconNodeView.spanRenderVersion += 1 // 版本号自增，使该节点item重建显示图标
                 spanLinkIconOnAsyncUpdated()
+            } else {
+                // 防御：解码出图但宽高缺失（解码工具三值同进退，正常不可达），释放位图避免泄漏
+                pixelMap?.Release()
             }
         }
     }
@@ -1088,9 +1094,14 @@ func refreshSpanLatexMath(
     let componentWidth = vp2px(spanLatexAsyncComponentWidth.vp)().value
     let latexCallback: (?PixelMap, ?Float64, ?Float64, ?Array<UInt8>) -> Unit = {
         pixelMap, height, width, arr => launch {
-            // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
+            // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）。
+            // 同时必须重置防重入标志并经Registry通知复用重建的新宿主重新发起解析，
+            // 否则latexTried残留true且本回调已丢弃，新宿主被防重入挡住后无人再触发刷新，
+            // 行内公式将永远停留在默认文本（UI不再刷新）
             if (!spanLatexAsyncIsAlive()) {
                 pixelMap?.Release()
+                spanLatexAsyncNodeView.latexTried = false
+                MarkdownRefreshRegistry.refresh(spanLatexAsyncNodeView.nodeHash, spanLatexAsyncNodeView)
                 return
             }
             if (pixelMap.isSome() && height.isSome() && width.isSome()) {
@@ -1111,6 +1122,9 @@ func refreshSpanLatexMath(
                     }
                     latexWidthCb(wVp)
                 }
+            } else {
+                // 防御：解码出图但宽高缺失（解析工具三值同进退，正常不可达），释放位图避免泄漏
+                pixelMap?.Release()
             }
             spanLatexAsyncNodeView.latexImageData = arr
             spanLatexAsyncNodeView.latexParserEnd = true
@@ -1193,9 +1207,12 @@ func refreshSpanImage(
         spanImageAsyncNodeView.spanImageTried = true
         let rawFileCallback: (?PixelMap, ?Float64, ?Float64) -> Unit = {
             pixelMap, imageResWidth, imageResHeight => launch {
-                // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
+                // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）。
+                // 同refreshSpanLatexMath：重置防重入标志并通知新宿主重发解析，避免本地图片永不刷新
                 if (!spanImageAsyncIsAlive()) {
                     pixelMap?.Release()
+                    spanImageAsyncNodeView.spanImageTried = false
+                    MarkdownRefreshRegistry.refresh(spanImageAsyncNodeView.nodeHash, spanImageAsyncNodeView)
                     return
                 }
                 if (pixelMap.isSome() && imageResWidth.isSome() && imageResHeight.isSome()) {
@@ -1229,6 +1246,8 @@ func refreshSpanImage(
                         spanImageAsyncNodeView.spanImageLoadType = 2
                     }
                 } else {
+                    // 防御：解码结果被丢弃（宽高缺失/失败，对齐块级rawfile版），释放位图避免泄漏
+                    pixelMap?.Release()
                     spanImageAsyncNodeView.spanImageLoadType = 2
                 }
                 spanImageAsyncNodeView.spanRenderVersion += 1 // 版本号自增，使该节点item重建显示本地图片
@@ -1246,6 +1265,9 @@ func refreshSpanImage(
                 // 组件已销毁：释放解码结果并跳过写回（防止PixelMap泄漏与已销毁组件状态更新）
                 if (!spanImageAsyncIsAlive()) {
                     replacePixelMap?.Release()
+                    // 同refreshSpanLatexMath：重置防重入标志并通知新宿主重发解析，避免替换图片永不刷新
+                    spanImageAsyncNodeView.imageReplaceTried = false
+                    MarkdownRefreshRegistry.refresh(spanImageAsyncNodeView.nodeHash, spanImageAsyncNodeView)
                     return
                 }
                 if (replacePixelMap.isSome() && replaceResWidth.isSome() && replaceResHeight.isSome()) {
@@ -1278,7 +1300,9 @@ func refreshSpanImage(
                     spanImageAsyncNodeView.spanRenderVersion += 1 // 版本号自增，使该节点item重建显示替换图片
                     spanImageAsyncOnAsyncUpdated()
                     } else {
-                        // 尺寸无效（宽度基准未就绪）：不缓存结果，重置解析标记，待下次刷新重试
+                        // 尺寸无效（宽度基准未就绪）：不缓存结果，重置解析标记，待下次刷新重试。
+                        // 已解码的替换位图必须释放，否则宽度未就绪期间每次重试都会泄漏一张位图
+                        replacePixelMap?.Release()
                         spanImageAsyncNodeView.imageReplaceTried = false
                     }
                 } else {

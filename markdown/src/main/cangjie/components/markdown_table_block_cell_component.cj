@@ -33,6 +33,10 @@ class MarkdownTableBlockCellComponent {
     var placeholderImageWidth: Float64 // 占位图自然宽（@Consume自MarkdownComponent）- 单位px
     @Consume
     var placeholderImageHeight: Float64 // 占位图自然高（@Consume自MarkdownComponent）- 单位px
+    @Consume["tableBlockCellSize"]
+    var tableBlockCellSizeLive: Int64 // 表格总列数实时值（@Consume自MarkdownTableBlockComponent，增量加列后实时同步）
+    @Consume["tableBlockRowSize"]
+    var tableBlockCellRowSizeLive: Int64 // 表格总行数实时值（@Consume自MarkdownTableBlockComponent，增量加行后原最后一行底边框能正确绘制）
     @State
     var isRefresh: Bool = false // 表格Cell子节点是否不为0
     @State
@@ -433,7 +437,8 @@ class MarkdownTableBlockCellComponent {
      * 表格右部边框宽度
      */
     func rightWidths(): Float64 {
-        return if (tableBlockCellCell == tableBlockCellCellSize - 1) {
+        // 用@Consume实时值而非创建时快照参数：增量加列后已有Cell的列序判断才正确
+        return if (tableBlockCellCell == tableBlockCellSizeLive - 1) {
             0.0
         } else {
             tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableBorderWidth
@@ -451,7 +456,8 @@ class MarkdownTableBlockCellComponent {
      * 表格底部边框宽度
      */
     func bottomWidths(): Float64 {
-        return if (tableBlockCellRow == tableBlockCellRowSize - 1) {
+        // 用@Consume实时值而非创建时快照参数：增量加行后原最后一行的底边框才能正确绘制
+        return if (tableBlockCellRow == tableBlockCellRowSizeLive - 1) {
             0.0
         } else {
             tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableBorderWidth
