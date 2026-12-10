@@ -782,6 +782,15 @@ class MarkdownParagraphComponent {
                 // 释放旧节点的span异步资源（链接图标/行内图片/行内公式的PixelMap）
                 oldNode.releaseSpanPixelMaps()
                 paragraphNodeViewList[i] = newNode
+                if (oldNode.nodeHash == newNode.nodeHash) {
+                    // nodeHash不变（仅contentHash变化，如ImageStyle样式串迟到/变化）：块级图片组件
+                    // （MarkdownImageUrl/RawFile/CallbackUrl/CallbackRawFile四个）由条件分支直接构造，
+                    // 无ForEach key，其普通var构造参数在父rerender时不被框架同步，实例复用时旧样式残留；
+                    // 须经注册表触达图片组件调用refreshUrlImageData就地应用新样式
+                    // （镜像markdown_table_block_row_component.cj对Cell的分发模式；
+                    // 四个图片组件在aboutToAppear注册本节点的hash，未命中静默丢弃不影响行内子节点）
+                    MarkdownRefreshRegistry.refresh(oldNode.nodeHash, newNode)
+                }
             }
         }
         // 新增部分

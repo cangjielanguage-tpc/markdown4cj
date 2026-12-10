@@ -125,6 +125,13 @@ public class MarkdownImageCallbackRawFileComponent {
         if (rawFileCallbackCachedSize.size == 2) {
             rawFileCallbackWidth = rawFileCallbackCachedSize[0]
             rawFileCallbackHeight = rawFileCallbackCachedSize[1]
+            // 替换图已就绪时，节点缓存自然尺寸即替换图自然尺寸（rawFileCallbackPixelmap解码成功后写回），
+            // 重算结果同步替换图宽高：样式串/控件宽度变化的就地刷新下，替换分支渲染宽高同步跟随，
+            // 对齐ArkUI refreshData→recalculateImageDimensions写回item.imageWidth供替换分支读取的语义
+            if (rawFileCallbackReplaceImagePixelMap.isSome()) {
+                rawFileCallbackReplaceWidth = rawFileCallbackCachedSize[0]
+                rawFileCallbackReplaceHeight = rawFileCallbackCachedSize[1]
+            }
         } else {
             // 兜底1：直接复用节点缓存的最终显示宽高
             if (let Some(cacheWidth) <- rawFileCallbackImageNode.imageDisplayWidth) {

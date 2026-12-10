@@ -116,6 +116,13 @@ public class MarkdownImageCallbackUrlComponent {
         if (urlCallbackCachedSize.size == 2) {
             urlCallbackWidth = urlCallbackCachedSize[0]
             urlCallbackHeight = urlCallbackCachedSize[1]
+            // 替换图已就绪时，节点缓存自然尺寸即替换图自然尺寸（imageCallbackPixelmap解码成功后写回），
+            // 重算结果同步替换图宽高：样式串/控件宽度变化的就地刷新下，替换分支渲染宽高同步跟随，
+            // 对齐ArkUI refreshData→recalculateImageDimensions写回item.imageWidth供替换分支读取的语义
+            if (urlCallbackReplaceImagePixelMap.isSome()) {
+                urlCallbackReplaceWidth = urlCallbackCachedSize[0]
+                urlCallbackReplaceHeight = urlCallbackCachedSize[1]
+            }
         } else {
             // 兜底1：直接复用节点缓存的最终显示宽高
             if (let Some(cacheWidth) <- urlCallbackImageNode.imageDisplayWidth) {
