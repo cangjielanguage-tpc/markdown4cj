@@ -72,6 +72,7 @@
     "pages/NotLoadImageCollectComparePage",
     "pages/OrderedListThemeCustomComparePage",
     "pages/ImageThemeCustomAllImage06ComparePage",
+    "pages/ImageThemeCustomAllNet12ComparePage",
     "pages/VideoThemeDefaultComparePage",
     "pages/TableThemeCustom08ComparePage"
   ]

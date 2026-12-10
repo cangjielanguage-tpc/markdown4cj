@@ -944,6 +944,18 @@ struct IndexPage {
               .onClick(() => router.pushUrl({ url: 'pages/TableThemeCustom08ComparePage' }))
           }
 
+          ListItem() {
+            Button("47-27、ImageTheme自定义对比-全属性生效-网络图片多style(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/ImageThemeCustomAllNet12ComparePage' }))
+          }
+
         }
         .alignListItem(ListItemAlign.Center)
       }
