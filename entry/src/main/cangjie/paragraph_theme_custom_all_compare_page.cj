@@ -84,9 +84,9 @@ class ParagraphThemeCustomAllComparePage {
     }
 
     public func build() {
-        Column() {
+        Column {
             Scroll(this.scroller) {
-                Column() {
+                Column {
                     MarkdownComponent(
                         output: mdStr,
                         isInputEnded: true,
@@ -95,13 +95,18 @@ class ParagraphThemeCustomAllComparePage {
                         markdownConfiguration: markdownConfiguration,
                         markdownPlugin: markdownPlugin
                     )
-                }.id('column_01')
-                .margin(right: 10, left: 10, bottom: 10, top: 50)
+                }
+                .width(100.percent)
+                .padding(5.0)
+                .backgroundColor(0xFFFFFFFF)
             }
-            .scrollBar(BarState.Off)
-            .margin(right: 10, left: 10)
-            .id('scroll_01')
+            .scrollable(ScrollDirection.Vertical)
+            .align(Alignment.Top)
+            .layoutWeight(1)
         }
-        .alignItems(HorizontalAlign.Start)
+        .width(100.percent)
+        .layoutWeight(1)
+        .backgroundColor(0xFFEAEAEA)
+        .justifyContent(FlexAlign.Start)
     }
 }

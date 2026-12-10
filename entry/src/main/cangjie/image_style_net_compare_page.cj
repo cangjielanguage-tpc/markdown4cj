@@ -67,23 +67,20 @@ class ImageStyleNetComparePage {
 
     public func build() {
         Column {
-            Scroll {
+            Scroll(this.scroller) {
                 Column {
-                    Column {
-                        MarkdownComponent(
-                            output: mdStr,
-                            isInputEnded: true,
-                            incrementalAnalysis: false,
-                            scroller: scroller,
-                            markdownConfiguration: markdownConfiguration,
-                            markdownPlugin: markdownPlugin
-                        )
-                    }
-                    .width(100.percent)
-                    .padding(5.0)
-                    .backgroundColor(0xFFFFFFFF)
+                    MarkdownComponent(
+                        output: mdStr,
+                        isInputEnded: true,
+                        incrementalAnalysis: false,
+                        scroller: scroller,
+                        markdownConfiguration: markdownConfiguration,
+                        markdownPlugin: markdownPlugin
+                    )
                 }
-                .justifyContent(FlexAlign.Start)
+                .width(100.percent)
+                .padding(5.0)
+                .backgroundColor(0xFFFFFFFF)
             }
             .scrollable(ScrollDirection.Vertical)
             .align(Alignment.Top)

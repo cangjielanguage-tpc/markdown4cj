@@ -64,7 +64,7 @@ class SwitchDataPage {
 
     public func build() {
         Column {
-            Scroll {
+            Scroll(this.scroller) {
                 Column {
                     Text("preMarkwonHeightByNode 估算: " + estimatedHeightByNode.toString() + " vp")
                         .fontSize(12.0)

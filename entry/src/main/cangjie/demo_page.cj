@@ -112,7 +112,7 @@ Heading level 2
 """
 
     public func build() {
-        Scroll() {
+        Scroll(this.scroller) {
             Column {
                 Text("preMarkwonHeightByNode 估算: " + estimatedHeightByNode.toString() + " vp")
                     .fontSize(12.0)
