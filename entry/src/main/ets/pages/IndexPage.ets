@@ -571,6 +571,14 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
+              "67、ImageTheme自定义对比-全属性生效-网络图片多style(写死配置)",
+              0xFFFF9800,
+              "pages/ImageThemeCustomAllNet12ComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
               "【已废弃接口】",
               0xFFFF0000,
               "pages/deprecated/DeprecatedIndexPage"
