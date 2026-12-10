@@ -9,8 +9,9 @@ import ohos.state_macro_manage.*
 public class MarkdownListComponent {
     @Prop
     var listMarkdownConfiguration: MarkdownConfiguration // markdown配置
-    @Prop
-    var listNodeView: NodeView // 列表节点
+    // 列表自身节点（数据更新走ForEach key重建/注册表就地刷新直接赋值，不依赖@Prop重同步；
+    // 去掉@Prop避免整棵子树深拷贝，拖慢大文档加载）
+    var listNodeView: NodeView
     @Prop
     var listComponentWidth: Float64 // 控件宽度 - 单位vp
     @Prop

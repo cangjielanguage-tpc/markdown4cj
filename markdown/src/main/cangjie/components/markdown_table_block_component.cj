@@ -10,8 +10,9 @@ import ohos.state_macro_manage.*
 class MarkdownTableBlockComponent {
     @Prop
     var tableBlockMarkdownConfiguration: MarkdownConfiguration // markdown配置
-    @Prop
-    var tableBlockNodeView: NodeView // 表格控件自身节点
+    // 表格控件自身节点（数据更新走ForEach key重建/注册表refreshTableBlockData直接赋值，
+    // 不依赖@Prop重同步；NodeView含children整棵子树，@Prop每次父渲染都深拷贝整表，是大表格卡顿主因）
+    var tableBlockNodeView: NodeView
     @Prop
     @Watch[onComponentWidthChanged]
     var tableBlockComponentWidth: Float64 // 控件宽度 - 单位vp
@@ -93,7 +94,7 @@ class MarkdownTableBlockComponent {
                             if (tableBlockMarkdownConfiguration.markdownTheme.tableTheme.tableHeadIsShow) {
                                 MarkdownTableTitleComponent(
                                     tableTitleMarkdownConfiguration: tableBlockMarkdownConfiguration,
-                                    tableTitleNode: tableBlockNodeView
+                                    tableTitleNodeProvider: { => this.tableBlockNodeView }
                                 )
                             }
                             Scroll(headerScroller) {
@@ -130,8 +131,8 @@ class MarkdownTableBlockComponent {
                         .offset(x: 0.0, y: stickyOffset)
                         .zIndex(1)
                         .interopOnSizeChange({
-                            old, new =>
-                                stickyContentHeight = new.height
+                            oldWidth, oldHeight, newWidth, newHeight =>
+                                stickyContentHeight = newHeight
                                 onTableAreaChanged()
                         })
                     }
@@ -212,7 +213,7 @@ class MarkdownTableBlockComponent {
                 if (tableBlockMarkdownConfiguration.markdownTheme.tableTheme.tableHeadIsShow) {
                     MarkdownTableTitleComponent(
                         tableTitleMarkdownConfiguration: tableBlockMarkdownConfiguration,
-                        tableTitleNode: tableBlockNodeView
+                        tableTitleNodeProvider: { => this.tableBlockNodeView }
                     )
                 }
                 Scroll() {

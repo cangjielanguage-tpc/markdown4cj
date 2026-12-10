@@ -118,7 +118,10 @@ class ABCustomPage {
         if (isFull) {
             isInputEnded = true
             mdStr = fullContent
-            estimatedHeightByNode = preMarkwonHeightByNode(fullContent, markdownConfiguration, markdownHeightPlugin, componentWidth: getMarkdownComponentWidth(paddingH: 5.0))
+            // 高度估算异步化：避免全量解析阻塞UI线程
+            estimateHeightByNodeAsync(fullContent, markdownConfiguration, markdownHeightPlugin, getMarkdownComponentWidth(paddingH: 5.0)) { estimatedHeight: Float64 =>
+                estimatedHeightByNode = estimatedHeight
+            }
         } else {
             isInputEnded = false
             mdStr = ""

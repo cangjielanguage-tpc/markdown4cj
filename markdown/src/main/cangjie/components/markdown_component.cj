@@ -269,10 +269,10 @@ public class MarkdownComponent {
                     }
             })
             .interopOnSizeChange({
-                old, new =>
-                    if (componentWidth != new.width) {
-                        componentWidth = new.width
-                        tableBlockComponentWidth = new.width
+                oldWidth, oldHeight, newWidth, newHeight =>
+                    if (componentWidth != newWidth) {
+                        componentWidth = newWidth
+                        tableBlockComponentWidth = newWidth
                     }
             })
         } else {
@@ -304,10 +304,10 @@ public class MarkdownComponent {
             }
             .nestedScroll(NestedScrollOptions(NestedScrollMode.PARENT_FIRST, NestedScrollMode.PARENT_FIRST))
             .interopOnSizeChange({
-                old, new =>
-                    if (componentWidth != new.width) {
-                        componentWidth = new.width
-                        tableBlockComponentWidth = new.width
+                oldWidth, oldHeight, newWidth, newHeight =>
+                    if (componentWidth != newWidth) {
+                        componentWidth = newWidth
+                        tableBlockComponentWidth = newWidth
                     }
             })
         }
@@ -705,6 +705,7 @@ public class MarkdownComponent {
                     rebuildIndexes(ArrayList<NodeView>())
                     return
                 }
+                // 数据写回：smartUpdateDataArray 深度树比对 + rebuildIndexes 索引重建
                 nodeViewDataSource.smartUpdateDataArray(refreshNodeViewChildren)
                 rebuildIndexes(refreshNodeViewChildren)
             }
@@ -723,6 +724,13 @@ public class MarkdownComponent {
                         launch {
                             // 防死锁：写回异常必须保证dec()执行，否则waitUntilZero永久阻塞且parseReentrantMutex被永久占用
                             try {
+                                if (!isAlive.load()) {
+                                    // 组件已销毁（如大数据解析期间用户返回）：跳过写回。
+                                    // smartUpdateDataArray含O(文档)级深度树比对，rebuildIndexes含索引重建+高亮集合重赋+文档序表重建，
+                                    // 这些是秒级主线程重活，销毁后继续执行会冻结返回后的新页面。
+                                    // 但必须执行dec()，否则worker的waitUntilZero永久阻塞。
+                                    return
+                                }
                                 if (refreshNodeViewChildren.size == 0) {
                                     nodeViewDataSource.clear()
                                     rebuildIndexes(ArrayList<NodeView>())
@@ -743,7 +751,10 @@ public class MarkdownComponent {
                     // 流式输出保护：解析期间output若变化，重新触发解析
                     if (oldOutput != output) {
                         launch {
-                            refreshData()
+                            // 组件已销毁时不再触发新一轮解析（防止销毁后的launch重复进入解析流程）
+                            if (isAlive.load()) {
+                                refreshData()
+                            }
                         }
                     }
                 }

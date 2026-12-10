@@ -14,8 +14,9 @@ import ohos.state_macro_manage.*
 class MarkdownCodeBlockListComponent {
     @Prop
     var markdownConfiguration: MarkdownConfiguration // markdown配置
-    @Prop
-    var nodeView: NodeView // Node
+    // 自身节点（数据更新走ForEach key重建/注册表就地刷新直接赋值，不依赖@Prop重同步；
+    // 去掉@Prop避免整棵子树深拷贝，拖慢大文档加载）
+    var nodeView: NodeView
     @State
     var strInfos: ObservedArrayList<String> = ObservedArrayList<String>() // 代码类型列表标题（Tab）
     @State

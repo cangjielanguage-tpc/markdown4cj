@@ -9,8 +9,9 @@ import ohos.state_macro_manage.*
 public class MarkdownFootnoteComponent {
     @Prop
     var footnoteMarkdownConfiguration: MarkdownConfiguration // markdown配置
-    @Prop
-    var footnoteNodeView: NodeView // 脚注控件自身节点
+    // 脚注控件自身节点（数据更新走ForEach key重建/注册表就地刷新直接赋值，不依赖@Prop重同步；
+    // 去掉@Prop避免整棵子树深拷贝，拖慢大文档加载）
+    var footnoteNodeView: NodeView
     @Prop
     var footnoteComponentWidth: Float64 // 控件宽度 - 单位vp
     @BuilderParam

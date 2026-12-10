@@ -55,7 +55,10 @@ class SwitchDataPage {
 
     protected override func aboutToAppear(): Unit {
         markdownConfiguration.setMarkdownTheme(MarkdownTheme.createDefault())
-        estimatedHeightByNode = preMarkwonHeightByNode(mdStr, markdownConfiguration, markdownHeightPlugin, componentWidth: getMarkdownComponentWidth(paddingH: 5.0))
+        // 高度估算异步化：避免全量解析阻塞UI线程
+        estimateHeightByNodeAsync(mdStr, markdownConfiguration, markdownHeightPlugin, getMarkdownComponentWidth(paddingH: 5.0)) { estimatedHeight: Float64 =>
+            estimatedHeightByNode = estimatedHeight
+        }
     }
     var mdStr: String = getGlobalString("markdownContent")
 

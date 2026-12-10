@@ -104,7 +104,10 @@ class HeightDefPage {
             mdStr = fullContent
             let pw = getMarkdownComponentWidth(paddingH: 5.0)
             precomputeWidthUsed = pw
-            estimatedHeightByNode = preMarkwonHeightByNode(fullContent, markdownConfiguration, markdownHeightPlugin, componentWidth: pw)
+            // 高度估算异步化：避免全量解析阻塞UI线程
+            estimateHeightByNodeAsync(fullContent, markdownConfiguration, markdownHeightPlugin, pw) { estimatedHeight: Float64 =>
+                estimatedHeightByNode = estimatedHeight
+            }
         } else {
             isInputEnded = false
             mdStr = ""
@@ -234,7 +237,10 @@ class HeightDefPage {
                         if (estimatedHeightByNode > 0.0 && actualContentWidth > 0.0) {
                             let diff = actualContentWidth - precomputeWidthUsed
                             if (diff > 0.5 || diff < -0.5) {
-                                estimatedHeightByNode = preMarkwonHeightByNode(mdStr, markdownConfiguration, markdownHeightPlugin, componentWidth: actualContentWidth)
+                                // 高度估算异步化：避免全量解析阻塞UI线程
+                                estimateHeightByNodeAsync(mdStr, markdownConfiguration, markdownHeightPlugin, actualContentWidth) { estimatedHeight: Float64 =>
+                                    estimatedHeightByNode = estimatedHeight
+                                }
                                 precomputeWidthUsed = actualContentWidth
                             }
                         }

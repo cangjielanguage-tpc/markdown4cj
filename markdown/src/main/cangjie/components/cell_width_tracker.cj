@@ -22,6 +22,9 @@ package markdown.components
  * 1. scheduleFlush 防抖：一帧内多次updateCellWidth只触发一次onWidthUpdated回调，
  *    避免M*N次applyColumnWidths调用与columnWidths重赋值导致的N²布局级联
  * 2. widths数组同步更新，getWidths()返回最新快照，仅UI回调被推迟
+ * 3. 列最大值增量维护：初始测量阶段M*N个单元格逐个上报宽度，若每次都全列扫描重算最大值，
+ *    复杂度为O(M²*N)（M行大表格下是秒级卡顿）。改为增量维护：宽cell上报抬升最大值走O(1)路径，
+ *    仅当列最大值收缩（该单元格曾是唯一最大值贡献者且宽度变小）时才全列重扫（O(M)，少见路径）
  */
 public class CellWidthTracker {
     var widths: ArrayList<Float64> = ArrayList<Float64>()
@@ -54,16 +57,66 @@ public class CellWidthTracker {
         if (oldAtCell == width) {
             return
         }
+        let oldEffective = effectiveCellWidth(row, col)
         rowWidths[col] = width
         // 宽cell（width>minWidth）：width=contentWidth，存为fallback（未重测时仍可用）
         // 窄cell（width==minWidth）：清除fallback（stale值不用），imageFallback不受影响
         let fws = getOrCreateRow(fallbackCellWidths, row)
         fws[col] = if (width > minWidth) { width } else { 0.0 }
-        let oldMax = widths[col]
-        let newMax = recalcColumnMax(col)
-        if (newMax != oldMax) {
-            widths[col] = newMax
+        // 增量更新列最大值（宽cell上报抬升最大值为O(1)，避免初始测量阶段O(M²*N)全列扫描）
+        refreshColumnMaxAfterUpdate(col, oldEffective, effectiveCellWidth(row, col))
+    }
+
+    /**
+     * 计算指定单元格参与列宽竞争的有效宽度（优先级：cellWidths > imageFallback > fallback）
+     * 与recalcColumnMax的取值口径一致；修改存储前调用得到旧值，修改后调用得到新值
+     *
+     * @param row 行索引
+     * @param col 列索引
+     * @return 该单元格的有效宽度
+     */
+    private func effectiveCellWidth(row: Int64, col: Int64): Float64 {
+        if (let Some(rws) <- cellWidths.get(row)) {
+            let cw = rws[col]
+            if (cw > 0.0) {
+                return cw
+            }
+        }
+        if (let Some(imgFws) <- imageFallbackCellWidths.get(row)) {
+            let imgFw = imgFws[col]
+            if (imgFw > 0.0) {
+                return imgFw
+            }
+        }
+        if (let Some(fws) <- fallbackCellWidths.get(row)) {
+            return fws[col]
+        }
+        return 0.0
+    }
+
+    /**
+     * 单列宽度的增量维护（替代每次单元格测量都全列扫描）
+     * - 新有效宽度超过当前列最大值：直接抬升（O(1)，初始测量阶段绝大多数走此路径）
+     * - 新有效宽度低于旧有效宽度且旧值≥当前列最大值：该单元格可能是唯一最大值贡献者，
+     *   收缩必须全列重扫（O(M)，仅内容缩短/LaTeX换图/图片fallback变化等少见路径触发）
+     * - 其余情况列最大值不变，无需任何操作
+     *
+     * @param col 列索引
+     * @param oldEffective 修改存储前该单元格的有效宽度
+     * @param newEffective 修改存储后该单元格的有效宽度
+     */
+    private func refreshColumnMaxAfterUpdate(col: Int64, oldEffective: Float64, newEffective: Float64): Unit {
+        if (newEffective > widths[col]) {
+            widths[col] = newEffective
             scheduleFlush()
+            return
+        }
+        if (newEffective < oldEffective && oldEffective >= widths[col]) {
+            let newMax = recalcColumnMax(col)
+            if (newMax != widths[col]) {
+                widths[col] = newMax
+                scheduleFlush()
+            }
         }
     }
 
@@ -214,13 +267,10 @@ public class CellWidthTracker {
         if (imgFws[col] == width) {
             return
         }
+        let oldEffective = effectiveCellWidth(row, col)
         imgFws[col] = width
-        let oldMax = widths[col]
-        let newMax = recalcColumnMax(col)
-        if (newMax != oldMax) {
-            widths[col] = newMax
-            scheduleFlush()
-        }
+        // 增量更新列最大值（图片加载宽度通常抬升最大值，走O(1)路径）
+        refreshColumnMaxAfterUpdate(col, oldEffective, effectiveCellWidth(row, col))
     }
 
     /**

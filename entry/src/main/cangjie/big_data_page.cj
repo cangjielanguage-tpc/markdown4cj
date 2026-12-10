@@ -118,7 +118,21 @@ class BigDataPage {
         if (isFull) {
             isInputEnded = true
             mdStr = fullContent
-            estimatedHeightByNode = preMarkwonHeightByNode(fullContent, markdownConfiguration, markdownHeightPlugin, componentWidth: getMarkdownComponentWidth(paddingH: 5.0))
+            // 高度估算异步化：preMarkwonHeightByNode对大数据要全量解析一遍（大数据秒级耗时），
+            // 同步执行会阻塞UI线程造成加载卡顿；宽度在UI线程先取好，子线程仅做纯计算。
+            // 高度估算使用独立的markdownHeightPlugin实例且仅本spawn线程使用，与渲染解析线程互不干扰
+            estimatedHeightByNode = 0.0
+            let estimateWidth = getMarkdownComponentWidth(paddingH: 5.0)
+            let estimateGeneration = loadGeneration
+            spawn {
+                let estimateHeight = preMarkwonHeightByNode(fullContent, markdownConfiguration, markdownHeightPlugin, componentWidth: estimateWidth)
+                launch {
+                    // 世代校验：估算期间切换文件则丢弃旧结果，避免旧文件高度覆盖新文件状态
+                    if (estimateGeneration == loadGeneration) {
+                        estimatedHeightByNode = estimateHeight
+                    }
+                }
+            }
         } else {
             isInputEnded = false
             mdStr = ""

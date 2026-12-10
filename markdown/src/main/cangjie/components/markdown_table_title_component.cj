@@ -10,8 +10,9 @@ import ohos.state_macro_manage.*
 class MarkdownTableTitleComponent {
     @Prop
     var tableTitleMarkdownConfiguration: MarkdownConfiguration // markdown配置
-    @Prop
-    var tableTitleNode: NodeView // 表格节点（点击复制时按需序列化）
+    // 表格节点提供者（isQuote背景判断/复制按钮点击时实时读取表格当前节点）
+    // 不再用@Prop接收NodeView：标题是表格的静态子组件，@Prop会在表格每轮收敛重渲染时整表子树深拷贝
+    var tableTitleNodeProvider: () -> NodeView
 
     func build() {
         Row {
@@ -47,7 +48,7 @@ class MarkdownTableTitleComponent {
             left: tableTitleMarkdownConfiguration.markdownTheme.tableTheme.tableCellPaddingLeft,
             right: tableTitleMarkdownConfiguration.markdownTheme.tableTheme.tableCellPaddingRight
         )
-        .backgroundColor(if (tableTitleNode.isQuote) {
+        .backgroundColor(if (tableTitleNodeProvider().isQuote) {
             tableTitleMarkdownConfiguration.markdownTheme.blockQuoteTheme.blockQuoteBackgroundColor
         } else {
             tableTitleMarkdownConfiguration.markdownTheme.tableTheme.tableTitleBackgroundColor
@@ -112,7 +113,7 @@ class MarkdownTableTitleComponent {
      */
     func onCopyClicked(): Unit {
         if (let Some(cb) <- tableTitleMarkdownConfiguration.tableCopyCallback) {
-            if (let Some(node) <- tableTitleNode.commonmarkNode) {
+            if (let Some(node) <- tableTitleNodeProvider().commonmarkNode) {
                 cb(NodeViewStringBuilder(node).toString())
             }
         }

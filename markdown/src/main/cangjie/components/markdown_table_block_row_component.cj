@@ -10,8 +10,9 @@ import ohos.state_macro_manage.*
 class MarkdownTableBlockRowComponent {
     @Prop
     var tableBlockRowMarkdownConfiguration: MarkdownConfiguration // markdown配置
-    @Prop
-    var tableBlockRowNodeView: NodeView // 表格Row控件自身节点
+    // 表格Row控件自身节点（数据更新走ForEach key重建/注册表refreshTableBlockRowData直接赋值，
+    // 不依赖@Prop重同步；@Prop每次父渲染都深拷贝整棵Row子树，是大表格卡顿主因）
+    var tableBlockRowNodeView: NodeView
     @Prop
     var tableBlockRowComponentWidth: Float64 // 控件宽度 - 单位vp
     @BuilderParam

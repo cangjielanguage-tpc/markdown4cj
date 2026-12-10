@@ -11,8 +11,9 @@ import ohos.state_macro_manage.*
 class MarkdownTableBlockCellComponent {
     @Prop
     var tableBlockCellMarkdownConfiguration: MarkdownConfiguration // markdown配置
-    @Prop
-    var tableBlockCellNodeView: NodeView // 表格Cell控件自身节点
+    // 表格Cell控件自身节点（数据更新走ForEach key重建/注册表refreshTableBlockCellData直接赋值，
+    // 不依赖@Prop重同步；@Prop每次父渲染都深拷贝整棵Cell子树，是大表格卡顿主因）
+    var tableBlockCellNodeView: NodeView
     @Prop
     var tableBlockCellComponentWidth: Float64 // 控件宽度 - 单位vp
     @BuilderParam
@@ -180,18 +181,18 @@ class MarkdownTableBlockCellComponent {
         .borderColor(tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableBorderColor)
         .constraintSize(minWidth: currentColumnWidth().vp, maxWidth: tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableMaxCellWidth.vp)
         .interopOnSizeChange({
-            old, new =>
-                if (old.width == new.width) {
+            oldWidth, oldHeight, newWidth, newHeight =>
+                if (oldWidth == newWidth) {
                     return
                 }
-                if (new.width > 0.0) {
+                if (newWidth > 0.0) {
                     // minWidth=max(columnWidths[col], tableMinCellWidth)，与cell的minWidth约束一致
                     var minWidth = currentColumnWidth()
                     let minCellWidth = tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableMinCellWidth
                     if (minWidth < minCellWidth) {
                         minWidth = minCellWidth
                     }
-                    cellWidthTracker.updateCellWidth(tableBlockCellRow, tableBlockCellCell, new.width, minWidth)
+                    cellWidthTracker.updateCellWidth(tableBlockCellRow, tableBlockCellCell, newWidth, minWidth)
                 }
         })
     }

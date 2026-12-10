@@ -20,6 +20,25 @@ public func getCtx(): JSContext {
     return content
 }
 
+/**
+ * 互操作全局类对象缓存
+ * globalThis上的Column/List/Text/Span类对象与组件实例无关，但每次"属性查找+asObject转换"
+ * 都是一次跨语言往返。表格场景下每个Cell每轮重渲染都会注册一次onSizeChange，大表格收敛期间
+ * 注册上千次，类查找是稳定的固定开销，故按名字缓存（context为应用级单例，缓存与应用同生命周期；
+ * 仅UI主线程build路径访问，无需加锁）
+ */
+let interopGlobalClassCache: HashMap<String, JSObject> = HashMap<String, JSObject>()
+
+func getInteropGlobalClass(name: String): JSObject {
+    if (let Some(cached) <- interopGlobalClassCache.get(name)) {
+        return cached
+    }
+    let ctx = getCtx()
+    let obj = ctx.global[name].asObject(ctx)
+    interopGlobalClassCache.add(name, obj)
+    return obj
+}
+
 public func jsObjApiCall(obj: JSObject, funcName: String, args: (JSContext) -> Array<JSValue>): Unit {
     try {
         obj.callMethod(funcName, args(getCtx()))
@@ -212,9 +231,8 @@ extend Span {
                 Float64(decorationStyle[2])
             }
 
-            let global = context.getOrThrow().global
-            let ctx = context.getOrThrow()
-            let span = global["Span"].asObject(ctx)
+            let ctx = getCtx()
+            let span = getInteropGlobalClass("Span")
 
             let decoration = span["decoration"].asFunction(ctx)
             let param: JSObject = ctx.object()
@@ -229,13 +247,22 @@ extend Span {
 }
 
 extend Column {
-    func interopOnSizeChange(callback: (CJSizeOptions, CJSizeOptions) -> Unit): Column {
+    /**
+     * 注册onSizeChange回调
+     * 回调内直接读4个Float64（不走CJSizeOptions），省去每次回调2个JS临时对象的构造与
+     * 额外的互操作往返；globalThis类对象查找走getInteropGlobalClass缓存
+     */
+    func interopOnSizeChange(callback: (Float64, Float64, Float64, Float64) -> Unit): Column {
         try {
-            let global = context.getOrThrow().global
-            let ctx = context.getOrThrow()
-            let column = global["Column"].asObject(ctx)
-            let callBackFunc = getCtx().function {
-                ctx, callInfo => callback(CJSizeOptions.fromJSValue(ctx, callInfo[0]), CJSizeOptions.fromJSValue(ctx, callInfo[1])).toJSValue(ctx)
+            let ctx = getCtx()
+            let column = getInteropGlobalClass("Column")
+            let callBackFunc = ctx.function {
+                ctx, callInfo =>
+                    let oldWidth = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "width"))
+                    let oldHeight = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "height"))
+                    let newWidth = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "width"))
+                    let newHeight = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "height"))
+                    callback(oldWidth, oldHeight, newWidth, newHeight).toJSValue(ctx)
             }
             column.callMethod("onSizeChange", [callBackFunc.toJSValue()])
         } catch (e: Exception) {
@@ -245,13 +272,20 @@ extend Column {
 }
 
 extend List {
-    func interopOnSizeChange(callback: (CJSizeOptions, CJSizeOptions) -> Unit): List {
+    /**
+     * 注册onSizeChange回调（与Column.interopOnSizeChange同构：直读Float64+类查找缓存）
+     */
+    func interopOnSizeChange(callback: (Float64, Float64, Float64, Float64) -> Unit): List {
         try {
-            let global = context.getOrThrow().global
-            let ctx = context.getOrThrow()
-            let list = global["List"].asObject(ctx)
-            let callBackFunc = getCtx().function {
-                ctx, callInfo => callback(CJSizeOptions.fromJSValue(ctx, callInfo[0]), CJSizeOptions.fromJSValue(ctx, callInfo[1])).toJSValue(ctx)
+            let ctx = getCtx()
+            let list = getInteropGlobalClass("List")
+            let callBackFunc = ctx.function {
+                ctx, callInfo =>
+                    let oldWidth = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "width"))
+                    let oldHeight = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "height"))
+                    let newWidth = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "width"))
+                    let newHeight = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "height"))
+                    callback(oldWidth, oldHeight, newWidth, newHeight).toJSValue(ctx)
             }
             list.callMethod("onSizeChange", [callBackFunc.toJSValue()])
         } catch (e: Exception) {
@@ -266,9 +300,8 @@ extend Text {
             let dColor: UInt32 = color.toUInt32()
             let colorString: String = dColor.format("08X")
 
-            let global = context.getOrThrow().global
-            let ctx = context.getOrThrow()
-            let text = global["Text"].asObject(ctx)
+            let ctx = getCtx()
+            let text = getInteropGlobalClass("Text")
             text.callMethod("selectedBackgroundColor", [ctx.string("#${colorString}").toJSValue()])
         } catch (e: Exception) {
         }
@@ -289,7 +322,6 @@ extend Text {
             let argObject1: JSObject = getCtx().object()
             argObject1["builder"] = argFunc1
 
-            let global = context.getOrThrow().global
             let contextTmp = context.getOrThrow()
             let sType = match (spanType) {
                 case TextSpanType.TEXT => 0.toJSValue(contextTmp)
@@ -304,7 +336,7 @@ extend Text {
                 case _ => 3.toJSValue(contextTmp)
             }
 
-            let textTmp = global["Text"].asObject(contextTmp)
+            let textTmp = getInteropGlobalClass("Text")
             jsObjApiCall(textTmp, "bindSelectionMenu", { ctx =>
                 [sType, argObject1.toJSValue(), rType, options.toJSValue(ctx)]
             })
@@ -312,13 +344,20 @@ extend Text {
         return this
     }
 
-    func interopOnSizeChange(callback: (CJSizeOptions, CJSizeOptions) -> Unit): Text {
+    /**
+     * 注册onSizeChange回调（与Column.interopOnSizeChange同构：直读Float64+类查找缓存）
+     */
+    func interopOnSizeChange(callback: (Float64, Float64, Float64, Float64) -> Unit): Text {
         try {
-            let global = context.getOrThrow().global
-            let ctx = context.getOrThrow()
-            let text = global["Text"].asObject(ctx)
-            let callBackFunc = getCtx().function {
-                ctx, callInfo => callback(CJSizeOptions.fromJSValue(ctx, callInfo[0]), CJSizeOptions.fromJSValue(ctx, callInfo[1])).toJSValue(ctx)
+            let ctx = getCtx()
+            let text = getInteropGlobalClass("Text")
+            let callBackFunc = ctx.function {
+                ctx, callInfo =>
+                    let oldWidth = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "width"))
+                    let oldHeight = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "height"))
+                    let newWidth = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "width"))
+                    let newHeight = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "height"))
+                    callback(oldWidth, oldHeight, newWidth, newHeight).toJSValue(ctx)
             }
             text.callMethod("onSizeChange", [callBackFunc.toJSValue()])
         } catch (e: Exception) {
