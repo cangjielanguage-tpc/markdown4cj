@@ -17,6 +17,7 @@ import { BigData } from '../model/BigData'
 @Entry
 @Component
 struct BigDataPage {
+  private scroller: Scroller = new Scroller() // 页面滚动控制器
   // ---------------- 通用
   /**
    * 滑动控制器
@@ -104,7 +105,7 @@ struct BigDataPage {
 
       // md文档展示部分
       Column() {
-        Scroll() {
+        Scroll(this.scroller) {
           Grid() {
             ForEach(this.folderList, (item: string, index: number) => {
             GridItem() {
@@ -144,7 +145,7 @@ struct BigDataPage {
         .backgroundColor(0xFFEAEAEA)
       }
 
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           Column() {
             Row() {

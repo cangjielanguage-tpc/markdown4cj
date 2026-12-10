@@ -175,7 +175,7 @@ struct Deprecated5Page {
         true,
         this.safeTop
       )
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           // ------------ 通用配置
           BaseTabComponent({

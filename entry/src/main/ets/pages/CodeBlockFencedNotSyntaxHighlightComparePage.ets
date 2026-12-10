@@ -41,18 +41,16 @@ struct CodeBlockFencedNotSyntaxHighlightComparePage {
       )
       Scroll(this.scroller) {
         Column() {
-          Column() {
-            CJMarkdown({
-              content: this.content,
-              scroller: this.markdownScroller,
-              config: this.markdownConfiguration,
-              plugin: this.markdownPlugin
-            })
-          }
-          .width('100%')
-          .padding(5)
-          .backgroundColor(0xFFFFFFFF)
+          CJMarkdown({
+            content: this.content,
+            scroller: this.markdownScroller,
+            config: this.markdownConfiguration,
+            plugin: this.markdownPlugin
+          })
         }
+        .width('100%')
+        .padding(5)
+        .backgroundColor(0xFFFFFFFF)
       }
       .align(Alignment.TopStart)
       .layoutWeight(1)

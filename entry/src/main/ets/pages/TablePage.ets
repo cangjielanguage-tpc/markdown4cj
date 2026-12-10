@@ -348,7 +348,7 @@ struct TablePage {
 
       // md文档展示部分
       Column() {
-        Scroll() {
+        Scroll(this.scroller) {
           Grid() {
             ForEach(this.folderList, (item: string, index: number) => {
             GridItem() {
@@ -456,7 +456,7 @@ struct TablePage {
         .backgroundColor(0xFFEAEAEA)
       }
 
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           Column() {
             Row() {

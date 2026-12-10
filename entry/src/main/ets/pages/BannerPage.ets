@@ -15,6 +15,7 @@ import {
 @Entry
 @Component
 struct BannerPage {
+  private scroller: Scroller = new Scroller() // 页面滚动控制器
   // ---------------- 通用
   @StorageProp('safeTop') safeTop: number = 0 // 顶部导航栏高度
   // rawfile路径
@@ -115,7 +116,7 @@ struct BannerPage {
 
       // md文档展示部分
       Column() {
-        Scroll() {
+        Scroll(this.scroller) {
           Grid() {
             ForEach(this.folderList, (item: string, index: number) => {
             GridItem() {
@@ -176,7 +177,7 @@ struct BannerPage {
         .backgroundColor(0xFFEAEAEA)
       }
 
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           Column() {
             Row() {

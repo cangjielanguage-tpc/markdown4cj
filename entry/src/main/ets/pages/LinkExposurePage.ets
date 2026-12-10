@@ -13,6 +13,7 @@ import { LinkExposureData } from '../model/LinkExposureData'
 @Entry
 @Component
 struct LinkExposurePage {
+  private scroller: Scroller = new Scroller() // 页面滚动控制器
   @StorageProp('safeTop') safeTop: number = 0
   rawFilePath: string = "037_LinkExposure"
   @State folderList: Array<string> = []
@@ -37,7 +38,7 @@ struct LinkExposurePage {
       titleComponent("链接曝光配置", 0xFF317AFF, true, this.safeTop)
       // md文档展示部分
       Column() {
-        Scroll() {
+        Scroll(this.scroller) {
           Grid() {
             ForEach(this.folderList, (item: string) => {
               GridItem() {
@@ -73,7 +74,7 @@ struct LinkExposurePage {
         .backgroundColor(0xFFEAEAEA)
       }
 
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           Column() {
             Row() {

@@ -12,6 +12,7 @@ import { BaseMDData } from '../model/BaseMDData'
 @Entry
 @Component
 struct SduiCardPage {
+  private scroller: Scroller = new Scroller() // 页面滚动控制器
   @StorageProp('safeTop') // 顶部导航栏高度
   safeTop: number = 0
   // rawfile路径
@@ -32,7 +33,7 @@ struct SduiCardPage {
         this.safeTop
       )
 
-      Scroll() {
+      Scroll(this.scroller) {
         Grid() {
           ForEach(this.folderList, (item: string) => {
             GridItem() {

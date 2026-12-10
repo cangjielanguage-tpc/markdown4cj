@@ -26,6 +26,7 @@ import { CodeBlockData } from '../model/CodeBlockData'
 @Entry
 @Component
 struct CodeBlockPage {
+  private scroller: Scroller = new Scroller() // 页面滚动控制器
   // ---------------- 通用
   @StorageProp('safeTop') // 顶部导航栏高度
   safeTop: number = 0
@@ -436,7 +437,7 @@ struct CodeBlockPage {
 
       // md文档展示部分
       Column() {
-        Scroll() {
+        Scroll(this.scroller) {
           Grid() {
             ForEach(this.folderList, (item: string, index: number) => {
             GridItem() {
@@ -567,7 +568,7 @@ struct CodeBlockPage {
         .backgroundColor(0xFFEAEAEA)
       }
 
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           // 通用样式配置
           Column() {

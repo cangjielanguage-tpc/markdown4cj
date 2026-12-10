@@ -15,6 +15,7 @@ import { HeadIDData } from '../model/HeadIDData'
 @Entry
 @Component
 struct HeadIDPage {
+  private scroller: Scroller = new Scroller() // 页面滚动控制器
   // ---------------- 通用
   @StorageProp('safeTop') // 顶部导航栏高度
   safeTop: number = 0
@@ -115,7 +116,7 @@ struct HeadIDPage {
 
       // md文档展示部分
       Column() {
-        Scroll() {
+        Scroll(this.scroller) {
           Grid() {
             ForEach(this.folderList, (item: string, index: number) => {
             GridItem() {
@@ -168,7 +169,7 @@ struct HeadIDPage {
         .backgroundColor(0xFFEAEAEA)
       }
 
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           Column() {
             Row() {

@@ -197,7 +197,7 @@ struct Deprecated1Page {
         true,
         this.safeTop
       )
-      Scroll() {
+      Scroll(this.scroller) {
         Column() {
           // ------------ 资源图标配置
           BaseTabComponent({

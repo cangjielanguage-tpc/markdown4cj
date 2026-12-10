@@ -42,18 +42,16 @@ struct ImageThemeCustomAllComparePage {
       )
       Scroll(this.scroller) {
         Column() {
-          Column() {
-            CJMarkdown({
-              content: this.content,
-              scroller: this.markdownScroller,
-              config: this.markdownConfiguration,
-              plugin: this.markdownPlugin
-            })
-          }
-          .width('100%') // 对齐仓颉对比页内层Column width(100.percent)
-          .padding(5) // 对齐仓颉对比页内层Column padding(5.0)：内容区两侧各收窄5，换行位置一致
-          .backgroundColor(0xFFFFFFFF) // 对齐仓颉对比页内层白色背景
+          CJMarkdown({
+            content: this.content,
+            scroller: this.markdownScroller,
+            config: this.markdownConfiguration,
+            plugin: this.markdownPlugin
+          })
         }
+        .width('100%') // 对齐仓颉对比页内层Column width(100.percent)
+        .padding(5) // 对齐仓颉对比页内层Column padding(5.0)：内容区两侧各收窄5，换行位置一致
+        .backgroundColor(0xFFFFFFFF) // 对齐仓颉对比页内层白色背景
       }
       .align(Alignment.TopStart)
       .layoutWeight(1)
