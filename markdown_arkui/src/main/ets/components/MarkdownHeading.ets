@@ -35,7 +35,6 @@ import { LatexParseQueue } from '../model/LatexParseQueue'
 import { MarkdownTheme } from '../theme/MarkdownTheme'
 import { SelectionRange } from '../model/SelectionRange'
 import {
-  blockFillWidth,
   buildInlineItemKey,
   imageUrlHandle,
   resolveRawfilePath,
@@ -205,119 +204,116 @@ export struct MarkdownHeading {
    * 注意：顶层ForEach直接引用this.list(@State)，不通过@Builder参数传递
    * 因为@Builder参数会创建本地副本，导致@State变化无法同步到ForEach
    *
-   * 层级压缩：原结构为 Row(背景/边距/动画) > Column(layoutWeight(1)撑宽) > Text+下划线，
-   * Row仅承载样式且只有Column一个孩子，其属性平移到Column上减少一层渲染节点。
-   * Column直接作为ListItem子节点后layoutWeight(1)不再生效（layoutWeight仅在
-   * Row/Column/Flex主轴生效，见SDK common.d.ts），改用blockFillWidth撑满宽度
-   * （width('100%')百分比基数不扣自身margin，margin>0时节点右移溢出父容器，
-   * 实测文本偏移出屏幕右边界，故用calc显式扣除水平margin，margin=0时等价'100%'）。
-   *
-   * 使用契约：本组件按「ListItem直接子节点」设计。若未来放进Row/Column且存在
-   * 兄弟节点，width('100%')会占满父宽而非layoutWeight语义的「剩余空间」，
-   * 两者行为分叉，届时需改回layoutWeight或恢复双容器结构。
+   * 层级结构：Row(背景/边距/转场动画) > Column(layoutWeight(1)撑满父内容区) > Text+下划线。
+   * layoutWeight(1)使内层Column精确撑满「父宽-当前标题级别水平margin」，与仓颉库标题渲染一致
+   * （此前曾压缩为单Column+blockFillWidth(calc)方案，calc百分比基数解析比layoutWeight
+   * 撑满少约3.4vp，标题容器宽度与仓颉库不一致，且标题块比段落块窄3.4vp、右边缘不齐）。
+   * 注意：layoutWeight挂内层Column、外层Row挂ListItem时正常生效；若将内层Column直接
+   * 挂ListItem（无Row包裹），layoutWeight将失效（layoutWeight仅在Row/Column/Flex主轴
+   * 生效，见SDK common.d.ts），勿再压缩层级。
    */
   @Builder
   headingColumn() {
-    Column() {
-      if (!this.theme.imageTheme.isImageMixedLayout
-        && this.list.length === 1
-        && (this.list[0].nodeType === "Image" || this.list[0].nodeType === "StyleImage" || this.list[0].nodeType === "ImageHtmlNode")) {
-        MarkdownImageBlock({
-          item: this.list[0],
-          imageTheme: this.theme.imageTheme,
-          componentWidth: this.componentWidth,
-          imageCallback: this.imageCallback,
-          imageDownloadCallback: this.imageDownloadCallback,
-          imageReplaceCallback: this.imageReplaceCallback
-        })
-      } else {
-        Text(undefined, { controller: this.textController }) {
-          ForEach(
-            this.list,
-            (item: NodeView, index: number) => {
-              this.headingInlineItem(item, index)
-            },
-            (item: NodeView, index: number) => {
-              // 纯函数key：不在keygen里做textContent累加等副作用（框架每次diff都会重跑keygen，
-              // 副作用会导致文本重复累加与O(n²)字符串拷贝）。文本内容改为使用点惰性计算buildTextContent()
-              // key追加componentWidth：控件宽度变化（首次布局收敛/旋转/分屏）时item重建，
-              // 公式与图片的显示尺寸按新宽度重算（与仓颉key含控件宽度对齐）
-              return buildInlineItemKey(index, item, true,
-                this.theme.linkTheme.linkCircleIconMargin, this.theme.linkTheme.linkRectIconMargin, this.theme.linkTheme.linkRectToolIconMargin) + '-' + this.componentWidth
-            }
-          )
-        }
-        .textAlign(TextAlign.Start)
-        .copyOption(
-          this.theme.globalTheme.isOnCopy ? CopyOptions.LocalDevice : CopyOptions.None
-        )
-        .onCopy((str) => {
-          this.textCopyCallback?.(str)
-        })
-        .id(this.headingId)
-        // 曝光回调条件注册（onSizeChange）：未启用曝光的接入方零注册。
-        // 翻转时重建 modifier（@State 引用变化触发 build 重跑重新应用）。
-        .attributeModifier(this.exposureModifier)
-        .backgroundColor(this.textBackgroundColor)
-        .selectedBackgroundColor(this.selectBackgroundColor)
-        .selection(this.selection.start, this.selection.end)
-        .onTextSelectionChange((selectionStart: number, selectionEnd: number): void => {
-          this.updateSelection(selectionStart, selectionEnd)
-          this.textBackgroundColor = COLOR_TRANSPARENT
-          this.selectBackgroundColor = this.markdownHighlightParagraph.selectedParagraphBackgroundColor
-        })
-        .parallelGesture(
-          LongPressGesture({ repeat: false, duration: 400})
-            .onAction((event: GestureEvent) => {
-              this.textBackgroundColor = this.markdownHighlightParagraph.beforeSelectedParagraphBackgroundColor
-            })
-            .onActionEnd((event: GestureEvent) => {
-              if (!this.theme.globalTheme.isOnCopy) { // 不启用长按复制时使用自定义方法
-                this.textBackgroundColor = COLOR_TRANSPARENT
-                this.customLongPressCallback?.(this.buildTextContent()) // 调用用户自定义长按回调方法
+    // 双容器结构（对齐仓颉库渲染）：Row承载背景/边距/转场动画，内层Column以layoutWeight(1)
+    // 撑满父内容区（精确=父宽-当前标题级别水平margin）。此前单Column+blockFillWidth(calc)
+    // 方案中calc百分比基数解析比layoutWeight撑满少约3.4vp，标题容器宽度与仓颉库不一致，
+    // 长标题在断点临界处断行翻转、逐行错位，且标题块比段落块窄3.4vp（右边缘不齐）。
+    // layoutWeight挂内层Column、外层Row挂ListItem时正常生效；勿再将内层Column直接挂
+    // ListItem（无Row包裹会导致layoutWeight失效）。下划线Divider的width('100%')钉在
+    // 内层Column内容区内，随容器宽度同步变化。
+    Row() {
+      Column() {
+        if (!this.theme.imageTheme.isImageMixedLayout
+          && this.list.length === 1
+          && (this.list[0].nodeType === "Image" || this.list[0].nodeType === "StyleImage" || this.list[0].nodeType === "ImageHtmlNode")) {
+          MarkdownImageBlock({
+            item: this.list[0],
+            imageTheme: this.theme.imageTheme,
+            componentWidth: this.componentWidth,
+            imageCallback: this.imageCallback,
+            imageDownloadCallback: this.imageDownloadCallback,
+            imageReplaceCallback: this.imageReplaceCallback
+          })
+        } else {
+          Text(undefined, { controller: this.textController }) {
+            ForEach(
+              this.list,
+              (item: NodeView, index: number) => {
+                this.headingInlineItem(item, index)
+              },
+              (item: NodeView, index: number) => {
+                // 纯函数key：不在keygen里做textContent累加等副作用（框架每次diff都会重跑keygen，
+                // 副作用会导致文本重复累加与O(n²)字符串拷贝）。文本内容改为使用点惰性计算buildTextContent()
+                // key追加componentWidth：控件宽度变化（首次布局收敛/旋转/分屏）时item重建，
+                // 公式与图片的显示尺寸按新宽度重算（与仓颉key含控件宽度对齐）
+                return buildInlineItemKey(index, item, true,
+                  this.theme.linkTheme.linkCircleIconMargin, this.theme.linkTheme.linkRectIconMargin, this.theme.linkTheme.linkRectToolIconMargin) + '-' + this.componentWidth
               }
-            })
-        )
-        .bindSelectionMenu(TextSpanType.TEXT, this.CustomMenu, TextResponseType.LONG_PRESS, {
-          onMenuShow: () => {
-            this.needHideMenu = false
-          },
-          onMenuHide: () => {
-            this.needHideMenu = true
+            )
           }
-        })
-        .bindSelectionMenu(TextSpanType.IMAGE, this.NullMenu(), TextResponseType.LONG_PRESS, {
-          onMenuShow: () => {
-            this.needHideMenu = false
-          },
-          onMenuHide: () => {
-            this.needHideMenu = true
-          }
-        })
-        .bindSelectionMenu(TextSpanType.MIXED, this.CustomMenu, TextResponseType.LONG_PRESS, {
-          onMenuShow: () => {
-            this.needHideMenu = false
-          },
-          onMenuHide: () => {
-            this.needHideMenu = true
-          }
-        })
-      }
+          .textAlign(TextAlign.Start)
+          .copyOption(
+            this.theme.globalTheme.isOnCopy ? CopyOptions.LocalDevice : CopyOptions.None
+          )
+          .onCopy((str) => {
+            this.textCopyCallback?.(str)
+          })
+          .id(this.headingId)
+          // 曝光回调条件注册（onSizeChange）：未启用曝光的接入方零注册。
+          // 翻转时重建 modifier（@State 引用变化触发 build 重跑重新应用）。
+          .attributeModifier(this.exposureModifier)
+          .backgroundColor(this.textBackgroundColor)
+          .selectedBackgroundColor(this.selectBackgroundColor)
+          .selection(this.selection.start, this.selection.end)
+          .onTextSelectionChange((selectionStart: number, selectionEnd: number): void => {
+            this.updateSelection(selectionStart, selectionEnd)
+            this.textBackgroundColor = COLOR_TRANSPARENT
+            this.selectBackgroundColor = this.markdownHighlightParagraph.selectedParagraphBackgroundColor
+          })
+          .parallelGesture(
+            LongPressGesture({ repeat: false, duration: 400})
+              .onAction((event: GestureEvent) => {
+                this.textBackgroundColor = this.markdownHighlightParagraph.beforeSelectedParagraphBackgroundColor
+              })
+              .onActionEnd((event: GestureEvent) => {
+                if (!this.theme.globalTheme.isOnCopy) { // 不启用长按复制时使用自定义方法
+                  this.textBackgroundColor = COLOR_TRANSPARENT
+                  this.customLongPressCallback?.(this.buildTextContent()) // 调用用户自定义长按回调方法
+                }
+              })
+          )
+          .bindSelectionMenu(TextSpanType.TEXT, this.CustomMenu, TextResponseType.LONG_PRESS, {
+            onMenuShow: () => {
+              this.needHideMenu = false
+            },
+            onMenuHide: () => {
+              this.needHideMenu = true
+            }
+          })
+          .bindSelectionMenu(TextSpanType.IMAGE, this.NullMenu(), TextResponseType.LONG_PRESS, {
+            onMenuShow: () => {
+              this.needHideMenu = false
+            },
+            onMenuHide: () => {
+              this.needHideMenu = true
+            }
+          })
+          .bindSelectionMenu(TextSpanType.MIXED, this.CustomMenu, TextResponseType.LONG_PRESS, {
+            onMenuShow: () => {
+              this.needHideMenu = false
+            },
+            onMenuHide: () => {
+              this.needHideMenu = true
+            }
+          })
+        }
 
-      this.headingUnderline()
+        this.headingUnderline()
+      }
+      .alignItems(HorizontalAlign.Start)
+      .justifyContent(FlexAlign.Center)
+      .layoutWeight(1)
     }
-    .alignItems(HorizontalAlign.Start)
-    .justifyContent(FlexAlign.Center)
-    // 原内层Column靠layoutWeight(1)在外层Row内撑满宽度；去掉外层Row后直接挂
-    // ListItem，layoutWeight失效，需width撑满。实测width('100%')百分比基数不扣
-    // 自身margin，margin.left右移节点导致右边缘溢出（文本偏移出屏幕右边界），
-    // 故用blockFillWidth按当前标题级别显式扣除水平margin（margin=0时仍为'100%'，
-    // 默认主题不变）。Text仍为自适应宽度，曝光快照坐标系不变；
-    // 下划线Divider显式width('100%')钉在背景内容区内。
-    .width(blockFillWidth(
-      headingMarginLeft(this.node.headingLevel, this.theme.headingTheme),
-      headingMarginRight(this.node.headingLevel, this.theme.headingTheme)
-    ))
     .backgroundColor(headingBackgroundColor(
       this.node.headingLevel,
       this.theme.globalTheme,
