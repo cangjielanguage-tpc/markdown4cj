@@ -21,6 +21,38 @@ func blockImageKeyLengthStr(length: ?Length): String {
 }
 
 /**
+ * 构建渲染用Markdown插件链（统一出口：渲染组件与外部独立实例共用，保证插件链配置一致）
+ *
+ * @param setextEnabled 是否解析setext标题（true:沿用内置Heading解析流程；false:挂载ATX-only标题解析插件关闭setext）
+ * @return Markdown 解析器实例
+ */
+func createMarkdownPluginChain(setextEnabled: Bool): Markdown {
+    var chain = Markdown.builder()
+    if (!setextEnabled) {
+        // 关闭setext：需最先挂载（插件内部整集替换enabledBlockTypes并注册ATX-only标题工厂，对齐解析器测试中的挂载位置）
+        chain = chain.usePlugin(CustomHeadingParserPlugin(setextEnabled))
+    }
+    return chain
+        .usePlugin(HtmlPlugin.create()) // HTML插件
+        .usePlugin(TaskListPlugin.create()) // 任务列表插件
+        .usePlugin(StrikethroughPlugin.create()) // 删除线插件
+        .usePlugin(TablePlugin.create()) // 表格插件
+        .usePlugin(LatexMathPluginV2.create()) // 数学公式插件
+        .usePlugin(BlockAudioPlugin.create()) // 音频插件
+        .usePlugin(BlockVideoPlugin.create()) // 视频插件
+        .usePlugin(LinkifyPlugin.create([])) // 自动链接插件
+        .usePlugin(ImageSlidePlugin.create()) // 幻灯片插件
+        .usePlugin(ImageStylePlugin.create()) // ImageStyle插件
+        .usePlugin(CodeListPlugin.create()) // 代码列表标签插件
+        .usePlugin(FootnotePlugin.create()) // 脚注插件
+        .usePlugin(TocPlugin.create()) // TOC插件
+        .usePlugin(ImageCollectPlugin.create()) // 图片列表插件
+        .usePlugin(NodeIdPlugin.create()) // 唯一ID标识插件（必须最后添加）
+        .includeSourceSpans(2) // BLOCKS_AND_INLINES（必须最后设置）
+        .build() // markdown插件
+}
+
+/**
  * Markdown预览自定义控件
  */
 @Component
@@ -41,25 +73,7 @@ public class MarkdownComponent {
     // 同一实例不可再从其他线程使用（如主线程调preMarkwonHeightByNode做高度估算），
     // 否则并发解析会损坏插件内部状态导致随机SIGSEGV。
     // 需要在别处解析时，请为该用途单独构建一份插件链（配置一致即可）。
-    var markdownPlugin: Markdown = Markdown
-        .builder()
-        .usePlugin(HtmlPlugin.create()) // HTML插件
-        .usePlugin(TaskListPlugin.create()) // 任务列表插件
-        .usePlugin(StrikethroughPlugin.create()) // 删除线插件
-        .usePlugin(TablePlugin.create()) // 表格插件
-        .usePlugin(LatexMathPluginV2.create()) // 数学公式插件
-        .usePlugin(BlockAudioPlugin.create()) // 音频插件
-        .usePlugin(BlockVideoPlugin.create()) // 视频插件
-        .usePlugin(LinkifyPlugin.create([])) // 自动链接插件
-        .usePlugin(ImageSlidePlugin.create()) // 幻灯片插件
-        .usePlugin(ImageStylePlugin.create()) // ImageStyle插件
-        .usePlugin(CodeListPlugin.create()) // 代码列表标签插件
-        .usePlugin(FootnotePlugin.create()) // 脚注插件
-        .usePlugin(TocPlugin.create()) // TOC插件
-        .usePlugin(ImageCollectPlugin.create()) // 图片列表插件
-        .usePlugin(NodeIdPlugin.create()) // 唯一ID标识插件
-        .includeSourceSpans(2) // BLOCKS_AND_INLINES
-        .build() // markdown插件
+    var markdownPlugin: Markdown = createMarkdownPluginChain(true) // markdown插件（默认按CommonMark解析setext标题，aboutToAppear按配置重建）
     @BuilderParam
     var adBuilder: (NodeView) -> Unit = ADBuilder // 自定义广告块结构布局
     @BuilderParam
@@ -116,6 +130,11 @@ public class MarkdownComponent {
             markdownConfiguration.markdownTheme.prismTheme = PrismThemeDarcula.create()
         } else {
             markdownConfiguration.markdownTheme.prismTheme = PrismThemeDefault.create()
+        }
+        // 标题setext解析开关：默认开启沿用成员初始化时的插件链；关闭时挂载ATX-only标题解析插件重建插件链
+        // （必须在首次解析前完成，此处赋值时机早于incBase创建与refreshData首次解析）
+        if (!markdownConfiguration.setextEnabled) {
+            markdownPlugin = createMarkdownPluginChain(markdownConfiguration.setextEnabled)
         }
         incBase = IncreaseParserV2(markdownPlugin) // 加载插件
         // 控件宽度初值保持0，不预设屏幕宽：与ArkUI一致，宽度必须由根List的onSizeChange给出真实值。

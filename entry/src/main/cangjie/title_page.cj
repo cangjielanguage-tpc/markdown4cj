@@ -3,6 +3,42 @@ package ohos_app_cangjie_entry
 import ohos.state_macro_manage.*
 import ohos.hybrid_base.*
 
+/**
+ * 标题页插件链构建（统一出口：渲染链与高度估算链共用，保证解析行为一致）
+ * 顶层函数：成员初始化器无法调用实例方法，插件链构建须放在包级
+ *
+ * @param setextEnabled 是否解析setext标题（true:沿用内置Heading解析流程；false:挂载ATX-only标题解析插件关闭setext）
+ * @param withSourceSpans 是否记录SourceSpan（渲染链增量解析必需，须最后开启；高度估算链无需）
+ * @return Markdown 解析器实例
+ */
+func buildTitlePagePluginChain(setextEnabled: Bool, withSourceSpans!: Bool = false): Markdown {
+    var chain = Markdown.builder()
+    if (!setextEnabled) {
+        // 关闭setext：需最先挂载（插件内部整集替换enabledBlockTypes并注册ATX-only标题工厂，对齐解析器测试中的挂载位置）
+        chain = chain.usePlugin(CustomHeadingParserPlugin(setextEnabled))
+    }
+    chain = chain
+        .usePlugin(HtmlPlugin.create()) // HTML插件
+        .usePlugin(TaskListPlugin.create()) // 任务列表插件
+        .usePlugin(StrikethroughPlugin.create()) // 删除线插件
+        .usePlugin(TablePlugin.create()) // 表格插件
+        .usePlugin(LatexMathPluginV2.create()) // 数学公式插件
+        .usePlugin(BlockAudioPlugin.create()) // 音频插件
+        .usePlugin(BlockVideoPlugin.create()) // 视频插件
+        .usePlugin(LinkifyPlugin.create([])) // 自动链接插件
+        .usePlugin(ImageSlidePlugin.create()) // 幻灯片插件
+        .usePlugin(ImageStylePlugin.create()) // ImageStyle插件
+        .usePlugin(CodeListPlugin.create()) // 代码列表标签插件
+        .usePlugin(FootnotePlugin.create()) // 脚注插件
+        .usePlugin(TocPlugin.create()) // TOC插件
+        .usePlugin(ImageCollectPlugin.create()) // 图片列表插件
+        .usePlugin(NodeIdPlugin.create()) // 唯一ID标识插件（必须最后添加）
+    if (withSourceSpans) {
+        chain = chain.includeSourceSpans(2) // BLOCKS_AND_INLINES（增量解析必需，必须最后设置）
+    }
+    return chain.build()
+}
+
 @HybridComponentEntry
 @Component
 class TitlePage {
@@ -34,6 +70,7 @@ class TitlePage {
     var selectedFileName: String = ""
     @State var cfg_isFull: String = "true"
     @State var cfg_incrementalAnalysis: String = "false"
+    @State @Watch[onConfigChanged] var cfg_setextEnabled: String = "true"
     @State @Watch[onConfigChanged] var cfg_enableParseThrottle: String = "false"
     @State @Watch[onConfigChanged] var cfg_parseThrottleMs: String = "200"
     @State var cfg_time: String = "50"
@@ -173,45 +210,11 @@ class TitlePage {
     var loadGeneration: Int64 = 0 // 流式加载世代计数：切换文件时使旧的流式循环失效，防止旧内容追加到新文件内容上
     @State
     var markdownConfiguration: MarkdownConfiguration = MarkdownConfiguration.createEmpty()
-    var markdownPlugin: Markdown = Markdown
-        .builder()
-        .usePlugin(HtmlPlugin.create())
-        .usePlugin(TaskListPlugin.create())
-        .usePlugin(StrikethroughPlugin.create())
-        .usePlugin(TablePlugin.create())
-        .usePlugin(LatexMathPluginV2.create())
-        .usePlugin(BlockAudioPlugin.create())
-        .usePlugin(BlockVideoPlugin.create())
-        .usePlugin(LinkifyPlugin.create([]))
-        .usePlugin(ImageSlidePlugin.create())
-        .usePlugin(ImageStylePlugin.create())
-        .usePlugin(CodeListPlugin.create())
-        .usePlugin(FootnotePlugin.create())
-        .usePlugin(TocPlugin.create())
-        .usePlugin(ImageCollectPlugin.create())
-        .usePlugin(NodeIdPlugin.create())
-        .includeSourceSpans(2) // 增量解析必需：记录SourceSpan供增量定位脏块，须最后添加
-        .build()
-    // 高度估算专用插件链：配置与渲染插件链一致，nodeId按内容哈希计算，与渲染结果一致
+    var markdownPlugin: Markdown = buildTitlePagePluginChain(true, withSourceSpans: true) // 渲染插件链（SourceSpan供增量定位脏块，须最后开启）
+    // 高度估算专用插件链：配置与渲染插件链一致（不含SourceSpan），nodeId按内容哈希计算，与渲染结果一致
     // 主线程高度解析与worker渲染解析使用不同实例，避免并发共享插件内部状态导致解析树损坏闪退
-    var markdownHeightPlugin: Markdown = Markdown
-        .builder()
-        .usePlugin(HtmlPlugin.create())
-        .usePlugin(TaskListPlugin.create())
-        .usePlugin(StrikethroughPlugin.create())
-        .usePlugin(TablePlugin.create())
-        .usePlugin(LatexMathPluginV2.create())
-        .usePlugin(BlockAudioPlugin.create())
-        .usePlugin(BlockVideoPlugin.create())
-        .usePlugin(LinkifyPlugin.create([]))
-        .usePlugin(ImageSlidePlugin.create())
-        .usePlugin(ImageStylePlugin.create())
-        .usePlugin(CodeListPlugin.create())
-        .usePlugin(FootnotePlugin.create())
-        .usePlugin(TocPlugin.create())
-        .usePlugin(ImageCollectPlugin.create())
-        .usePlugin(NodeIdPlugin.create())
-        .build()
+    var markdownHeightPlugin: Markdown = buildTitlePagePluginChain(true)
+    var appliedSetextEnabled: Bool = true // 当前插件链已应用的setext开关值（避免无关配置变更触发插件链重建）
     @State
     var estimatedHeightByNode: Float64 = 0.0
 
@@ -285,7 +288,28 @@ class TitlePage {
         }
     }
 
+    // setext开关切换后重建预览：解析行为固化在插件链实例中，已创建的渲染组件不会感知开关变化，
+    // 须先置空内容卸载组件，下一帧重新加载当前文件触发组件重建（aboutToAppear按新配置重建插件链）
+    func reloadPreviewForPluginChainChange(): Unit {
+        if (selectedFileName == "") {
+            return // 尚未选择文件，预览组件未创建，无需重建
+        }
+        mdStr = ""
+        launch {
+            loadFile(selectedFileName)
+        }
+    }
+
     func updateConfig() {
+        // 标题setext解析开关：解析行为在插件链构建时固化，开关变化需重建两条插件链并重建预览组件
+        let setextEnabled = parseBool(cfg_setextEnabled)
+        markdownConfiguration.setSetextEnabled(setextEnabled)
+        if (setextEnabled != appliedSetextEnabled) {
+            appliedSetextEnabled = setextEnabled
+            markdownPlugin = buildTitlePagePluginChain(setextEnabled, withSourceSpans: true)
+            markdownHeightPlugin = buildTitlePagePluginChain(setextEnabled)
+            reloadPreviewForPluginChainChange()
+        }
         let theme = markdownConfiguration.getMarkdownTheme()
         let globalTheme = theme.getGlobalTheme()
         globalTheme.blockMarginTop = parseFloat64(cfg_blockMarginTop)
@@ -558,6 +582,7 @@ class TitlePage {
                             Column {
                                 ConfigTabSelector(title: "是否全量加载 - ", options: booleanList, defaultValue: "true", configKey: "", currentValue: cfg_isFull, onSelect: { v => cfg_isFull = v })
                                 ConfigTabSelector(title: "是否增量解析 - ", options: booleanList, defaultValue: "false", configKey: "", currentValue: cfg_incrementalAnalysis, onSelect: { v => cfg_incrementalAnalysis = v })
+                                ConfigTabSelector(title: "是否解析Setext标题 - ", options: booleanList, defaultValue: "true", configKey: "", currentValue: cfg_setextEnabled, onSelect: { v => cfg_setextEnabled = v })
                                 ConfigTabSelector(title: "是否启用解析节流 - ", options: booleanList, defaultValue: "false", configKey: "", currentValue: cfg_enableParseThrottle, onSelect: { v => cfg_enableParseThrottle = v })
                                 ConfigTabSelector(title: "解析节流间隔(ms) - ", options: timeList, defaultValue: "200", configKey: "", currentValue: cfg_parseThrottleMs, onSelect: { v => cfg_parseThrottleMs = v })
                                 ConfigTabSelector(title: "增量加载间隔时间 - ", options: timeList, defaultValue: "50", configKey: "", currentValue: cfg_time, onSelect: { v => cfg_time = v })

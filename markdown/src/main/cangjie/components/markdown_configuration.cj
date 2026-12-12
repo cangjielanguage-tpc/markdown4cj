@@ -48,6 +48,7 @@ public class MarkdownConfiguration {
     var paragraphHeadingAnimationStart: ?() -> Unit = None // 段落动画开始回调
     var paragraphHeadingAnimationEnd: ?() -> Unit = None // 段落动画结束回调
     var customLongPressCallback: ?(String) -> Unit = None // 段落长按回调（返回段落纯文本内容）
+    var setextEnabled: Bool = true // 是否解析setext标题（true:按CommonMark规范解析setext标题,false:仅解析ATX(#)标题）
 
     /**
      * 创建Config对象
@@ -75,7 +76,7 @@ public class MarkdownConfiguration {
      * @return MarkdownConfiguration 创建MarkdownConfiguration对象
      */
     public static func copy(copyFrom: MarkdownConfiguration): MarkdownConfiguration {
-        return MarkdownConfiguration(markdownTheme: copyFrom.markdownTheme, textCopyCallback: copyFrom.textCopyCallback, linkCallback: copyFrom.linkCallback, imageCallback: copyFrom.imageCallback, imageReplaceCallback: copyFrom.imageReplaceCallback, imageDownloadCallback: copyFrom.imageDownloadCallback, audioCallback: copyFrom.audioCallback, videoCallback: copyFrom.videoCallback, videoImageCallback: copyFrom.videoImageCallback, videoReleaseCallback: copyFrom.videoReleaseCallback, videoDownloadCallback: copyFrom.videoDownloadCallback, codeCopyCallback: copyFrom.codeCopyCallback, codeFullScreenCallback: copyFrom.codeFullScreenCallback, latexImageCallback: copyFrom.latexImageCallback, latexStrCallback: copyFrom.latexStrCallback, tocIndexCallback: copyFrom.tocIndexCallback, footnoteCallback: copyFrom.footnoteCallback, nodeString: copyFrom.nodeString, tableCopyCallback: copyFrom.tableCopyCallback, elementExposureCallback: copyFrom.elementExposureCallback, exposureThreshold: copyFrom.exposureThreshold, markdownHighlightParagraph: copyFrom.markdownHighlightParagraph, scrollController: copyFrom.scrollController, paragraphHeadingAnimationStart: copyFrom.paragraphHeadingAnimationStart, paragraphHeadingAnimationEnd: copyFrom.paragraphHeadingAnimationEnd, customLongPressCallback: copyFrom.customLongPressCallback)
+        return MarkdownConfiguration(markdownTheme: copyFrom.markdownTheme, textCopyCallback: copyFrom.textCopyCallback, linkCallback: copyFrom.linkCallback, imageCallback: copyFrom.imageCallback, imageReplaceCallback: copyFrom.imageReplaceCallback, imageDownloadCallback: copyFrom.imageDownloadCallback, audioCallback: copyFrom.audioCallback, videoCallback: copyFrom.videoCallback, videoImageCallback: copyFrom.videoImageCallback, videoReleaseCallback: copyFrom.videoReleaseCallback, videoDownloadCallback: copyFrom.videoDownloadCallback, codeCopyCallback: copyFrom.codeCopyCallback, codeFullScreenCallback: copyFrom.codeFullScreenCallback, latexImageCallback: copyFrom.latexImageCallback, latexStrCallback: copyFrom.latexStrCallback, tocIndexCallback: copyFrom.tocIndexCallback, footnoteCallback: copyFrom.footnoteCallback, nodeString: copyFrom.nodeString, tableCopyCallback: copyFrom.tableCopyCallback, elementExposureCallback: copyFrom.elementExposureCallback, exposureThreshold: copyFrom.exposureThreshold, markdownHighlightParagraph: copyFrom.markdownHighlightParagraph, scrollController: copyFrom.scrollController, paragraphHeadingAnimationStart: copyFrom.paragraphHeadingAnimationStart, paragraphHeadingAnimationEnd: copyFrom.paragraphHeadingAnimationEnd, customLongPressCallback: copyFrom.customLongPressCallback, setextEnabled: copyFrom.setextEnabled)
     }
     public func setMarkdownTheme(markdownTheme: MarkdownTheme): MarkdownConfiguration {
         this.markdownTheme = markdownTheme
@@ -425,6 +426,21 @@ public class MarkdownConfiguration {
      */
     public func setCustomLongPressCallback(cb: (String) -> Unit): MarkdownConfiguration {
         this.customLongPressCallback = cb
+        return this
+    }
+
+    /**
+     * 设置是否解析setext标题
+     * setext标题：段落文本后跟下划线行构成的标题（"Title\n===" 为一级标题、"Title\n---" 为二级标题）。
+     * 默认true按CommonMark规范解析；false时关闭setext解析，仅解析ATX(#)标题，
+     * 此时 "===" 退回段落文本、"---" 退回分隔线（对齐解析器 CustomHeadingParserPlugin 行为）。
+     * 注意：该开关在组件创建时生效，组件创建后修改不会重新解析。
+     *
+     * @param setextEnabled 是否解析setext标题
+     * @return MarkdownConfiguration MarkdownConfiguration对象
+     */
+    public func setSetextEnabled(setextEnabled: Bool): MarkdownConfiguration {
+        this.setextEnabled = setextEnabled
         return this
     }
 
