@@ -101,7 +101,7 @@ Markdown4cj是一个用仓颉语言编写的适用于鸿蒙系统的Markdown库�
 - `markdown src main resources` 资源文件目录
 - `markdown src main cangjie components` markdown UI页面目录
 - `markdown src main cangjie texttoimg4cj` markdown 文本转图片模块
-- markdown 数据解析与插件由 markdown_parser 依赖提供（tag v1.0.1-markdown-parser，基于 commonmark4cj）
+- markdown 数据解析与插件由 markdown_parser 依赖提供（tag v1.0.2-markdown-parser，基于 commonmark4cj）
 
 ### 接口说明
 
@@ -257,7 +257,7 @@ markdown依赖三方库：
 | 3  | prism4cj     | v1.0.6         |
 | 4  | formula      | v2.0.0         |
 | 5  | codeformat   | v1.0.7         |
-| 6  | markdown_parser | v1.0.1      |
+| 6  | markdown_parser | v1.0.2      |
 
 1、三方库静态链接和动态链接区别
 
