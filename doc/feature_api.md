@@ -263,6 +263,7 @@ export class MarkdownPlugin {
   isWhitelistPlugin: boolean = false // 是否加载白名单宽松分隔符插件
   mode: DelimiterFilterMode = DelimiterFilterMode.Permissive // 分隔符过滤模式
   whitelist: Array<string> = [] // 白名单列表
+  isSetextEnabled: boolean = true // 是否启用setext标题解析（true：下划线文本解析为标题；false：关闭setext解析）
   blockImageCard?: (desc: string, imageSrc: string, title: string) => boolean = undefined // 自定义卡片块级图片条件
   blockLinkCard?: (desc: string, link: string, title: string) => boolean = undefined // 自定义卡片块级链接条件
 
@@ -413,6 +414,12 @@ export class MarkdownPlugin {
    * @param mode 加载模式。 - undefined：不加载插件。DelimiterFilterMode：(0:宽松模式，1：严格模式)。Array<string>：白名单模式
    */
   setIsWhitelistPlugin(mode: undefined | DelimiterFilterMode | Array<string>): void
+
+  /**
+   * 设置是否启用setext标题解析
+   * @param isSetextEnabled 是否启用setext标题解析 - true：不加载CustomHeadingParserPlugin，下划线文本正常解析为标题；false：加载插件关闭setext解析（标题文本按段落渲染，`---` 下划线行按段落+分割线渲染）。默认true
+   */
+  setIsSetextEnabled(isSetextEnabled: boolean): void
 
 }
 ```

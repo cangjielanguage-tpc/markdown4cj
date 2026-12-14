@@ -9,7 +9,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 // markdown_arkui/oh-package.json5 以 ./har/xxx.har 引用这 4 个预编译依赖
 const HAR_DIR = path.join(PROJECT_ROOT, 'markdown_arkui', 'har');
 
-// Cangjie-TPC 在 gitcode.com 发布的 hybrid 产物清单（prism 与 markdown_parser 为 v2.0.2-hybrid，其余为 v2.0.1-hybrid），与下载内容 SHA256 绑定，
+// Cangjie-TPC 在 gitcode.com 发布的 hybrid 产物清单（markdown_parser 为 v2.0.4-markdown-parser-hybrid，prism 为 v2.0.2-hybrid，其余为 v2.0.1-hybrid），与下载内容 SHA256 绑定，
 // 校验不一致即视为下载损坏或被篡改，不会进入构建
 const ARTIFACTS = [
     {
@@ -24,8 +24,8 @@ const ARTIFACTS = [
     },
     {
         name: 'markdown_parser_hybrid.har',
-        url: 'https://gitcode.com/Cangjie-TPC/markdown4cj/releases/download/v2.0.3-markdown-parser-hybrid/markdown_parser_hybrid_6.1.1-v2.0.3-markdown-parser-hybrid.har',
-        sha256: 'f07d3d4bda93f181e6f6d3209c1a56a2a12fa28f05cb65046394e2f50ff03789'
+        url: 'https://gitcode.com/Cangjie-TPC/markdown4cj/releases/download/v2.0.4-markdown-parser-hybrid/markdown_parser_hybrid_6.1.1-v2.0.4-markdown-parser-hybrid.har',
+        sha256: 'f989a32c7bc0738d6e946897b797ed0b3eda8b196288a1a29ca0dc674745c179'
     },
     {
         name: 'formula_hybrid.har',

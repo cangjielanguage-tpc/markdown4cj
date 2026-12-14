@@ -117,6 +117,12 @@ export class MarkdownPlugin {
    * 白名单列表
    */
   whitelist: Array<string> = []
+  /**
+   * 是否启用 setext 标题解析（默认启用）。
+   * 对应解析器 Options.setextEnabled：true/不传时不加载 CustomHeadingParserPlugin；
+   * false 时加载插件并关闭 setext 解析（`Title\n===` 变为段落，`Title\n---` 变为段落 + 分隔线，ATX 标题不受影响）
+   */
+  isSetextEnabled: boolean = true
 
   /**
    * 自定义卡片块级图片条件
@@ -369,6 +375,15 @@ export class MarkdownPlugin {
   }
 
   /**
+   * 设置是否启用 setext 标题解析
+   *
+   * @param isSetextEnabled 是否启用 setext 标题解析 - true：不加载 CustomHeadingParserPlugin，setext 标题正常解析；false：加载插件关闭 setext 解析，`Title\n===` 变为段落，`Title\n---` 变为段落 + 分隔线。默认true
+   */
+  setIsSetextEnabled(isSetextEnabled: boolean): void {
+    this.isSetextEnabled = isSetextEnabled
+  }
+
+  /**
    * 根据插件配置构建解析器Options
    *
    * @return 解析器Options对象
@@ -408,6 +423,7 @@ export class MarkdownPlugin {
       TaskListPlugin: this.isTaskListPlugin,
       TocPlugin: this.isTocPlugin,
       BlockCustomCardPlugin: this.isBlockCustomCardPlugin,
+      setextEnabled: this.isSetextEnabled,
       blockImageCard: this.blockImageCard,
       blockLinkCard: this.blockLinkCard,
       WhitelistLooseDelimiterPlugin: this.isWhitelistPlugin,
