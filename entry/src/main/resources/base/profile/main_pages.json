@@ -108,6 +108,8 @@
     "pages/LinkExposureDetailsPage",
     "pages/SduiCardPage",
     "pages/SduiCardDetailsPage",
+    "pages/SetextPage",
+    "pages/SetextDetailsPage",
     "pages/BlankPage",
     "pages/TocPage",
     "pages/TocDetailsPage",
