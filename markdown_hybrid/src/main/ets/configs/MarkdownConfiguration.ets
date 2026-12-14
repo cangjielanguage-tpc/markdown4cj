@@ -122,6 +122,11 @@ export class MarkdownConfiguration {
   private customLongPressCallback?: (text: string) => void = undefined
 
   /**
+   * 是否解析setext标题（true:按CommonMark规范解析setext标题,false:仅解析ATX(#)标题）
+   */
+  private setextEnabled: boolean = true
+
+  /**
    * 满足自定义块级图片的条件
    */
   private isBlockImageCustom?: (url: string) => boolean = undefined
@@ -645,6 +650,29 @@ export class MarkdownConfiguration {
    */
   getCustomLongPressCallback(): ((text: string) => void) | undefined {
     return this.customLongPressCallback
+  }
+
+  /**
+   * 设置是否解析setext标题
+   *
+   * setext标题：段落文本后跟下划线行构成的标题（"Title\n===" 为一级标题、"Title\n---" 为二级标题）。
+   * 默认true按CommonMark规范解析；false时关闭setext解析，仅解析ATX(#)标题。
+   * 注意：该开关在组件创建时生效，组件创建后修改不会重新解析。
+   *
+   * @param setextEnabled 是否解析setext标题
+   */
+  setSetextEnabled(setextEnabled: boolean): MarkdownConfiguration {
+    this.setextEnabled = setextEnabled
+    return this
+  }
+
+  /**
+   * 获取是否解析setext标题
+   *
+   * @returns 是否解析setext标题
+   */
+  getSetextEnabled(): boolean {
+    return this.setextEnabled
   }
 
   /**

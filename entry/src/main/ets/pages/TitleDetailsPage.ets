@@ -64,6 +64,8 @@ struct TitleDetailsPage {
   isInputEnded: boolean = false
 
   // ---------- 专有
+  @State // 是否解析setext标题（true:按CommonMark规范解析setext标题,false:仅解析ATX(#)标题）
+  setextEnabled: boolean = true
   @State // 一级标题背景颜色
   heading1BackgroundColor: number | undefined = undefined
   @State // 一级标题上外边距
@@ -318,6 +320,8 @@ struct TitleDetailsPage {
       this.globalBackgroundColor = titleData._backgroundColor
       this.openGestureSwipe = titleData._openGestureSwipe
       this.openGestureSwipeTest = titleData._openGestureSwipeTest
+      // ---------- 专有 - setext
+      this.setextEnabled = titleData._setextEnabled
       // ---------- 专有 - 一级标题
       this.heading1BackgroundColor = titleData._heading1BackgroundColor
       this.heading1MarginTop = titleData._heading1MarginTop
@@ -520,6 +524,8 @@ struct TitleDetailsPage {
 
   setMarkdownConfig(): MarkdownConfiguration {
     let config = new MarkdownConfiguration()
+    // 是否解析setext标题（该开关在组件创建时生效）
+    config.setSetextEnabled(this.setextEnabled)
     return config
   }
 

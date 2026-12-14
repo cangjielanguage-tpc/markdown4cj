@@ -334,6 +334,7 @@ class CJMarkdownComponent {
             if (let Some(v) <- w.customLongPressCallback) {
                 markdownConfiguration.setCustomLongPressCallback(v) // 段落长按回调
             }
+            markdownConfiguration.setSetextEnabled(w.setextEnabled) // 是否解析setext标题
         }
         return markdownConfiguration
     }

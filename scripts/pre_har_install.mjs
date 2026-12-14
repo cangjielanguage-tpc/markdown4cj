@@ -1,4 +1,4 @@
-// scripts/pre_stdx_install.mjs —— 下载 @cangjie-tpc/markdown 的预编译 HAR 依赖（共享工具见 pre_install_utils.mjs）
+// scripts/pre_har_install.mjs —— 下载 @cangjie-tpc/markdown 的预编译 HAR 依赖（共享工具见 pre_install_utils.mjs）
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -9,13 +9,13 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 // markdown_hybrid/oh-package.json5 以 ./har/markdown.har 引用这个预编译依赖
 const HAR_DIR = path.join(PROJECT_ROOT, 'markdown_hybrid', 'har');
 
-// Cangjie-TPC 在 gitcode.com 发布的 v2.0.0 产物清单，与下载内容 SHA256 绑定，
+// Cangjie-TPC 在 gitcode.com 发布的 v2.0.1 产物清单，与下载内容 SHA256 绑定，
 // 校验不一致即视为下载损坏或被篡改，不会进入构建
 const ARTIFACTS = [
     {
         name: 'markdown.har',
-        url: 'https://gitcode.com/Cangjie-TPC/markdown4cj/releases/download/v2.0.0/markdown_6.1.1-v2.0.0.har',
-        sha256: '4cc1ca07e4565ea6191a7178934ffad625fa1c1d5d521bf32b460bb9d96054fa'
+        url: 'https://gitcode.com/Cangjie-TPC/markdown4cj/releases/download/v2.0.1/markdown_6.1.1-v2.0.1.har',
+        sha256: '6a310224a4463ca1be64b323ccccc25c5f064cb8984936e6662ad3de808f9db6'
     }
 ];
 

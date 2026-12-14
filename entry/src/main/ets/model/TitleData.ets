@@ -1,6 +1,9 @@
 import { BaseMDData } from "./BaseMDData"
 
 export class TitleData extends BaseMDData {
+  // 是否解析setext标题（true:按CommonMark规范解析setext标题,false:仅解析ATX(#)标题）
+  _setextEnabled: boolean = true
+
   // 一级标题
   _heading1BackgroundColor: number | undefined = undefined // 一级标题背景颜色
   _heading1MarginTop: number = 8 // 一级标题上外边距
@@ -114,6 +117,11 @@ export class TitleData extends BaseMDData {
   _heading6TextFontFamily: string = 'HarmonyOS Sans' // 六级标题文本字体
   _heading6TextLineHeight: number = 22 // 六级标题文本行高
   _heading6TextLetterSpacing: number = 0 // 六级标题文本字符间距
+
+  // Setter方法 - setext
+  public set setextEnabled(value: boolean) {
+    this._setextEnabled = value
+  }
 
   // Setter方法 - 一级标题
   public set heading1BackgroundColor(value: number | undefined) {

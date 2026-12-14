@@ -1306,6 +1306,8 @@ export declare class CJMarkdownConfig {
 
   setCustomLongPressCallback(cb: (text: string) => void): void
 
+  setSetextEnabled(setextEnabled: boolean): void
+
   setIsBlockImageCustom(cb: (url: string) => boolean): void
 
   setIsInLineImageCustom(cb: (url: string) => boolean): void

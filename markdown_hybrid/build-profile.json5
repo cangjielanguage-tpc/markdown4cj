@@ -19,6 +19,8 @@
           "**/libcommonmark4cj.strikethrough.so",
           "**/libcommonmark4cj.table.so",
           "**/libformula.so",
+          // v2.0.1 har 新增的 mhchem 化学公式库，与本地构建产物同名冲突（00306049）
+          "**/libformula.mhchem.so",
           "**/liblatex.so",
           "**/libmarkdown.so",
           "**/libmarkdown.components.so",
@@ -46,6 +48,9 @@
           "**/lib*_diff.z.so",
           "**/libcj_*",
           "**/libcangjie-std-*.so",
+          // v2.0.1 har 新增的仓颉运行时与 ark_interop 桥库，与本地构建产物同名冲突（00306049）
+          "**/libcangjie-runtime.so",
+          "**/libohos.ark_interop.so",
           "**/libutf16string.z.so",
           "**/libboundscheck.so",
           "**/libpcre2-8.so.0"

@@ -133,6 +133,12 @@ public class CJMarkdownConfig {
     var customLongPressCallback: ?(String) -> Unit = None
 
     /**
+     * 是否解析setext标题（true:按CommonMark规范解析setext标题,false:仅解析ATX(#)标题）
+     * 该开关在组件创建时生效，组件创建后修改不会重新解析
+     */
+    var setextEnabled: Bool = true
+
+    /**
      * 满足自定义块级图片的条件
      */
     var isBlockImageCustom: ?(String) -> Bool = None
@@ -416,6 +422,19 @@ public class CJMarkdownConfig {
      */
     public func setCustomLongPressCallback(cb: (String) -> Unit): Unit {
         this.customLongPressCallback = cb
+    }
+
+    /**
+     * 设置是否解析setext标题
+     * setext标题：段落文本后跟下划线行构成的标题（"Title\n===" 为一级标题、"Title\n---" 为二级标题）。
+     * 默认true按CommonMark规范解析；false时关闭setext解析，仅解析ATX(#)标题，
+     * 此时 "===" 退回段落文本、"---" 退回分隔线。
+     * 注意：该开关在组件创建时生效，组件创建后修改不会重新解析。
+     *
+     * @param setextEnabled 是否解析setext标题
+     */
+    public func setSetextEnabled(setextEnabled: Bool): Unit {
+        this.setextEnabled = setextEnabled
     }
 
     /**

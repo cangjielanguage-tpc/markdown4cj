@@ -15,6 +15,12 @@
 13. MarkdownTheme 废弃接口清理：删除 setEnableParseThrottle/setParseThrottleMs，setTableScrollBarShow 参数由 BarState 改为 Bool
 14. 删除stdx直接依赖，三方库默认通过动态链接方式随har包提供
 15. 新增markdown_parser v1.0.1-markdown-parser git依赖；har包内核心库依赖同步升级（commonmark4cj v1.1.4-alpha.01、formula v2.0.0、codeformat v1.0.7）
+16. 新增setext标题解析开关接口（MarkdownConfiguration新增setextEnabled配置与setSetextEnabled接口），false时关闭setext标题解析、仅解析ATX(#)标题，该开关在组件创建时生效
+17. 底层依赖升级：@cangjie-tpc/markdown 预编译har升级至v2.0.1，markdown_parser升级至v1.0.2-markdown-parser，har包内新增mhchem化学公式库
+18. 底层性能优化：MarkdownConfiguration由@Prop深拷贝改为引用共享、互操作类缓存、高度估算异步化
+19. 底层问题修复：全量/流式加载切换文件闪退与内容串台、表格单元格内数学公式/图片超宽被裁剪、块级图片占位图渲染不一致、行内数学公式显示尺寸收敛不同步、imageStyle链路（增量就地分发/替换图宽高/边界越界）、链接图片化嵌套节点文本重复、图片异步链路崩溃与位图泄漏、链接曝光上报顺序与阈值处理、流式增量任务列表行内公式渲染残留、setOrderedListItemPrefixBold设置false不生效
+20. 预编译har下载脚本更名为pre_har_install.mjs，下载源升级至v2.0.1并更新SHA256锁定
+21. 构建配置pickFirsts新增libcangjie-runtime.so/libohos.ark_interop.so/libformula.mhchem.so，解决v2.0.1 har内置库与本地构建产物同名冲突（00306049）
 
 # 1.4.1
 

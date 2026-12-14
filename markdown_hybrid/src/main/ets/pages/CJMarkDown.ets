@@ -423,6 +423,8 @@ export struct CJMarkdown {
       if (this.config.getCustomLongPressCallback() !== undefined) {
         cjMarkdownConfig.setCustomLongPressCallback(this.config.getCustomLongPressCallback())
       }
+      // 是否解析setext标题
+      cjMarkdownConfig.setSetextEnabled(this.config.getSetextEnabled())
       // 自定义块级图片条件
       if (this.config.getIsBlockImageCustom() !== undefined) {
         cjMarkdownConfig.setIsBlockImageCustom(this.config.getIsBlockImageCustom())

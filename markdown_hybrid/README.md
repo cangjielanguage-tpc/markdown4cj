@@ -287,8 +287,8 @@ markdown依赖三方库：
 
 | 编号 | 依赖三方库            | 版本号                        |
 |----|-------------------|---------------------------|
-| 1  | markdown_parser   | v1.0.1-markdown-parser    |
-| 2  | @cangjie-tpc/markdown | v2.0.0 |
+| 1  | markdown_parser   | v1.0.2-markdown-parser    |
+| 2  | @cangjie-tpc/markdown | v2.0.1 |
 
 1. 内联代码/链接文字格式背景色。纯仓颉项目支持API19及以上版本。互操作项目支持API12及以上版本
 2. 链接和删除线同时存在情况，只支持显示删除线的中划线，不显示链接的下划线

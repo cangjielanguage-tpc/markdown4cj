@@ -84,6 +84,9 @@ struct TitlePage {
   openGestureSwipeTestList: Array<boolean> = booleanListGeneralData
   @State openGestureSwipeTest: boolean = false // 是否开启响应滑动测试
   // ---------------- 专有
+  // 是否解析setext标题列表
+  setextEnabledList: Array<boolean> = booleanListGeneralData
+  @State setextEnabled: boolean = true // 是否解析setext标题
   // 一级标题背景颜色列表
   heading1BackgroundColorList: Array<number | undefined> = colorListGeneralData
   @State heading1BackgroundColor: number | undefined = undefined // 一级标题背景颜色
@@ -446,6 +449,8 @@ struct TitlePage {
                   this.titleData._openGestureSwipe = this.openGestureSwipe
                   this.titleData._openGestureSwipeTest = this.openGestureSwipeTest
                   this.titleData._pagePath = `${this.rawFilePath}/${item}`
+                  // ---------- 专有 - setext
+                  this.titleData.setextEnabled = this.setextEnabled
                   // ---------- 专有 - 一级标题
                   this.titleData.heading1BackgroundColor = this.heading1BackgroundColor
                   this.titleData.heading1MarginTop = this.heading1MarginTop
@@ -699,6 +704,12 @@ struct TitlePage {
                   typeEnum: TypeEnum.IS_BOOLEAN,
                   allListData: this.openGestureSwipeList,
                   allData: this.openGestureSwipe
+                })
+                BaseTabComponent({
+                  titleStr: "是否解析setext标题 - ",
+                  typeEnum: TypeEnum.IS_BOOLEAN,
+                  allListData: this.setextEnabledList,
+                  allData: this.setextEnabled
                 })
               }
               .width('100%')
