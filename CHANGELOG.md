@@ -1,3 +1,9 @@
+# 2.0.4
+
+1. 新增 `Options.setextEnabled`：控制是否加载 `CustomHeadingParserPlugin`。不传或 `true` 不加载；显式 `false` 时加载并关闭 setext 标题解析（`Title\n===` 变为段落，`Title\n---` 变为段落 + 分隔线，ATX 标题不受影响）
+2. 新增 `custom_heading.test.ets`（5 个用例：不传/`true`/`false` 三种取值、ATX 闭合 `#`、批量/非批量路径一致性），API 24 模拟器验证通过
+3. 版本号升至 2.0.4，`cjpm.toml`、`oh-package.json5` 与 README 徽章同步
+
 # 2.0.3
 
 1. `markdown_parser` 依赖升级至 tag `v1.0.2-markdown-parser`：`FencedCodeBlockListBlock.name` 改为 public，桥接层直接读取，不再依赖 `toString()` 解析

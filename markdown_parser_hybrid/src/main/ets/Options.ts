@@ -57,6 +57,15 @@ export interface Options {
   TaskListPlugin?: boolean
   TocPlugin?: boolean
   BlockCustomCardPlugin?:boolean
+  /*
+   * setextEnabled: 控制是否加载 CustomHeadingParserPlugin。
+   * 不传或传 true: 不加载插件, 保持内置 Heading 解析;
+   * 仅显式传 false: 加载插件并关闭 setext:
+   *   "# Title"    -> Heading level 1 (ATX 不受影响)
+   *   "Title\n===" -> Paragraph
+   *   "Title\n---" -> Paragraph + ThematicBreak
+   */
+  setextEnabled?: boolean
   WhitelistLooseDelimiterPlugin?: boolean
   WhitelistLooseDelimiterPlugin_DelimiterFilterMode?: "Permissive" | "Strict" | Array<String>
   blockImageCard?: ( desc: string, imageSrc: string, title: string) => boolean

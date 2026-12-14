@@ -3,7 +3,7 @@
 </div>
 
 <p align="center">
-<img alt="" src="https://img.shields.io/badge/release-v2.0.3-brightgreen" style="display: inline-block;" />
+<img alt="" src="https://img.shields.io/badge/release-v2.0.4-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/build-pass-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/cjc-v1.1.3-brightgreen" style="display: inline-block;" />
 <img alt="" src="https://img.shields.io/badge/project-open-brightgreen" style="display: inline-block;" />
@@ -110,6 +110,7 @@
 | 各类 `xxxPlugin` | 语法扩展插件开关，详见下方插件列表 |
 | `LinkifyPlugin_regs` | 自定义自动链接正则数组 |
 | `WhitelistLooseDelimiterPlugin_DelimiterFilterMode` | 限定符过滤模式：`"Permissive"` / `"Strict"` / 白名单数组 |
+| `setextEnabled` | 控制是否加载 `CustomHeadingParserPlugin`：不传或 `true` 不加载；`false` 加载并关闭 setext（`Title\n===` 变为段落，`Title\n---` 变为段落 + 分隔线；ATX 标题不受影响） |
 | `blockImageCard` / `blockLinkCard` | 自定义卡片回调：图片卡片 / 链接卡片是否命中 |
 
 > `buildNodes` 是仓颉侧与内置 `JsNodeTreeBuilderBatch` 之间的内部批量协议（数字标记 + 字段 ID），不属于对外扩展接口；自定义 builder 请勿自行实现同名方法，未提供该方法时会自动退回逐事件回调。
@@ -143,6 +144,7 @@
 | `TaskListPlugin` | 任务列表语法 |
 | `TocPlugin` | Toc 目录语法 |
 | `BlockCustomCardPlugin` | 自定义卡片语法 |
+| `setextEnabled=false` | 加载 `CustomHeadingParserPlugin`，关闭 setext 标题（仅 ATX 标题生效） |
 | `WhitelistLooseDelimiterPlugin` | 宽松/严格/白名单限定符 |
 
 ## 使用说明

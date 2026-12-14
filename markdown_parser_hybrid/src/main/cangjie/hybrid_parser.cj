@@ -107,6 +107,13 @@ public class HybridParser <: SharedObject & JSInteropType<HybridParser> {
         if (opt.get('IdHeadingPlugin', false, context)) {
             builder.usePlugin(IdHeadingPlugin.create())
         }
+        // setextEnabled 默认 true(保留 setext), 不传或传 true 均不加载插件;
+        // 仅显式 false 时加载 CustomHeadingParserPlugin 关闭 setext。
+        // 该插件会整体替换 enabledBlockTypes(CorePlugin 默认集去掉 "Heading"),
+        // 必须在 CorePlugin 之后注册; Markdown.builder() 已保证 CorePlugin 最先配置。
+        if (!opt.get('setextEnabled', true, context)) {
+            builder.usePlugin(CustomHeadingParserPlugin(false))
+        }
         if (opt.get('FootnotePlugin', false, context)) {
             builder.usePlugin(FootnotePlugin.create())
         }

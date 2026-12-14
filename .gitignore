@@ -22,3 +22,4 @@ BuildProfile.ets
 IDL_Custom_Type_Whitelist~
 .vscode/
 tmp/
+.trae/
