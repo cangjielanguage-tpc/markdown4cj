@@ -262,6 +262,9 @@ class HighlightParagraphPage {
                             .onClick {
                                 evt =>
                                     Hilog.error(111, "test", "--------> 下一条：${nodeHashIndex}")
+                                    if (allParagraphNodeHashList.size == 0) {
+                                        return // 未获取段落列表或列表为空时禁止推进，避免下标越界
+                                    }
                                     nodeHashIndex++
                                     if ((nodeHashIndex < allParagraphNodeHashList.size-1) && nodeHashIndex > 0) {
                                         markdownHighlightParagraph.clearParagraphHighlight(allParagraphNodeHashList[nodeHashIndex-1])
@@ -283,6 +286,9 @@ class HighlightParagraphPage {
                             .onClick {
                                 evt =>
                                     Hilog.error(111, "test", "--------> 上一条：${nodeHashIndex}")
+                                    if (allParagraphNodeHashList.size == 0) {
+                                        return // 未获取段落列表或列表为空时禁止回退，避免下标越界
+                                    }
                                     nodeHashIndex--
                                     if ((nodeHashIndex < allParagraphNodeHashList.size-1) && nodeHashIndex >= 0) {
                                         markdownHighlightParagraph.clearParagraphHighlight(allParagraphNodeHashList[nodeHashIndex+1])

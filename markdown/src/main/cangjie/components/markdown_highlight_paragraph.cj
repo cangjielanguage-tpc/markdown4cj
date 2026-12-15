@@ -11,7 +11,6 @@ import ohos.state_macro_manage.*
  */
 @Observed
 public class MarkdownHighlightParagraph {
-    private var allParagraphItems: HashSet<String> = HashSet<String>() // 所有可以设置高亮的段落nodeHash集合
     private var selectedParagraphItemList: HashSet<String> = HashSet<String>() // 当前高亮显示的段落集合
     @Publish
     var selectedParagraphItem: String = "" // 当前高亮显示的段落的nodeHash
@@ -68,24 +67,25 @@ public class MarkdownHighlightParagraph {
     }
 
     /**
-     * 设置所有可以设置高亮的段落nodeHash集合
+     * 设置所有可以设置高亮的段落nodeHash集合（文档序）
+     * 静态中转：核心@Prop配置深拷贝导致渲染侧实例与本实例脱钩，写入Registry静态，
+     * 页面侧getAllParagraphItems从Registry读取
      *
-     * @param itemIndexList 段落nodeHash集合
+     * @param itemIndexList 段落nodeHash集合（文档序）
      */
     protected func setAllParagraphItems(itemIndexList: ArrayList<String>): Unit {
-        for (item in itemIndexList) {
-            allParagraphItems.add(item)
-        }
+        MarkdownHighlightRegistry.allParagraphItems = itemIndexList
     }
 
     /**
-     * 获取所有可以设置高亮的段落的nodeHash集合
+     * 获取所有可以设置高亮的段落nodeHash集合（文档序，返回拷贝）
+     * 从Registry静态读取渲染侧写入的最新列表（实例与渲染侧脱钩，实例字段无数据）
      *
-     * @return 段落nodeHash集合
+     * @return 段落nodeHash集合（文档序）
      */
     public func getAllParagraphItems(): ArrayList<String> {
         let result = ArrayList<String>()
-        for (item in allParagraphItems) {
+        for (item in MarkdownHighlightRegistry.allParagraphItems) {
             result.add(item)
         }
         return result

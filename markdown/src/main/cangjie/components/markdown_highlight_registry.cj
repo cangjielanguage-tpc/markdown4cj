@@ -36,6 +36,9 @@ public class MarkdownHighlightRegistry {
     public static var beforeSelectedBackgroundColor: ?Color = Option<Color>.None
     // 长按选中段落的背景色（配置型，静态中转：核心@Prop配置深拷贝导致实例脱钩，渲染侧从静态读取）
     public static var selectedBackgroundColor: ?Color = Option<Color>.None
+    // 全部可高亮段落的nodeHash列表（文档序，静态中转：渲染侧rebuildIndexes经setAllParagraphItems写入，
+    // 页面侧getAllParagraphItems读取；@Prop深拷贝导致两侧实例脱钩，必须经静态中转才能回流到页面）
+    public static var allParagraphItems: ArrayList<String> = ArrayList<String>()
 
     /**
      * 注册段落高亮监听器（带owner，Paragraph/Heading等易受同hash跨重建竞争影响的组件专用）：
@@ -145,7 +148,7 @@ public class MarkdownHighlightRegistry {
     }
 
     /**
-     * 清空所有数据（监听器+高亮颜色+背景色配置）
+     * 清空所有数据（监听器+高亮颜色+背景色配置+段落列表）
      * 由MarkdownComponent在aboutToDisappear时调用
      */
     public static func clear(): Unit {
@@ -154,5 +157,6 @@ public class MarkdownHighlightRegistry {
         listenerOwners.clear()
         beforeSelectedBackgroundColor = Option<Color>.None
         selectedBackgroundColor = Option<Color>.None
+        allParagraphItems.clear()
     }
 }
