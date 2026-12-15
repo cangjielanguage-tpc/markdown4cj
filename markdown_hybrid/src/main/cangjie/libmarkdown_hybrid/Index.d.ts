@@ -916,10 +916,6 @@ export declare class CJMarkdownOrderedListTheme {
 export declare class CJMarkdownParagraphTheme {
   setParagraphBackgroundColor(color: number): void
 
-  setParagraphBeforeSelectedBackgroundColor(color: number): void
-
-  setParagraphSelectedBackgroundColor(color: number): void
-
   setParagraphAllMargin(margin: number): void
 
   setParagraphMargin(top?: number, right?: number, bottom?: number, left?: number): void

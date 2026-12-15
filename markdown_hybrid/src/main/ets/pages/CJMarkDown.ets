@@ -1968,12 +1968,6 @@ export struct CJMarkdown {
     if (theme.getParagraphBackgroundColor() !== undefined) {
       cjMarkdownTheme.setParagraphBackgroundColor(theme.getParagraphBackgroundColor())
     }
-    if (theme.getParagraphBeforeSelectedBackgroundColor() !== undefined) {
-      cjMarkdownTheme.setParagraphBeforeSelectedBackgroundColor(theme.getParagraphBeforeSelectedBackgroundColor())
-    }
-    if (theme.getParagraphSelectedBackgroundColor() !== undefined) {
-      cjMarkdownTheme.setParagraphSelectedBackgroundColor(theme.getParagraphSelectedBackgroundColor())
-    }
     let paragraphMarginTop: number = theme.getParagraphMarginTop() ?? 0
     let paragraphMarginRight: number = theme.getParagraphMarginRight() ?? 0
     let paragraphMarginBottom: number = theme.getParagraphMarginBottom() ?? 0
