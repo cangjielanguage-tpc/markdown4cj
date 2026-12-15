@@ -31,8 +31,6 @@ public func setParamsTheme(theme: MarkdownTheme): MarkdownTheme {
 //        .setParagraphTextFontFamily("Hei")
         .setParagraphTextLineHeight(30.0)
         .setParagraphTextLetterSpacing(2.0)
-        .setParagraphBeforeSelectedBackgroundColor(Color.BLUE)
-        .setParagraphSelectedBackgroundColor(Color.BLUE)
     theme.setParagraphTheme(paragraphTheme)
 
     let headingTheme = HeadingTheme()
@@ -540,8 +538,6 @@ public func setParamsThemeAll(theme: MarkdownTheme): MarkdownTheme {
         .setParagraphTextFontFamily("Hei")
         .setParagraphTextLineHeight(30.0)
         .setParagraphTextLetterSpacing(2.0)
-        .setParagraphBeforeSelectedBackgroundColor(Color.BLUE)
-        .setParagraphSelectedBackgroundColor(Color.BLUE)
     theme.setParagraphTheme(paragraphTheme)
 
     let headingTheme = HeadingTheme()

@@ -351,12 +351,11 @@ class MarkdownParagraphComponent {
 
     /**
      * 获取长按但未触发选中弹窗时的段落的背景色
-     * 优先使用 MarkdownHighlightParagraph 中的配置（经Registry静态中转，@Prop拷贝后实例脱钩），其次使用 ParagraphTheme 配置，最后使用默认浅灰色
+     * 使用 MarkdownHighlightParagraph 中的配置（经Registry静态中转，@Prop拷贝后实例脱钩），未配置时使用默认浅灰色
      *
      * @return 段落的背景色
      */
     func getLongPressBeforeSelectedBackgroundColor(): Color {
-        let theme = paragraphMarkdownConfiguration.markdownTheme.paragraphTheme
         if (MarkdownHighlightRegistry.selectedBackgroundColor.isSome()) { // 设置选中的背景色
             paragraphSelectedBackgroundColor = MarkdownHighlightRegistry.selectedBackgroundColor.getOrThrow()
         } else {
@@ -365,25 +364,18 @@ class MarkdownParagraphComponent {
         if (MarkdownHighlightRegistry.beforeSelectedBackgroundColor.isSome()) {
             return MarkdownHighlightRegistry.beforeSelectedBackgroundColor.getOrThrow()
         }
-        if (theme.paragraphSelectedBackgroundColor.isSome()) {
-            return theme.paragraphSelectedBackgroundColor.getOrThrow()
-        }
         return Color(0xFFE0E0E0)
     }
 
     /**
      * 获取长按前段落默认背景色
-     * 优先使用 MarkdownHighlightParagraph 中的配置（经Registry静态中转），其次使用 ParagraphTheme 配置，最后使用当前背景色
+     * 使用 MarkdownHighlightParagraph 中的配置（经Registry静态中转），未配置时使用当前背景色
      *
      * @return 长按前段落默认背景色
      */
     func getLongPressBeforeBackgroundColor(): Color {
-        let theme = paragraphMarkdownConfiguration.markdownTheme.paragraphTheme
         if (MarkdownHighlightRegistry.beforeSelectedBackgroundColor.isSome()) {
             return MarkdownHighlightRegistry.beforeSelectedBackgroundColor.getOrThrow()
-        }
-        if (theme.paragraphBeforeSelectedBackgroundColor.isSome()) {
-            return theme.paragraphBeforeSelectedBackgroundColor.getOrThrow()
         }
         return getParagraphBackground()
     }

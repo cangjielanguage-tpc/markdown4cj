@@ -39,10 +39,6 @@ public class ParagraphTheme {
     public var paragraphTextLineHeight: Float64 = 22.0 // 段落文本行高
     @Publish
     public var paragraphTextLetterSpacing: Float64 = 0.0 // 段落文本字符间距
-    @Publish
-    public var paragraphBeforeSelectedBackgroundColor: ?Color = Option<Color>.None // 长按前段落默认背景色（用于长按后恢复）
-    @Publish
-    public var paragraphSelectedBackgroundColor: ?Color = Option<Color>.None // 长按选中段落的背景色
 
     /**
      * 设置段落背景颜色
@@ -191,31 +187,6 @@ public class ParagraphTheme {
      */
     public func setParagraphTextLetterSpacing(spacing: Float64): ParagraphTheme {
         this.paragraphTextLetterSpacing = spacing
-        return this
-    }
-
-
-    /**
-     * 设置长按前段落默认背景色
-     * 长按段落背景效果触发前使用，用于长按结束后恢复默认背景
-     *
-     * @param color 长按前段落默认背景色
-     * @return 当前ParagraphTheme对象
-     */
-    public func setParagraphBeforeSelectedBackgroundColor(color: Color): ParagraphTheme {
-        this.paragraphBeforeSelectedBackgroundColor = color
-        return this
-    }
-
-    /**
-     * 设置长按选中段落的背景色
-     * 长按段落时将该颜色设置为段落背景
-     *
-     * @param color 长按选中段落的背景色
-     * @return 当前ParagraphTheme对象
-     */
-    public func setParagraphSelectedBackgroundColor(color: Color): ParagraphTheme {
-        this.paragraphSelectedBackgroundColor = color
         return this
     }
 }

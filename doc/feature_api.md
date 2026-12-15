@@ -3828,24 +3828,6 @@ public class ParagraphTheme {
      * @return 当前ParagraphTheme对象
      */
     public func setParagraphTextLetterSpacing(spacing: Float64): ParagraphTheme
-
-    /**
-     * 设置长按前段落默认背景色
-     * 长按段落背景效果触发前使用，用于长按结束后恢复默认背景
-     *
-     * @param color 长按前段落默认背景色
-     * @return 当前ParagraphTheme对象
-     */
-    public func setParagraphBeforeSelectedBackgroundColor(color: Color): ParagraphTheme
-
-    /**
-     * 设置长按选中段落的背景色
-     * 长按段落时将该颜色设置为段落背景
-     *
-     * @param color 长按选中段落的背景色
-     * @return 当前ParagraphTheme对象
-     */
-    public func setParagraphSelectedBackgroundColor(color: Color): ParagraphTheme
 }
 ```
 
