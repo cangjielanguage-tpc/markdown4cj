@@ -17,12 +17,12 @@ public class CJMarkdownBoldTheme {
     /**
      * 加粗文本字体样式
      */
-    var boldTextFontStyle: ?FontStyle = None
+    var boldTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 加粗文本字体粗细
      */
-    var boldTextFontWeight: ?FontWeight = None
+    var boldTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 加粗文本字体

@@ -57,12 +57,12 @@ public class CJMarkdownDefinitionListTheme {
     /**
      * 定义列表术语文本字体粗细
      */
-    var definitionListTermTextFontWeight: ?FontWeight = None
+    var definitionListTermTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 定义列表术语文本字体样式
      */
-    var definitionListTermTextFontStyle: ?FontStyle = None
+    var definitionListTermTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 定义列表定义行之间间距

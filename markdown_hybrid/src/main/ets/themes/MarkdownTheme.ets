@@ -210,10 +210,10 @@ export class MarkdownTheme {
     this.markdownThemeFootnoteRef.setFootnoteRefTextBackgroundColor(0x00000000) // 脚注引用文本背景颜色
     // 行内代码主题
     this.markdownThemeInlineCode.setInlineCodeTextBackgroundColor(0xFFEAEAEA) // 行内代码文本背景颜色
-    // LaTeX数学公式主题
-    this.markdownThemeLatexMath.setLatexMathDefaultTextFontColor(0xFFFF0000) // 数学公式未加载状态文本颜色
+    // LaTeX数学公式主题（与纯仓颉库 setDefaultTheme 默认值保持一致）
+    this.markdownThemeLatexMath.setLatexMathDefaultTextFontColor(0xFF191919) // 数学公式未加载状态文本颜色
     this.markdownThemeLatexMath.setLatexMathBackgroundColor(0x00000000) // 数学公式背景颜色
-    this.markdownThemeLatexMath.setLatexMathTextColor(0xFF000000) // 数学公式文本颜色
+    this.markdownThemeLatexMath.setLatexMathTextColor(0xFF191919) // 数学公式文本颜色
     // HTML下划线主题
     this.markdownThemeHtmlUnderline.setHtmlUnderlineTextDecorationColor(0xFF191919) // HTML下划线文本下划线颜色
     // 图片主题
@@ -234,6 +234,8 @@ export class MarkdownTheme {
     this.markdownThemeLink.setLinkRectToolIconButtonBackgroundColor(0xFFFFFFFF) // 链接方形图标工具按钮背景颜色
     // 删除线主题
     this.markdownThemeStrikethrough.setStrikethroughTextDecorationColor(0xFF191919) // 删除线文本下划线颜色
+    // 高亮主题
+    this.markdownHighlightTheme.setHighlightTextBackgroundColor(0xFFFFF59D) // 高亮文本背景颜色
     // 代码高亮主题
     this.markdownThemeCodeBlock.setCodeBlockIsDark(false)
     return this
@@ -312,8 +314,8 @@ export class MarkdownTheme {
     // 行内代码主题
     this.markdownThemeInlineCode.setInlineCodeTextBackgroundColor(0xFF252526) // 行内代码背景颜色
 
-    // LaTeX数学公式主题
-    this.markdownThemeLatexMath.setLatexMathDefaultTextFontColor(0xFF4A90E2) // 数学公式未加载状态文本颜色
+    // LaTeX数学公式主题（与纯仓颉库 setDarculaTheme 默认值保持一致）
+    this.markdownThemeLatexMath.setLatexMathDefaultTextFontColor(0xFFE0E0E0) // 数学公式未加载状态文本颜色
     this.markdownThemeLatexMath.setLatexMathBackgroundColor(0x00000000) // 数学公式背景颜色
     this.markdownThemeLatexMath.setLatexMathTextColor(0xFFE0E0E0) // 数学公式文本颜色
 
@@ -340,6 +342,9 @@ export class MarkdownTheme {
 
     // 删除线主题
     this.markdownThemeStrikethrough.setStrikethroughTextDecorationColor(0xFF404040) // 删除线文本装饰线颜色
+
+    // 高亮主题
+    this.markdownHighlightTheme.setHighlightTextBackgroundColor(0xFFFFF59D) // 高亮文本背景颜色
 
     // 代码高亮主题
     this.markdownThemeCodeBlock.setCodeBlockIsDark(true)

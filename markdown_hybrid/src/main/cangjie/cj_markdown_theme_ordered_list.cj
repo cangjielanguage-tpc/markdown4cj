@@ -77,12 +77,12 @@ public class CJMarkdownOrderedListTheme {
     /**
      * 有序列表列表编号文本字体样式
      */
-    var orderedListMarkerTextFontStyle: ?FontStyle = None
+    var orderedListMarkerTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 有序列表列表编号文本字体粗细
      */
-    var orderedListMarkerTextFontWeight: ?FontWeight = None
+    var orderedListMarkerTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 有序列表列表编号文本字体

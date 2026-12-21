@@ -17,12 +17,12 @@ public class CJMarkdownSupTheme {
     /**
      * 上标文本字体样式
      */
-    var supTextFontStyle: ?FontStyle = None
+    var supTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 上标文本字体粗细
      */
-    var supTextFontWeight: ?FontWeight = None
+    var supTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 上标文本字体

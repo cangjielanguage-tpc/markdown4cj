@@ -27,12 +27,12 @@ public class CJMarkdownLinkTheme {
     /**
      * 链接文本字体样式
      */
-    var linkTextFontStyle: ?FontStyle = None
+    var linkTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 链接文本字体粗细
      */
-    var linkTextFontWeight: ?FontWeight = None
+    var linkTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 链接文本字体
@@ -52,7 +52,10 @@ public class CJMarkdownLinkTheme {
     /**
      * 链接文本装饰线类型
      */
-    var linkTextDecorationType: ?TextDecorationType = None
+    // 必须显式写 Option<TextDecorationType>.None：裸 None 会被编译器解析为枚举成员
+    // TextDecorationType.None 并自动包装成 Some(TextDecorationType.None)，导致未设置时
+    // 反而把纯库默认的 Underline 覆盖成 None（链接无下划线）
+    var linkTextDecorationType: ?TextDecorationType = Option<TextDecorationType>.None
 
     /**
      * 链接文本装饰线颜色
@@ -62,7 +65,7 @@ public class CJMarkdownLinkTheme {
     /**
      * 链接文本装饰线样式
      */
-    var linkTextDecorationStyle: ?MarkdownTextDecorationStyle = None
+    var linkTextDecorationStyle: ?MarkdownTextDecorationStyle = Option<MarkdownTextDecorationStyle>.None
 
     /**
      * 链接文本背景颜色

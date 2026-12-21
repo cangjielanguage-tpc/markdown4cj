@@ -17,12 +17,12 @@ public class CJMarkdownFootnoteRefTheme {
     /**
      * 脚注引用文本字体样式
      */
-    var footnoteRefTextFontStyle: ?FontStyle = None
+    var footnoteRefTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 脚注引用文本字体粗细
      */
-    var footnoteRefTextFontWeight: ?FontWeight = None
+    var footnoteRefTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 脚注引用文本字体
@@ -47,7 +47,9 @@ public class CJMarkdownFootnoteRefTheme {
     /**
      * 脚注引用文本装饰线类型
      */
-    var footnoteRefTextDecorationType: ?TextDecorationType = None
+    // 必须显式写 Option<TextDecorationType>.None：裸 None 会被解析为 TextDecorationType.None 并包成 Some，
+    // 导致未设置时把纯库默认装饰线覆盖成 None
+    var footnoteRefTextDecorationType: ?TextDecorationType = Option<TextDecorationType>.None
 
     /**
      * 脚注引用文本装饰线颜色
@@ -57,7 +59,7 @@ public class CJMarkdownFootnoteRefTheme {
     /**
      * 脚注引用文本装饰线样式
      */
-    var footnoteRefTextDecorationStyle: ?MarkdownTextDecorationStyle = None
+    var footnoteRefTextDecorationStyle: ?MarkdownTextDecorationStyle = Option<MarkdownTextDecorationStyle>.None
 
     /**
      * 脚注引用文本背景左上圆角

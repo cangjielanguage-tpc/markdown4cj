@@ -281,10 +281,11 @@ func convertLineCapStyle(style: Int64): LineCapStyle {
  */
 func convertTextDecorationType(decorationType: Int64): TextDecorationType {
     match (decorationType) {
+        // 序数与 ArkTS declare enum TextDecorationType 一致：None=0、Underline=1、Overline=2、LineThrough=3
         case 0 => TextDecorationType.None // 无装饰线
-        case 1 => TextDecorationType.Underline // 上划线
-        case 2 => TextDecorationType.Overline // 下划线
-        case 3 => TextDecorationType.LineThrough // 中划线
+        case 1 => TextDecorationType.Underline // 下划线
+        case 2 => TextDecorationType.Overline // 上划线
+        case 3 => TextDecorationType.LineThrough // 中划线（删除线）
         case _ => TextDecorationType.None // 默认无装饰线
     }
 }

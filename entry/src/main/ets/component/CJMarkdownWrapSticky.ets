@@ -4,7 +4,6 @@
 import {
   CJMarkdown,
   MarkdownConfiguration,
-  MarkdownPlugin,
   MarkdownScroller,
   MarkdownScrollController,
   MarkdownTheme,
@@ -42,7 +41,6 @@ export struct CJMarkdownWrapSticky {
     CJMarkdown({
       content: this.input,
       config: this.setConfiguration(),
-      plugin: this.setPlugin(),
       listScroller: this.markdownScroller,
       incrementalAnalysis: this.incrementalAnalysis
     })
@@ -54,47 +52,23 @@ export struct CJMarkdownWrapSticky {
     config.setImageCallback(this.imageCallback.bind(this))
     config.setCodeCopyCallback(this.codeCopyCallback.bind(this))
     config.setCodeFullScreenCallback(this.codeFullScreenCallback.bind(this))
+    // 主题样式：先应用浅色默认预设，再覆盖 AI 聊天场景配置，与纯仓颉 AIChatBlockSticky 默认一致
     let theme: MarkdownTheme = new MarkdownTheme()
-    theme.setImageMaximumWidth(1)
-    theme.setIsOnCopy(false)
-    theme.setIsMarkdownParserSync(true)
-    theme.setIsCodeBlockParserSync(true)
+    theme.setDefaultTheme()
+    theme.setImageMaximumWidth(1) // 与纯库默认值 imageMaximumWidth = 1.0 对齐
+    theme.setIsOnCopy(false) // AI 聊天场景关闭长按复制
+    theme.setIsMarkdownParserSync(true) // AI 聊天场景开启同步解析
     theme.setImageFitType(ImageFitType.Contain) // 与纯库默认值 imageFitType = Contain 对齐（完整显示图片，不裁剪）
-    theme.setTableOddRowBackgroundColor(0XFFFFFFFF)
-    theme.setTableEvenRowBackgroundColor(0XFFFFFFFF)
     // 表格吸顶
     if (this.tableStickyHeader) {
       theme.getTableTheme().setTableStickyHeader(true)
     }
-    theme.setCodeFullScreenIcon($r('app.media.startIcon'))
-    theme.setCodeCopyIcon($r('app.media.startIcon'))
     config.setMarkdownTheme(theme)
     // 外层滚动控制器（表格吸顶-非固定高度模式）
     if (this.scrollController !== undefined) {
       config.setScrollController(this.scrollController)
     }
     return config
-  }
-
-  setPlugin(): MarkdownPlugin {
-    let plugin: MarkdownPlugin = new MarkdownPlugin()
-    plugin.setIsImageStylePlugin(true)
-    plugin.setIsImageSlidePlugin(true)
-    plugin.setIsImageTextMixPlugin(true)
-    plugin.setIsImageCollectPlugin(true)
-    plugin.setIsTablePlugin(true)
-    plugin.setIsStrikethroughPlugin(true)
-    plugin.setIsTaskListPlugin(true)
-    plugin.setIsHtmlPlugin(true)
-    plugin.setIsFootnotePlugin(true)
-    plugin.setIsTocPlugin(true)
-    plugin.setIsLinkifyPlugin(true, [])
-    plugin.setIsDescListPlugin(true)
-    plugin.setIsHeadIDPlugin(true)
-    plugin.setIsSubPlugin(true)
-    plugin.setIsSupPlugin(true)
-    plugin.setIsEmojiPlugin(true, false)
-    return plugin
   }
 
   linkCallback(url: string): void {

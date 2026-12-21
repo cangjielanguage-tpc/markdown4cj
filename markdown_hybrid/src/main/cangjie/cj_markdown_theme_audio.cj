@@ -43,7 +43,7 @@ public class CJMarkdownAudioTheme {
     /**
      * 音频边框样式
      */
-    var audioBorderStyle: ?BorderStyle = None
+    var audioBorderStyle: ?BorderStyle = Option<BorderStyle>.None
     /**
      * 音频边框宽度
      */
@@ -131,7 +131,7 @@ public class CJMarkdownAudioTheme {
     /**
      * 音频按钮边框样式
      */
-    var audioButtonBorderStyle: ?BorderStyle = None
+    var audioButtonBorderStyle: ?BorderStyle = Option<BorderStyle>.None
     /**
      * 音频按钮边框宽度
      */
@@ -171,11 +171,11 @@ public class CJMarkdownAudioTheme {
     /**
      * 音频按钮文本字体样式
      */
-    var audioButtonTextFontStyle: ?FontStyle = None
+    var audioButtonTextFontStyle: ?FontStyle = Option<FontStyle>.None
     /**
      * 音频按钮文本字体粗细
      */
-    var audioButtonTextFontWeight: ?FontWeight = None
+    var audioButtonTextFontWeight: ?FontWeight = Option<FontWeight>.None
     /**
      * 音频按钮文本字体
      */
@@ -195,11 +195,11 @@ public class CJMarkdownAudioTheme {
     /**
      * 音频标题文本字体样式
      */
-    var audioTitleTextFontStyle: ?FontStyle = None
+    var audioTitleTextFontStyle: ?FontStyle = Option<FontStyle>.None
     /**
      * 音频标题文本字体粗细
      */
-    var audioTitleTextFontWeight: ?FontWeight = None
+    var audioTitleTextFontWeight: ?FontWeight = Option<FontWeight>.None
     /**
      * 音频标题文本字体
      */
@@ -219,11 +219,11 @@ public class CJMarkdownAudioTheme {
     /**
      * 音频类型文本字体样式
      */
-    var audioTypeTextFontStyle: ?FontStyle = None
+    var audioTypeTextFontStyle: ?FontStyle = Option<FontStyle>.None
     /**
      * 音频类型文本字体粗细
      */
-    var audioTypeTextFontWeight: ?FontWeight = None
+    var audioTypeTextFontWeight: ?FontWeight = Option<FontWeight>.None
     /**
      * 音频类型文本字体
      */

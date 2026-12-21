@@ -17,12 +17,12 @@ public class CJMarkdownStrikethroughTheme {
     /**
      * 删除线文本字体样式
      */
-    var strikethroughTextFontStyle: ?FontStyle = None
+    var strikethroughTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 删除线文本字体粗细
      */
-    var strikethroughTextFontWeight: ?FontWeight = None
+    var strikethroughTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 删除线文本字体
@@ -47,7 +47,7 @@ public class CJMarkdownStrikethroughTheme {
     /**
      * 删除线文本装饰线样式
      */
-    var strikethroughTextDecorationStyle: ?MarkdownTextDecorationStyle = None
+    var strikethroughTextDecorationStyle: ?MarkdownTextDecorationStyle = Option<MarkdownTextDecorationStyle>.None
 
     public init() {}
 

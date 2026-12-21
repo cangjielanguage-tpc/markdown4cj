@@ -47,7 +47,7 @@ public class CJMarkdownImageTheme {
     /**
      * 图片边框样式
      */
-    var imageBorderStyle: ?BorderStyle = None
+    var imageBorderStyle: ?BorderStyle = Option<BorderStyle>.None
 
     /**
      * 图片边框宽度
@@ -177,12 +177,12 @@ public class CJMarkdownImageTheme {
     /**
      * 图片下载按钮文本字体样式
      */
-    var imageDownloadButtonTextFontStyle: ?FontStyle = None
+    var imageDownloadButtonTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 图片下载按钮文本字体粗细
      */
-    var imageDownloadButtonTextFontWeight: ?FontWeight = None
+    var imageDownloadButtonTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 图片下载按钮文本字体

@@ -62,12 +62,12 @@ public class CJMarkdownParagraphTheme {
     /**
      * 段落文本字体样式
      */
-    var paragraphTextFontStyle: ?FontStyle = None
+    var paragraphTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 段落文本字体粗细
      */
-    var paragraphTextFontWeight: ?FontWeight = None
+    var paragraphTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 段落文本字体

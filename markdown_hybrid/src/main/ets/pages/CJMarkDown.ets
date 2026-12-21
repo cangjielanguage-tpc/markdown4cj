@@ -442,7 +442,9 @@ export struct CJMarkdown {
   }
 
   getPlugin(): CJMarkdownPlugin | undefined {
-    if (global_customLib === undefined) {
+    // 未配置插件时返回 undefined，交由仓颉侧使用与纯仓颉库一致的默认插件链；
+    // 若返回全为 false 的插件对象，会走自定义插件分支导致默认插件全部关闭
+    if (global_customLib === undefined || this.plugin === undefined) {
       return undefined
     }
     let cjMarkdownPlugin: CJMarkdownPlugin = new global_customLib.CJMarkdownPlugin()

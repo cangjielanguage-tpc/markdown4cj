@@ -62,12 +62,12 @@ public class CJMarkdownLatexMathTheme {
     /**
      * 数学公式未加载状态文本字体样式
      */
-    var latexMathDefaultTextFontStyle: ?FontStyle = None
+    var latexMathDefaultTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 数学公式未加载状态文本字体粗细
      */
-    var latexMathDefaultTextFontWeight: ?FontWeight = None
+    var latexMathDefaultTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 数学公式未加载状态文本字体
@@ -92,7 +92,7 @@ public class CJMarkdownLatexMathTheme {
     /**
      * 数学公式生成图片格式
      */
-    var latexMathColorFormat: ?LatexMathColorFormat = None
+    var latexMathColorFormat: ?LatexMathColorFormat = Option<LatexMathColorFormat>.None
 
     /**
      * 块结构的数学公式是否居中

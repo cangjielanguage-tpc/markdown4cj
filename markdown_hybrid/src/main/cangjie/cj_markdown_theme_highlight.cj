@@ -15,11 +15,11 @@ public class CJMarkdownHighlightTheme {
     /**
      * 高亮文本文本字体样式
      */
-    var highlightTextFontStyle: ?FontStyle = None
+    var highlightTextFontStyle: ?FontStyle = Option<FontStyle>.None
     /**
      * 高亮文本文本字体粗细
      */
-    var highlightTextFontWeight: ?FontWeight = None
+    var highlightTextFontWeight: ?FontWeight = Option<FontWeight>.None
     /**
      * 高亮文本文本字体
      */

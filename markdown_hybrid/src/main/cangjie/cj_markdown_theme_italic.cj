@@ -17,7 +17,7 @@ public class CJMarkdownItalicTheme {
     /**
      * 斜体文本字体粗细
      */
-    var italicTextFontWeight: ?FontWeight = None
+    var italicTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 斜体文本字体

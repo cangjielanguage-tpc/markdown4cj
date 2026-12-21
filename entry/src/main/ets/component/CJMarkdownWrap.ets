@@ -4,7 +4,6 @@
 import {
   CJMarkdown,
   MarkdownConfiguration,
-  MarkdownPlugin,
   MarkdownTheme,
   MarkdownScroller,
   MarkdownHighlightParagraph,
@@ -113,7 +112,6 @@ export struct CJMarkdownWrap {
     CJMarkdown({
       content: this.input,
       config: this.setConfiguration(),
-      plugin: this.setPlugin(),
       listScroller: this.setScroller(),
       incrementalAnalysis: this.incrementalAnalysis
     })
@@ -177,17 +175,13 @@ export struct CJMarkdownWrap {
       config.setScrollController(this.scrollController)
     }
 
-    // 主题样式
+    // 主题样式：先应用浅色默认预设，再覆盖 AI 聊天场景配置，与纯仓颉 AIChatBlock 默认一致
     let theme: MarkdownTheme = new MarkdownTheme()
-    theme.setImageMaximumWidth(1)
-    theme.setIsOnCopy(false)
-    theme.setIsMarkdownParserSync(true)
-    theme.setIsCodeBlockParserSync(true)
+    theme.setDefaultTheme()
+    theme.setImageMaximumWidth(1) // 与纯库默认值 imageMaximumWidth = 1.0 对齐
+    theme.setIsOnCopy(false) // AI 聊天场景关闭长按复制
+    theme.setIsMarkdownParserSync(true) // AI 聊天场景开启同步解析
     theme.setImageFitType(ImageFitType.Contain) // 与纯库默认值 imageFitType = Contain 对齐（完整显示图片，不裁剪）
-    theme.setTableOddRowBackgroundColor(0XFFFFFFFF)
-    theme.setTableEvenRowBackgroundColor(0XFFFFFFFF)
-    theme.setCodeFullScreenIcon($r('app.media.startIcon'))
-    theme.setCodeCopyIcon($r('app.media.startIcon'))
 
     // 表格吸顶
     if (this.enableTableStickyHeader) {
@@ -205,31 +199,6 @@ export struct CJMarkdownWrap {
 
     config.setMarkdownTheme(theme)
     return config
-  }
-
-  /**
-   * MarkdownPlugin
-   */
-  setPlugin(): MarkdownPlugin {
-    let plugin: MarkdownPlugin = new MarkdownPlugin()
-    plugin.setIsImageStylePlugin(true)
-    plugin.setIsImageSlidePlugin(true)
-    plugin.setIsImageTextMixPlugin(true)
-    plugin.setIsImageCollectPlugin(true)
-    plugin.setIsTablePlugin(true)
-    plugin.setIsLatexMathPlugin(true)
-    plugin.setIsStrikethroughPlugin(true)
-    plugin.setIsTaskListPlugin(true)
-    plugin.setIsHtmlPlugin(true)
-    plugin.setIsFootnotePlugin(true)
-    plugin.setIsTocPlugin(true)
-    plugin.setIsLinkifyPlugin(true)
-    plugin.setIsDescListPlugin(true)
-    plugin.setIsHeadIDPlugin(true)
-    plugin.setIsSubPlugin(true)
-    plugin.setIsSupPlugin(true)
-    plugin.setIsEmojiPlugin(true, false)
-    return plugin
   }
 
   /**

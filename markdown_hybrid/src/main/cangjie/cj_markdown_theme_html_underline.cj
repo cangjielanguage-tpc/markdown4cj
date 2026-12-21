@@ -17,12 +17,12 @@ public class CJMarkdownHtmlUnderlineTheme {
     /**
      * HTML下划线文本字体样式
      */
-    var htmlUnderlineTextFontStyle: ?FontStyle = None
+    var htmlUnderlineTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * HTML下划线文本字体粗细
      */
-    var htmlUnderlineTextFontWeight: ?FontWeight = None
+    var htmlUnderlineTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * HTML下划线文本字体
@@ -47,7 +47,7 @@ public class CJMarkdownHtmlUnderlineTheme {
     /**
      * HTML下划线文本装饰线样式
      */
-    var htmlUnderlineTextDecorationStyle: ?MarkdownTextDecorationStyle = None
+    var htmlUnderlineTextDecorationStyle: ?MarkdownTextDecorationStyle = Option<MarkdownTextDecorationStyle>.None
 
     public init() {}
 

@@ -82,12 +82,12 @@ public class CJMarkdownBulletListTheme {
     /**
      * 无序列表列表符号文本字体样式
      */
-    var bulletListBulletTextFontStyle: ?FontStyle = None
+    var bulletListBulletTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 无序列表列表符号文本字体粗细
      */
-    var bulletListBulletTextFontWeight: ?FontWeight = None
+    var bulletListBulletTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 无序列表列表符号文本字体
@@ -122,7 +122,7 @@ public class CJMarkdownBulletListTheme {
     /**
      * 任务列表多选框形状
      */
-    var bulletListCheckboxShape: ?CheckBoxShape = None
+    var bulletListCheckboxShape: ?CheckBoxShape = Option<CheckBoxShape>.None
 
     public init() {}
 

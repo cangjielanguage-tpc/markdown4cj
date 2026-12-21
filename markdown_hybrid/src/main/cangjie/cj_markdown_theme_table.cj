@@ -82,7 +82,7 @@ public class CJMarkdownTableTheme {
     /**
      * 表格边框样式
      */
-    var tableBorderStyle: ?BorderStyle = None
+    var tableBorderStyle: ?BorderStyle = Option<BorderStyle>.None
 
     /**
      * 表格边框宽度
@@ -117,7 +117,7 @@ public class CJMarkdownTableTheme {
     /**
      * 表格滚动条状态
      */
-    var tableScrollBarState: ?BarState = None
+    var tableScrollBarState: ?BarState = Option<BarState>.None
 
     /**
      * 表格滚动条颜色
@@ -152,12 +152,12 @@ public class CJMarkdownTableTheme {
     /**
      * 表格标题文本字体样式
      */
-    var tableTitleTextFontStyle: ?FontStyle = None
+    var tableTitleTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 表格标题文本字体粗细
      */
-    var tableTitleTextFontWeight: ?FontWeight = None
+    var tableTitleTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 表格标题文本字体
@@ -187,12 +187,12 @@ public class CJMarkdownTableTheme {
     /**
      * 表格内容文本字体样式
      */
-    var tableContentTextFontStyle: ?FontStyle = None
+    var tableContentTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 表格内容文本字体粗细
      */
-    var tableContentTextFontWeight: ?FontWeight = None
+    var tableContentTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 表格内容文本字体
@@ -237,12 +237,12 @@ public class CJMarkdownTableTheme {
     /**
      * 表格头标题文本字体粗细
      */
-    var tableHeadTitleTextFontWeight: ?FontWeight = None
+    var tableHeadTitleTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 表格头标题文本字体样式
      */
-    var tableHeadTitleTextFontStyle: ?FontStyle = None
+    var tableHeadTitleTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 表格头标题文本字体颜色

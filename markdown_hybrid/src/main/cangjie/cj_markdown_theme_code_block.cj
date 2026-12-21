@@ -77,7 +77,7 @@ public class CJMarkdownCodeBlockTheme {
     /**
      * 代码块边框样式
      */
-    var codeBlockBorderStyle: ?BorderStyle = None
+    var codeBlockBorderStyle: ?BorderStyle = Option<BorderStyle>.None
 
     /**
      * 代码块边框宽度
@@ -137,12 +137,12 @@ public class CJMarkdownCodeBlockTheme {
     /**
      * 代码块类型文本字体样式
      */
-    var codeBlockTypeTextFontStyle: ?FontStyle = None
+    var codeBlockTypeTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 代码块类型文本字体粗细
      */
-    var codeBlockTypeTextFontWeight: ?FontWeight = None
+    var codeBlockTypeTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 代码块类型文本字体
@@ -202,12 +202,12 @@ public class CJMarkdownCodeBlockTheme {
     /**
      * 代码块代码复制文本字体样式
      */
-    var codeBlockCopyTextFontStyle: ?FontStyle = None
+    var codeBlockCopyTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 代码块代码复制文本字体粗细
      */
-    var codeBlockCopyTextFontWeight: ?FontWeight = None
+    var codeBlockCopyTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 代码块代码复制文本字体
@@ -262,12 +262,12 @@ public class CJMarkdownCodeBlockTheme {
     /**
      * 代码块代码全屏文本字体样式
      */
-    var codeBlockFullScreenTextFontStyle: ?FontStyle = None
+    var codeBlockFullScreenTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 代码块代码全屏文本字体粗细
      */
-    var codeBlockFullScreenTextFontWeight: ?FontWeight = None
+    var codeBlockFullScreenTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 代码块代码全屏文本字体
@@ -302,12 +302,12 @@ public class CJMarkdownCodeBlockTheme {
     /**
      * 代码块代码行号文本字体样式
      */
-    var codeBlockLineNumberTextFontStyle: ?FontStyle = None
+    var codeBlockLineNumberTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 代码块代码行号文本字体粗细
      */
-    var codeBlockLineNumberTextFontWeight: ?FontWeight = None
+    var codeBlockLineNumberTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 代码块代码行号文本字体
@@ -357,12 +357,12 @@ public class CJMarkdownCodeBlockTheme {
     /**
      * 代码块文本字体样式
      */
-    var codeBlockTextFontStyle: ?FontStyle = None
+    var codeBlockTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 代码块文本字体粗细
      */
-    var codeBlockTextFontWeight: ?FontWeight = None
+    var codeBlockTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 代码块文本字体

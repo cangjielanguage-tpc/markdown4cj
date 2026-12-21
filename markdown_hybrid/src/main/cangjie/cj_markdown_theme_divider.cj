@@ -57,7 +57,7 @@ public class CJMarkdownDividerTheme {
     /**
      * 分割线端点样式
      */
-    var dividerStyle: ?LineCapStyle = None
+    var dividerStyle: ?LineCapStyle = Option<LineCapStyle>.None
 
     public init() {}
 

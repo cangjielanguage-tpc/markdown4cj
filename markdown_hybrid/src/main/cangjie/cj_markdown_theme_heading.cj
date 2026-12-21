@@ -62,12 +62,12 @@ public class CJMarkdownHeadingTheme {
     /**
      * 一级标题文本字体样式
      */
-    var heading1TextFontStyle: ?FontStyle = None
+    var heading1TextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 一级标题文本字体粗细
      */
-    var heading1TextFontWeight: ?FontWeight = None
+    var heading1TextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 一级标题文本字体
@@ -157,12 +157,12 @@ public class CJMarkdownHeadingTheme {
     /**
      * 二级标题文本字体样式
      */
-    var heading2TextFontStyle: ?FontStyle = None
+    var heading2TextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 二级标题文本字体粗细
      */
-    var heading2TextFontWeight: ?FontWeight = None
+    var heading2TextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 二级标题文本字体
@@ -252,12 +252,12 @@ public class CJMarkdownHeadingTheme {
     /**
      * 三级标题文本字体样式
      */
-    var heading3TextFontStyle: ?FontStyle = None
+    var heading3TextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 三级标题文本字体粗细
      */
-    var heading3TextFontWeight: ?FontWeight = None
+    var heading3TextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 三级标题文本字体
@@ -332,12 +332,12 @@ public class CJMarkdownHeadingTheme {
     /**
      * 四级标题文本字体样式
      */
-    var heading4TextFontStyle: ?FontStyle = None
+    var heading4TextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 四级标题文本字体粗细
      */
-    var heading4TextFontWeight: ?FontWeight = None
+    var heading4TextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 四级标题文本字体
@@ -412,12 +412,12 @@ public class CJMarkdownHeadingTheme {
     /**
      * 五级标题文本字体样式
      */
-    var heading5TextFontStyle: ?FontStyle = None
+    var heading5TextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 五级标题文本字体粗细
      */
-    var heading5TextFontWeight: ?FontWeight = None
+    var heading5TextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 五级标题文本字体
@@ -492,12 +492,12 @@ public class CJMarkdownHeadingTheme {
     /**
      * 六级标题文本字体样式
      */
-    var heading6TextFontStyle: ?FontStyle = None
+    var heading6TextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 六级标题文本字体粗细
      */
-    var heading6TextFontWeight: ?FontWeight = None
+    var heading6TextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 六级标题文本字体

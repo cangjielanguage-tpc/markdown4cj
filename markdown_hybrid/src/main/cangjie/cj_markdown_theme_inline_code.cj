@@ -17,12 +17,12 @@ public class CJMarkdownInlineCodeTheme {
     /**
      * 内联代码文本字体样式
      */
-    var inlineCodeTextFontStyle: ?FontStyle = None
+    var inlineCodeTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 内联代码文本字体粗细
      */
-    var inlineCodeTextFontWeight: ?FontWeight = None
+    var inlineCodeTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 内联代码文本字体

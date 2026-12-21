@@ -179,7 +179,12 @@ class CJMarkdownComponent {
         } else {
             // 未配置插件时的默认插件链：与纯仓颉 MarkdownComponent 的 createMarkdownPluginChain 默认链保持一致，
             // 保证默认渲染行为（链接下划线/视频图片缩放/代码块/音频/表格/脚注/TOC 等主题默认值）与纯库一致
-            markdownBuilder.usePlugin(CustomHeadingParserPlugin(true)) // setext 标题解析（纯库默认开启）
+            // 仅关闭 setext 时才最先挂载 ATX-only 标题解析插件（与纯库 createMarkdownPluginChain 条件一致）
+            if (let Some(w) <- cfg) {
+                if (!w.setextEnabled) {
+                    markdownBuilder.usePlugin(CustomHeadingParserPlugin(false))
+                }
+            }
             markdownBuilder.usePlugin(HtmlPlugin.create()) // HTML插件
             markdownBuilder.usePlugin(TaskListPlugin.create()) // 任务列表插件
             markdownBuilder.usePlugin(StrikethroughPlugin.create()) // 删除线插件
@@ -225,9 +230,8 @@ class CJMarkdownComponent {
                 markdownBuilder.usePlugin(BlockCustomCardPlugin.create(blockImage: blockImage, blockLink: blockLink))
             }
         }
-        if (incrementalAnalysis) {
-            markdownBuilder.includeSourceSpans(2) // BLOCKS_AND_INLINES
-        }
+        // 与纯库 createMarkdownPluginChain 一致：始终记录源码范围信息（BLOCKS_AND_INLINES，必须最后设置）
+        markdownBuilder.includeSourceSpans(2)
         let markdown = markdownBuilder.build()
         builtMarkdown = markdown // 供段落高亮现算复用同一解析器
         return markdown
@@ -401,6 +405,7 @@ class CJMarkdownComponent {
             markdownTheme.setStrikethroughTheme(setStrikethroughTheme(w.cjMarkdownTheme.cjMarkdownStrikethroughTheme)) // 删除线文本样式
             markdownTheme.setSubTheme(setSubTheme(w.cjMarkdownTheme.cjMarkdownSubTheme)) // 下标文本样式
             markdownTheme.setSupTheme(setSupTheme(w.cjMarkdownTheme.cjMarkdownSupTheme)) // 上标文本样式
+            markdownTheme.setHighlightTheme(setHighlightTheme(w.cjMarkdownTheme.cjMarkdownHighlightTheme)) // 高亮文本样式
         }
         return markdownTheme
     }

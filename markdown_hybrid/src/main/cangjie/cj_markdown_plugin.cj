@@ -115,9 +115,9 @@ public class CJMarkdownPlugin {
     var isEmojiPlugin: Bool = false
 
     /**
-     * emoji解析插件是否精简加载
+     * emoji解析插件是否精简加载（默认值与 ArkTS 侧 MarkdownPlugin 一致）
      */
-    var isEmojiLight: Bool = true
+    var isEmojiLight: Bool = false
 
     /**
      * 是否加载高亮解析插件
@@ -130,9 +130,9 @@ public class CJMarkdownPlugin {
     var isWhitelistPlugin: Bool = false
 
     /**
-     * 分隔符过滤模式
+     * 分隔符过滤模式（默认值与 ArkTS 侧 MarkdownPlugin 一致：宽松模式）
      */
-    var mode: DelimiterFilterMode = DelimiterFilterMode.Selective([])
+    var mode: DelimiterFilterMode = DelimiterFilterMode.Permissive
 
     /**
      * 是否启用自定义卡片插件

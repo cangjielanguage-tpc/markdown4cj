@@ -52,7 +52,7 @@ public class CJMarkdownVideoTheme {
     /**
      * 视频边框样式
      */
-    var videoBorderStyle: ?BorderStyle = None
+    var videoBorderStyle: ?BorderStyle = Option<BorderStyle>.None
 
     /**
      * 视频边框宽度
@@ -117,12 +117,12 @@ public class CJMarkdownVideoTheme {
     /**
      * 视频时间文本字体样式
      */
-    var videoTimeTextFontStyle: ?FontStyle = None
+    var videoTimeTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 视频时间文本字体粗细
      */
-    var videoTimeTextFontWeight: ?FontWeight = None
+    var videoTimeTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 视频时间文本字体
@@ -227,12 +227,12 @@ public class CJMarkdownVideoTheme {
     /**
      * 视频发布按钮文本字体样式
      */
-    var videoReleaseButtonTextFontStyle: ?FontStyle = None
+    var videoReleaseButtonTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 视频发布按钮文本字体粗细
      */
-    var videoReleaseButtonTextFontWeight: ?FontWeight = None
+    var videoReleaseButtonTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 视频发布按钮文本字体
@@ -317,12 +317,12 @@ public class CJMarkdownVideoTheme {
     /**
      * 视频下载按钮文本字体样式
      */
-    var videoDownloadButtonTextFontStyle: ?FontStyle = None
+    var videoDownloadButtonTextFontStyle: ?FontStyle = Option<FontStyle>.None
 
     /**
      * 视频下载按钮文本字体粗细
      */
-    var videoDownloadButtonTextFontWeight: ?FontWeight = None
+    var videoDownloadButtonTextFontWeight: ?FontWeight = Option<FontWeight>.None
 
     /**
      * 视频下载按钮文本字体
