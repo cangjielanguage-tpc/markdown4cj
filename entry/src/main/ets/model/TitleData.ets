@@ -6,87 +6,87 @@ export class TitleData extends BaseMDData {
 
   // 一级标题
   _heading1BackgroundColor: number | undefined = undefined // 一级标题背景颜色
-  _heading1MarginTop: number = 8 // 一级标题上外边距
+  _heading1MarginTop: number = 0 // 一级标题上外边距,与纯库默认值对齐
   _heading1MarginRight: number = 0 // 一级标题右外边距
-  _heading1MarginBottom: number = 8 // 一级标题下外边距
+  _heading1MarginBottom: number = 0 // 一级标题下外边距,与纯库默认值对齐
   _heading1MarginLeft: number = 0 // 一级标题左外边距
   _heading1PaddingTop: number = 0 // 一级标题上内边距
   _heading1PaddingRight: number = 0 // 一级标题右内边距
   _heading1PaddingBottom: number = 0 // 一级标题下内边距
   _heading1PaddingLeft: number = 0 // 一级标题左内边距
   _heading1TextFontColor: number | undefined = undefined // 一级标题文本颜色
-  _heading1TextFontSize: number = 24 // 一级标题文本尺寸
+  _heading1TextFontSize: number = 20 // 一级标题文本尺寸,与纯库默认值对齐
   _heading1TextFontStyle: FontStyle = FontStyle.Normal // 一级标题文本字体样式
   _heading1TextFontWeight: FontWeight = FontWeight.Bold // 一级标题文本字体粗细
   _heading1TextFontFamily: string = 'HarmonyOS Sans' // 一级标题文本字体
-  _heading1TextLineHeight: number = 32 // 一级标题文本行高
+  _heading1TextLineHeight: number = 22 // 一级标题文本行高,与纯库默认值对齐
   _heading1TextLetterSpacing: number = 0 // 一级标题文本字符间距
-  _heading1UnderlineHeight: number = 2 // 一级标题下划线高度
+  _heading1UnderlineHeight: number = 0.5 // 一级标题下划线高度,与纯库默认值对齐
   _heading1UnderlineColor: number | undefined = undefined // 一级标题下划线颜色
-  _heading1UnderlineSpacing: number = 4 // 一级标题距离标题文本间距
+  _heading1UnderlineSpacing: number = 0 // 一级标题距离标题文本间距,与纯库默认值对齐
 
   // 二级标题
   _heading2BackgroundColor: number | undefined = undefined // 二级标题背景颜色
-  _heading2MarginTop: number = 8 // 二级标题上外边距
+  _heading2MarginTop: number = 0 // 二级标题上外边距,与纯库默认值对齐
   _heading2MarginRight: number = 0 // 二级标题右外边距
-  _heading2MarginBottom: number = 8 // 二级标题下外边距
+  _heading2MarginBottom: number = 0 // 二级标题下外边距,与纯库默认值对齐
   _heading2MarginLeft: number = 0 // 二级标题左外边距
   _heading2PaddingTop: number = 0 // 二级标题上内边距
   _heading2PaddingRight: number = 0 // 二级标题右内边距
   _heading2PaddingBottom: number = 0 // 二级标题下内边距
   _heading2PaddingLeft: number = 0 // 二级标题左内边距
   _heading2TextFontColor: number | undefined = undefined // 二级标题文本颜色
-  _heading2TextFontSize: number = 20 // 二级标题文本尺寸
+  _heading2TextFontSize: number = 17 // 二级标题文本尺寸,与纯库默认值对齐
   _heading2TextFontStyle: FontStyle = FontStyle.Normal // 二级标题文本字体样式
   _heading2TextFontWeight: FontWeight = FontWeight.Bold // 二级标题文本字体粗细
   _heading2TextFontFamily: string = 'HarmonyOS Sans' // 二级标题文本字体
-  _heading2TextLineHeight: number = 28 // 二级标题文本行高
+  _heading2TextLineHeight: number = 22 // 二级标题文本行高,与纯库默认值对齐
   _heading2TextLetterSpacing: number = 0 // 二级标题文本字符间距
-  _heading2UnderlineHeight: number = 1.5 // 二级标题下划线高度
+  _heading2UnderlineHeight: number = 0.5 // 二级标题下划线高度,与纯库默认值对齐
   _heading2UnderlineColor: number | undefined = undefined // 二级标题下划线颜色
-  _heading2UnderlineSpacing: number = 3 // 二级标题距离标题文本间距
+  _heading2UnderlineSpacing: number = 0 // 二级标题距离标题文本间距,与纯库默认值对齐
 
   // 三级标题
   _heading3BackgroundColor: number | undefined = undefined // 三级标题背景颜色
-  _heading3MarginTop: number = 8 // 三级标题上外边距
+  _heading3MarginTop: number = 0 // 三级标题上外边距,与纯库默认值对齐
   _heading3MarginRight: number = 0 // 三级标题右外边距
-  _heading3MarginBottom: number = 8 // 三级标题下外边距
+  _heading3MarginBottom: number = 0 // 三级标题下外边距,与纯库默认值对齐
   _heading3MarginLeft: number = 0 // 三级标题左外边距
   _heading3PaddingTop: number = 0 // 三级标题上内边距
   _heading3PaddingRight: number = 0 // 三级标题右内边距
   _heading3PaddingBottom: number = 0 // 三级标题下内边距
   _heading3PaddingLeft: number = 0 // 三级标题左内边距
   _heading3TextFontColor: number | undefined = undefined // 三级标题文本颜色
-  _heading3TextFontSize: number = 18 // 三级标题文本尺寸
+  _heading3TextFontSize: number = 16 // 三级标题文本尺寸,与纯库默认值对齐
   _heading3TextFontStyle: FontStyle = FontStyle.Normal // 三级标题文本字体样式
   _heading3TextFontWeight: FontWeight = FontWeight.Bold // 三级标题文本字体粗细
   _heading3TextFontFamily: string = 'HarmonyOS Sans' // 三级标题文本字体
-  _heading3TextLineHeight: number = 26 // 三级标题文本行高
+  _heading3TextLineHeight: number = 22 // 三级标题文本行高,与纯库默认值对齐
   _heading3TextLetterSpacing: number = 0 // 三级标题文本字符间距
 
   // 四级标题
   _heading4BackgroundColor: number | undefined = undefined // 四级标题背景颜色
-  _heading4MarginTop: number = 8 // 四级标题上外边距
+  _heading4MarginTop: number = 0 // 四级标题上外边距,与纯库默认值对齐
   _heading4MarginRight: number = 0 // 四级标题右外边距
-  _heading4MarginBottom: number = 8 // 四级标题下外边距
+  _heading4MarginBottom: number = 0 // 四级标题下外边距,与纯库默认值对齐
   _heading4MarginLeft: number = 0 // 四级标题左外边距
   _heading4PaddingTop: number = 0 // 四级标题上内边距
   _heading4PaddingRight: number = 0 // 四级标题右内边距
   _heading4PaddingBottom: number = 0 // 四级标题下内边距
   _heading4PaddingLeft: number = 0 // 四级标题左内边距
   _heading4TextFontColor: number | undefined = undefined // 四级标题文本颜色
-  _heading4TextFontSize: number = 16 // 四级标题文本尺寸
+  _heading4TextFontSize: number = 15 // 四级标题文本尺寸,与纯库默认值对齐
   _heading4TextFontStyle: FontStyle = FontStyle.Normal // 四级标题文本字体样式
   _heading4TextFontWeight: FontWeight = FontWeight.Bold // 四级标题文本字体粗细
   _heading4TextFontFamily: string = 'HarmonyOS Sans' // 四级标题文本字体
-  _heading4TextLineHeight: number = 24 // 四级标题文本行高
+  _heading4TextLineHeight: number = 22 // 四级标题文本行高,与纯库默认值对齐
   _heading4TextLetterSpacing: number = 0 // 四级标题文本字符间距
 
   // 五级标题
   _heading5BackgroundColor: number | undefined = undefined // 五级标题背景颜色
-  _heading5MarginTop: number = 8 // 五级标题上外边距
+  _heading5MarginTop: number = 0 // 五级标题上外边距,与纯库默认值对齐
   _heading5MarginRight: number = 0 // 五级标题右外边距
-  _heading5MarginBottom: number = 8 // 五级标题下外边距
+  _heading5MarginBottom: number = 0 // 五级标题下外边距,与纯库默认值对齐
   _heading5MarginLeft: number = 0 // 五级标题左外边距
   _heading5PaddingTop: number = 0 // 五级标题上内边距
   _heading5PaddingRight: number = 0 // 五级标题右内边距
@@ -97,21 +97,21 @@ export class TitleData extends BaseMDData {
   _heading5TextFontStyle: FontStyle = FontStyle.Normal // 五级标题文本字体样式
   _heading5TextFontWeight: FontWeight = FontWeight.Bold // 五级标题文本字体粗细
   _heading5TextFontFamily: string = 'HarmonyOS Sans' // 五级标题文本字体
-  _heading5TextLineHeight: number = 23 // 五级标题文本行高
+  _heading5TextLineHeight: number = 22 // 五级标题文本行高,与纯库默认值对齐
   _heading5TextLetterSpacing: number = 0 // 五级标题文本字符间距
 
   // 六级标题
   _heading6BackgroundColor: number | undefined = undefined // 六级标题背景颜色
-  _heading6MarginTop: number = 8 // 六级标题上外边距
+  _heading6MarginTop: number = 0 // 六级标题上外边距,与纯库默认值对齐
   _heading6MarginRight: number = 0 // 六级标题右外边距
-  _heading6MarginBottom: number = 8 // 六级标题下外边距
+  _heading6MarginBottom: number = 0 // 六级标题下外边距,与纯库默认值对齐
   _heading6MarginLeft: number = 0 // 六级标题左外边距
   _heading6PaddingTop: number = 0 // 六级标题上内边距
   _heading6PaddingRight: number = 0 // 六级标题右内边距
   _heading6PaddingBottom: number = 0 // 六级标题下内边距
   _heading6PaddingLeft: number = 0 // 六级标题左内边距
   _heading6TextFontColor: number | undefined = undefined // 六级标题文本颜色
-  _heading6TextFontSize: number = 14 // 六级标题文本尺寸
+  _heading6TextFontSize: number = 13 // 六级标题文本尺寸,与纯库默认值对齐
   _heading6TextFontStyle: FontStyle = FontStyle.Normal // 六级标题文本字体样式
   _heading6TextFontWeight: FontWeight = FontWeight.Bold // 六级标题文本字体粗细
   _heading6TextFontFamily: string = 'HarmonyOS Sans' // 六级标题文本字体

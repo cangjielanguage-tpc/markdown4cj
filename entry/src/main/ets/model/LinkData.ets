@@ -10,7 +10,7 @@ export class LinkData extends BaseMDData {
   _linkTextFontFamily: string = 'HarmonyOS Sans' // 链接文本字体
   _linkTextLineHeight: number | undefined = undefined // 链接文本行高
   _linkTextLetterSpacing: number = 0 // 链接文本字符间距
-  _linkTextDecorationType: TextDecorationType = TextDecorationType.None // 链接文本装饰线类型
+  _linkTextDecorationType: TextDecorationType = TextDecorationType.Underline // 链接文本装饰线类型（与纯库默认值对齐）
   _linkTextDecorationColor: number | undefined = undefined // 链接文本装饰线颜色
   _linkTextDecorationStyle: TextDecorationStyle = TextDecorationStyle.SOLID // 链接文本装饰线样式
   _linkTextBackgroundColor: number | undefined = undefined // 链接文本背景颜色

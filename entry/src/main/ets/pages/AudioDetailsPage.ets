@@ -47,13 +47,13 @@ struct AudioDetailsPage {
   @State // 是否打开长按复制粘贴效果
   isOnCopy: boolean = false
   @State // Markdown块上边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0 // 与纯库默认值对齐
   @State // Markdown块右边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0 // 与纯库默认值对齐
   @State // Markdown块下边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0 // 与纯库默认值对齐
   @State // Markdown块左边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0 // 与纯库默认值对齐
   @State // Markdown块间距样式字符串
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -71,21 +71,21 @@ struct AudioDetailsPage {
   @State // 音频背景颜色
   audioBackgroundColor: number | undefined = undefined
   @State // 音频上外边距
-  audioMarginTop: number = 10
+  audioMarginTop: number = 0 // 与纯库默认值对齐
   @State // 音频右外边距
   audioMarginRight: number = 0
   @State // 音频下外边距
-  audioMarginBottom: number = 10
+  audioMarginBottom: number = 0 // 与纯库默认值对齐
   @State // 音频左外边距
   audioMarginLeft: number = 0
   @State // 音频上内边距
-  audioPaddingTop: number = 0
+  audioPaddingTop: number = 12 // 与纯库默认值对齐
   @State // 音频右内边距
-  audioPaddingRight: number = 0
+  audioPaddingRight: number = 16 // 与纯库默认值对齐
   @State // 音频下内边距
-  audioPaddingBottom: number = 0
+  audioPaddingBottom: number = 12 // 与纯库默认值对齐
   @State // 音频左内边距
-  audioPaddingLeft: number = 0
+  audioPaddingLeft: number = 12 // 与纯库默认值对齐
   @State // 音频边框样式
   audioBorderStyle: BorderStyle = BorderStyle.Solid
   @State // 音频边框宽度
@@ -101,11 +101,11 @@ struct AudioDetailsPage {
   @State // 音频边框右下圆角
   audioRadiusBottomRight: number = 12
   @State // 音频阴影模糊半径
-  audioShadowRadius: number = 0
+  audioShadowRadius: number = 12 // 与纯库默认值对齐
   @State // 音频阴影X轴偏移量
   audioShadowOffsetX: number = 0
   @State // 音频阴影Y轴偏移量
-  audioShadowOffsetY: number = 0
+  audioShadowOffsetY: number = 2 // 与纯库默认值对齐
   @State // 音频阴影颜色值
   audioShadowColor: number | undefined = undefined
   audioIcon: Resource | undefined = undefined // 音频图标
@@ -114,19 +114,19 @@ struct AudioDetailsPage {
   @State // 音频图标高度
   audioIconHeight: number = 40
   @State // 音频图标左上圆角
-  audioIconRadiusTopLeft: number = 0
+  audioIconRadiusTopLeft: number = 8 // 与纯库默认值对齐
   @State // 音频图标右上圆角
-  audioIconRadiusTopRight: number = 0
+  audioIconRadiusTopRight: number = 8 // 与纯库默认值对齐
   @State // 音频图标左下圆角
-  audioIconRadiusBottomLeft: number = 0
+  audioIconRadiusBottomLeft: number = 8 // 与纯库默认值对齐
   @State // 音频图标右下圆角
-  audioIconRadiusBottomRight: number = 0
+  audioIconRadiusBottomRight: number = 8 // 与纯库默认值对齐
   @State // 音频图标缩放类型
-  audioIconFitType: ImageFit = ImageFit.Contain
+  audioIconFitType: ImageFit = ImageFit.Cover // 与纯库默认值对齐
   @State // 音频标题文本和类型文本间距
-  audioTitleToTypeSpacing: number = 8
+  audioTitleToTypeSpacing: number = 2 // 与纯库默认值对齐
   @State // 音频按钮宽度
-  audioButtonWidth: number = 100
+  audioButtonWidth: number = 84 // 与纯库默认值对齐
   @State // 音频按钮高度
   audioButtonHeight: number = 32
   @State // 音频按钮背景颜色
@@ -166,7 +166,7 @@ struct AudioDetailsPage {
   @State // 音频标题文本字体样式
   audioTitleTextFontStyle: FontStyle = FontStyle.Normal
   @State // 音频标题文本字体粗细
-  audioTitleTextFontWeight: FontWeight = FontWeight.Normal
+  audioTitleTextFontWeight: FontWeight = FontWeight.Bold // 与纯库默认值对齐
   @State // 音频标题文本字体
   audioTitleTextFontFamily: string = 'HarmonyOS Sans'
   @State // 音频标题文本行高

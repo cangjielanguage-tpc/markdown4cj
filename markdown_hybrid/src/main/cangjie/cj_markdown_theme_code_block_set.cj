@@ -26,9 +26,9 @@ func setCodeBlockTheme(codeBlockTheme: CJMarkdownCodeBlockTheme): CodeBlockTheme
     if (let Some(v) <- codeBlockTheme.codeBlockBackgroundColor) {
         theme.setCodeBlockBackgroundColor(v)
     }
-    var codeBlockMarginTop: Float64 = 8.0
+    var codeBlockMarginTop: Float64 = 0.0 // 与纯库默认值 codeBlockMarginTop = 0 对齐
     var codeBlockMarginRight: Float64 = 0.0
-    var codeBlockMarginBottom: Float64 = 8.0
+    var codeBlockMarginBottom: Float64 = 0.0 // 与纯库默认值 codeBlockMarginBottom = 0 对齐
     var codeBlockMarginLeft: Float64 = 0.0
     if (let Some(v) <- codeBlockTheme.codeBlockMarginTop) { codeBlockMarginTop = v }
     if (let Some(v) <- codeBlockTheme.codeBlockMarginRight) { codeBlockMarginRight = v }

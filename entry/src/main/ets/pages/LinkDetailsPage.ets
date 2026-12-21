@@ -84,8 +84,8 @@ struct LinkDetailsPage {
   linkTextLineHeight: number | undefined = undefined
   @State // 链接文本字符间距
   linkTextLetterSpacing: number | undefined = undefined
-  @State // 链接文本装饰线类型
-  linkTextDecorationType: TextDecorationType = TextDecorationType.None
+  @State // 链接文本装饰线类型（与纯库默认值 linkTextDecorationType = Underline 对齐）
+  linkTextDecorationType: TextDecorationType = TextDecorationType.Underline
   @State // 链接文本装饰线颜色
   linkTextDecorationColor: number | undefined = undefined
   @State // 链接文本装饰线样式

@@ -3,9 +3,9 @@ import { BaseMDData } from "./BaseMDData"
 export class FootnoteData extends BaseMDData {
   // 脚注定义样式
   _footnoteDefBackgroundColor: number | undefined = undefined // 脚注定义背景颜色
-  _footnoteDefMarginTop: number = 8 // 脚注定义上外边距
+  _footnoteDefMarginTop: number = 0 // 脚注定义上外边距,与纯库默认值对齐
   _footnoteDefMarginRight: number = 0 // 脚注定义右外边距
-  _footnoteDefMarginBottom: number = 8 // 脚注定义下外边距
+  _footnoteDefMarginBottom: number = 0 // 脚注定义下外边距,与纯库默认值对齐
   _footnoteDefMarginLeft: number = 0 // 脚注定义左外边距
   _footnoteDefPaddingTop: number = 0 // 脚注定义上内边距
   _footnoteDefPaddingRight: number = 0 // 脚注定义右内边距
@@ -14,13 +14,13 @@ export class FootnoteData extends BaseMDData {
 
   // 脚注引用样式
   _footnoteRefTextFontColor: number | undefined = undefined // 脚注引用文本颜色
-  _footnoteRefTextFontSize: number = 12 // 脚注引用文本尺寸
+  _footnoteRefTextFontSize: number = 14 // 脚注引用文本尺寸,与纯库默认值对齐
   _footnoteRefTextFontStyle: FontStyle = FontStyle.Normal // 脚注引用文本字体样式
   _footnoteRefTextFontWeight: FontWeight = FontWeight.Normal // 脚注引用文本字体粗细
   _footnoteRefTextFontFamily: string = 'HarmonyOS Sans' // 脚注引用文本字体
-  _footnoteRefTextLineHeight: number = 18 // 脚注引用文本行高
+  _footnoteRefTextLineHeight: number = 22 // 脚注引用文本行高,与纯库默认值对齐
   _footnoteRefTextLetterSpacing: number = 0 // 脚注引用文本字符间距
-  _footnoteRefTextDecorationType: TextDecorationType = TextDecorationType.None // 脚注引用文本装饰线类型
+  _footnoteRefTextDecorationType: TextDecorationType = TextDecorationType.Underline // 脚注引用文本装饰线类型,与纯库默认值对齐
   _footnoteRefTextDecorationColor: number | undefined = undefined // 脚注引用文本装饰线颜色
   _footnoteRefTextDecorationStyle: TextDecorationStyle = TextDecorationStyle.SOLID // 脚注引用文本装饰线样式
   _footnoteRefTextBackgroundColor: number | undefined = undefined // 脚注引用文本背景颜色

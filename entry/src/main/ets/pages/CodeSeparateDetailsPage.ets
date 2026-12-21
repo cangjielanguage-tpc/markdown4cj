@@ -76,22 +76,22 @@ struct CodeSeparateDetailsPage {
   codeBlockParserSync: boolean = false
   @State // 代码块背景颜色
   codeBlockBackgroundColor: number | undefined = undefined
-  @State // 代码块上外边距
-  codeBlockMarginTop: number = 8
+  @State // 代码块上外边距（与纯库默认值 codeBlockMarginTop = 0 对齐）
+  codeBlockMarginTop: number = 0
   @State // 代码块右外边距
   codeBlockMarginRight: number = 0
-  @State // 代码块下外边距
-  codeBlockMarginBottom: number = 8
+  @State // 代码块下外边距（与纯库默认值 codeBlockMarginBottom = 0 对齐）
+  codeBlockMarginBottom: number = 0
   @State // 代码块左外边距
   codeBlockMarginLeft: number = 0
   @State // 代码块上内边距
-  codeBlockPaddingTop: number = 12
+  codeBlockPaddingTop: number = 0 // 与纯库默认值对齐
   @State // 代码块右内边距
-  codeBlockPaddingRight: number = 12
+  codeBlockPaddingRight: number = 8 // 与纯库默认值对齐
   @State // 代码块下内边距
-  codeBlockPaddingBottom: number = 12
+  codeBlockPaddingBottom: number = 8 // 与纯库默认值对齐
   @State // 代码块左内边距
-  codeBlockPaddingLeft: number = 12
+  codeBlockPaddingLeft: number = 0 // 与纯库默认值对齐
   @State // 代码块边框样式
   codeBlockBorderStyle: BorderStyle = BorderStyle.Solid
   @State // 代码块边框宽度
@@ -221,7 +221,7 @@ struct CodeSeparateDetailsPage {
   @State // 是否单独代码块显示
   codeBlockIsSeparate: boolean = false
   @State // 单独代码块行号宽度
-  codeBlockSeparateWidth: number = 60
+  codeBlockSeparateWidth: number = 50 // 单独代码块行号宽度,与纯库默认值对齐
   @State // 单独代码块是否居底显示
   codeBlockSeparateIsBottom: boolean = false
 

@@ -83,8 +83,8 @@ struct QuoteDetailsPage {
   blockQuotePaddingRight: number = 0
   @State // 块引用下内边距
   blockQuotePaddingBottom: number = 0
-  @State // 块引用左内边距
-  blockQuotePaddingLeft: number = 0
+  @State // 块引用左内边距（与纯库默认值 blockQuotePaddingLeft = 8 对齐）
+  blockQuotePaddingLeft: number = 8
   @State // 块引用边框左上圆角
   blockQuoteRadiusTopLeft: number = 0
   @State // 块引用边框右上圆角
@@ -94,11 +94,11 @@ struct QuoteDetailsPage {
   @State // 块引用边框右下圆角
   blockQuoteRadiusBottomRight: number = 0
   @State // 块引用左侧边框宽度
-  blockQuoteLeftBorderWidth: number = 4
+  blockQuoteLeftBorderWidth: number = 1 // 块引用左侧边框宽度,与纯库默认值对齐
   @State // 块引用左侧边框颜色
   blockQuoteLeftBorderColor: number | undefined = undefined
   @State // 块引用子模块上下间距
-  blockQuoteChildSpacing: number = 4
+  blockQuoteChildSpacing: number = 8 // 块引用子模块上下间距,与纯库默认值对齐
 
   @State // markdown配置
   markdownConfiguration: MarkdownConfiguration = new MarkdownConfiguration()

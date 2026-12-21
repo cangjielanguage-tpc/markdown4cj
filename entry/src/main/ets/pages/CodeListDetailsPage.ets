@@ -76,12 +76,12 @@ struct CodeListDetailsPage {
   codeBlockParserSync: boolean = false
   @State // 代码块背景颜色
   codeBlockBackgroundColor: number | undefined = undefined
-  @State // 代码块上外边距
-  codeBlockMarginTop: number = 8
+  @State // 代码块上外边距（与纯库默认值 codeBlockMarginTop = 0 对齐）
+  codeBlockMarginTop: number = 0
   @State // 代码块右外边距
   codeBlockMarginRight: number = 0
-  @State // 代码块下外边距
-  codeBlockMarginBottom: number = 8
+  @State // 代码块下外边距（与纯库默认值 codeBlockMarginBottom = 0 对齐）
+  codeBlockMarginBottom: number = 0
   @State // 代码块左外边距
   codeBlockMarginLeft: number = 0
   @State // 代码块上内边距
@@ -219,9 +219,9 @@ struct CodeListDetailsPage {
 
   // ---------- 组合代码块专有
   @State // 组合代码块未选中标题字体大小
-  codeBlockListTitleTextSize: number = 14
+  codeBlockListTitleTextSize: number = 13 // 组合代码块未选中标题字体大小,与纯库默认值对齐
   @State // 组合代码块选中标题字体大小
-  codeBlockListTitleSelectTextSize: number = 15
+  codeBlockListTitleSelectTextSize: number = 13 // 组合代码块选中标题字体大小,与纯库默认值对齐
   @State // 组合代码块选中标题文本颜色
   codeBlockListTitleSelectTextColor: number | undefined = undefined
   @State // 组合代码块未选中标题文本颜色

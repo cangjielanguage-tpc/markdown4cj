@@ -10,7 +10,8 @@ import {
   MarkdownHighlightParagraph,
   MarkdownExposureEvent,
   MarkdownScrollController,
-  MarkdownNodeViewString
+  MarkdownNodeViewString,
+  ImageFitType
 } from '@cangjie-tpc/markdown_hybrid'
 import hilog from '@ohos.hilog'
 import { promptAction } from '@kit.ArkUI'
@@ -182,7 +183,7 @@ export struct CJMarkdownWrap {
     theme.setIsOnCopy(false)
     theme.setIsMarkdownParserSync(true)
     theme.setIsCodeBlockParserSync(true)
-    theme.setImageFitType(1)
+    theme.setImageFitType(ImageFitType.Contain) // 与纯库默认值 imageFitType = Contain 对齐（完整显示图片，不裁剪）
     theme.setTableOddRowBackgroundColor(0XFFFFFFFF)
     theme.setTableEvenRowBackgroundColor(0XFFFFFFFF)
     theme.setCodeFullScreenIcon($r('app.media.startIcon'))

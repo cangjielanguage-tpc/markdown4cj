@@ -2,9 +2,9 @@ import { ImageFitType } from "@cangjie-tpc/markdown_hybrid"
 import { BaseMDData } from "./BaseMDData"
 
 export class ImageDataMD extends BaseMDData {
-  _imageMarginTop: number = 10 // 图片上外边距
+  _imageMarginTop: number = 0 // 图片上外边距,与纯库默认值对齐
   _imageMarginRight: number = 0 // 图片右外边距
-  _imageMarginBottom: number = 10 // 图片下外边距
+  _imageMarginBottom: number = 0 // 图片下外边距,与纯库默认值对齐
   _imageMarginLeft: number = 0 // 图片左外边距
   _imageRadiusTopLeft: number = 0 // 图片边框左上圆角
   _imageRadiusTopRight: number = 0 // 图片边框右上圆角
@@ -24,9 +24,9 @@ export class ImageDataMD extends BaseMDData {
   _imageMaxWidth: number | undefined = undefined // 图片最大宽度
   _imageWidth: number | undefined = undefined // 图片宽度
   _imageFitType: ImageFitType = ImageFitType.Contain // 图片缩放类型
-  _imageBottomLayoutMarginTop: number = 8 // 底部布局距离图片上边距
+  _imageBottomLayoutMarginTop: number = 14 // 底部布局距离图片上边距,与纯库默认值对齐
   _imageDownloadButtonVisible: boolean = true // 图片下载按钮是否显示
-  _imageDownloadButtonWidth: number = 144 // 图片下载按钮宽度
+  _imageDownloadButtonWidth: number = 296 // 图片下载按钮宽度,与纯库默认值对齐
   _imageDownloadButtonHeight: number = 44 // 图片下载按钮高度
   _imageDownloadButtonRadiusTopLeft: number = 22 // 图片下载按钮左上圆角
   _imageDownloadButtonRadiusTopRight: number = 22 // 图片下载按钮右上圆角
@@ -41,9 +41,9 @@ export class ImageDataMD extends BaseMDData {
   _imageDownloadButtonTextFontColor: number | undefined = undefined // 图片下载按钮文本颜色
   _imageDownloadButtonTextFontSize: number = 16 // 图片下载按钮文本尺寸
   _imageDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal // 图片下载按钮文本字体样式
-  _imageDownloadButtonTextFontWeight: FontWeight = FontWeight.Normal // 图片下载按钮文本字体粗细
+  _imageDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium // 图片下载按钮文本字体粗细,与纯库默认值对齐
   _imageDownloadButtonTextFontFamily: string = 'HarmonyOS Sans' // 图片下载按钮文本字体
-  _imageDownloadButtonTextLineHeight: number = 20 // 图片下载按钮文本行高
+  _imageDownloadButtonTextLineHeight: number = 22 // 图片下载按钮文本行高,与纯库默认值对齐
 
   public set imageMarginTop(value: number) {
     this._imageMarginTop = value

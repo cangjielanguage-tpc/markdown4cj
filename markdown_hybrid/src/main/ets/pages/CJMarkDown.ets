@@ -726,7 +726,7 @@ export struct CJMarkdown {
     let blockQuotePaddingTop: number = theme.getBlockQuotePaddingTop() ?? 0
     let blockQuotePaddingRight: number = theme.getBlockQuotePaddingRight() ?? 0
     let blockQuotePaddingBottom: number = theme.getBlockQuotePaddingBottom() ?? 0
-    let blockQuotePaddingLeft: number = theme.getBlockQuotePaddingLeft() ?? 0
+    let blockQuotePaddingLeft: number = theme.getBlockQuotePaddingLeft() ?? 8 // 与纯库默认值 blockQuotePaddingLeft = 8 对齐（竖线与内容间距）
     cjMarkdownTheme.setBlockQuotePadding(blockQuotePaddingTop, blockQuotePaddingRight, blockQuotePaddingBottom, blockQuotePaddingLeft)
 
     let blockQuoteRadiusTopLeft: number = theme.getBlockQuoteRadiusTopLeft() ?? 0
@@ -865,9 +865,9 @@ export struct CJMarkdown {
     if (theme.getCodeBlockBackgroundColor() !== undefined) {
       cjMarkdownTheme.setCodeBlockBackgroundColor(theme.getCodeBlockBackgroundColor())
     }
-    let codeBlockMarginTop: number = theme.getCodeBlockMarginTop() ?? 8
+    let codeBlockMarginTop: number = theme.getCodeBlockMarginTop() ?? 0 // 与纯库默认值 codeBlockMarginTop = 0 对齐
     let codeBlockMarginRight: number = theme.getCodeBlockMarginRight() ?? 0
-    let codeBlockMarginBottom: number = theme.getCodeBlockMarginBottom() ?? 8
+    let codeBlockMarginBottom: number = theme.getCodeBlockMarginBottom() ?? 0 // 与纯库默认值 codeBlockMarginBottom = 0 对齐
     let codeBlockMarginLeft: number = theme.getCodeBlockMarginLeft() ?? 0
     cjMarkdownTheme.setCodeBlockMargin(codeBlockMarginTop, codeBlockMarginRight, codeBlockMarginBottom, codeBlockMarginLeft)
 

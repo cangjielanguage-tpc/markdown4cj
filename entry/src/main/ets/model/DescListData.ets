@@ -2,19 +2,19 @@ import { BaseMDData } from "./BaseMDData"
 
 export class DescListData extends BaseMDData {
   _definitionListBackgroundColor: number | undefined = undefined // 定义列表背景颜色
-  _definitionListMarginTop: number = 8 // 定义列表上外边距
+  _definitionListMarginTop: number = 0 // 定义列表上外边距,与纯库默认值对齐
   _definitionListMarginRight: number = 0 // 定义列表右外边距
-  _definitionListMarginBottom: number = 8 // 定义列表下外边距
+  _definitionListMarginBottom: number = 0 // 定义列表下外边距,与纯库默认值对齐
   _definitionListMarginLeft: number = 0 // 定义列表左外边距
   _definitionListPaddingTop: number = 0 // 定义列表上内边距
   _definitionListPaddingRight: number = 0 // 定义列表右内边距
   _definitionListPaddingBottom: number = 0 // 定义列表下内边距
   _definitionListPaddingLeft: number = 0 // 定义列表左内边距
-  _definitionListTermToDescriptionSpacing: number = 4 // 定义列表术语和定义行之间间距
+  _definitionListTermToDescriptionSpacing: number = 8 // 定义列表术语和定义行之间间距,与纯库默认值对齐
   _definitionListTermTextFontWeight: FontWeight = FontWeight.Bold // 定义列表术语文本字体粗细
-  _definitionListTermTextFontStyle: FontStyle = FontStyle.Normal // 定义列表术语文本字体样式
-  _definitionListDescriptionItemSpacing: number = 4 // 定义列表定义行之间间距
-  _definitionListDescriptionIndent: number = 16 // 定义列表定义行左缩进距离
+  _definitionListTermTextFontStyle: FontStyle = FontStyle.Italic // 定义列表术语文本字体样式,与纯库默认值对齐
+  _definitionListDescriptionItemSpacing: number = 8 // 定义列表定义行之间间距,与纯库默认值对齐
+  _definitionListDescriptionIndent: number = 8 // 定义列表定义行左缩进距离,与纯库默认值对齐
 
   public set definitionListBackgroundColor(value: number | undefined) {
     this._definitionListBackgroundColor = value

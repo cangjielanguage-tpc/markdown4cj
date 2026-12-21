@@ -2,9 +2,9 @@ import { BaseMDData } from "./BaseMDData"
 
 export class VideoData extends BaseMDData {
   _videoBackgroundColor: number | undefined = undefined // 视频背景颜色
-  _videoMarginTop: number = 10 // 视频上外边距
+  _videoMarginTop: number = 0 // 视频上外边距,与纯库默认值对齐
   _videoMarginRight: number = 0 // 视频右外边距
-  _videoMarginBottom: number = 10 // 视频下外边距
+  _videoMarginBottom: number = 0 // 视频下外边距,与纯库默认值对齐
   _videoMarginLeft: number = 0 // 视频左外边距
   _videoPaddingTop: number = 0 // 视频上内边距
   _videoPaddingRight: number = 0 // 视频右内边距
@@ -18,21 +18,21 @@ export class VideoData extends BaseMDData {
   _videoBorderWidth: number = 0 // 视频边框宽度
   _videoBorderColor: number | undefined = undefined // 视频边框颜色
   _videoPlaceholder: Resource | undefined = undefined // 视频占位图
-  _videoImageFitType: ImageFit = ImageFit.Contain // 视频图片缩放类型
+  _videoImageFitType: ImageFit = ImageFit.Cover // 视频图片缩放类型,与纯库默认值对齐
   _videoPlayIcon: Resource | undefined = undefined // 播放按钮默认图片
-  _videoPlayIconWidth: number = 40 // 播放按钮图标宽度
-  _videoPlayIconHeight: number = 40 // 播放按钮图标高度
+  _videoPlayIconWidth: number = 60 // 播放按钮图标宽度,与纯库默认值对齐
+  _videoPlayIconHeight: number = 60 // 播放按钮图标高度,与纯库默认值对齐
   _videoPlayIconFitType: ImageFit = ImageFit.Contain // 播放按钮图标缩放类型
   _videoTimeTextFontColor: number | undefined = undefined // 视频时间文本颜色
   _videoTimeTextFontSize: number = 14 // 视频时间文本尺寸
   _videoTimeTextFontStyle: FontStyle = FontStyle.Normal // 视频时间文本字体样式
   _videoTimeTextFontWeight: FontWeight = FontWeight.Normal // 视频时间文本字体粗细
   _videoTimeTextFontFamily: string = 'HarmonyOS Sans' // 视频时间文本字体
-  _videoTimeTextLineHeight: number = 20 // 视频时间文本行高
+  _videoTimeTextLineHeight: number = 22 // 视频时间文本行高,与纯库默认值对齐
   _videoTimeTextMarginRight: number = 10 // 视频时间文本居右边距
   _videoTimeTextMarginBottom: number = 10 // 视频时间文本居底边距
   _videoBottomLayoutVisible: boolean = false // 底部布局是否显示（视频发布/下载按钮）
-  _videoBottomLayoutMarginTop: number = 8 // 底部布局距离视频上边距
+  _videoBottomLayoutMarginTop: number = 14 // 底部布局距离视频上边距,与纯库默认值对齐
   _videoReleaseButtonVisible: boolean = true // 视频发布按钮是否显示
   _videoReleaseButtonBackgroundColor: number | undefined = undefined // 视频发布按钮背景颜色
   _videoReleaseButtonWidth: number = 144 // 视频发布按钮宽度
@@ -49,9 +49,9 @@ export class VideoData extends BaseMDData {
   _videoReleaseButtonTextFontColor: number | undefined = undefined // 视频发布按钮文本颜色
   _videoReleaseButtonTextFontSize: number = 16 // 视频发布按钮文本尺寸
   _videoReleaseButtonTextFontStyle: FontStyle = FontStyle.Normal // 视频发布按钮文本字体样式
-  _videoReleaseButtonTextFontWeight: FontWeight = FontWeight.Normal // 视频发布按钮文本字体粗细
+  _videoReleaseButtonTextFontWeight: FontWeight = FontWeight.Medium // 视频发布按钮文本字体粗细,与纯库默认值对齐
   _videoReleaseButtonTextFontFamily: string = 'HarmonyOS Sans' // 视频发布按钮文本字体
-  _videoReleaseButtonTextLineHeight: number = 20 // 视频发布按钮文本行高
+  _videoReleaseButtonTextLineHeight: number = 22 // 视频发布按钮文本行高,与纯库默认值对齐
   _videoDownloadButtonVisible: boolean = true // 视频下载按钮是否显示
   _videoDownloadButtonBackgroundColor: number | undefined = undefined // 视频下载按钮背景颜色
   _videoDownloadButtonWidth: number = 144 // 视频下载按钮宽度
@@ -68,9 +68,9 @@ export class VideoData extends BaseMDData {
   _videoDownloadButtonTextFontColor: number | undefined = undefined // 视频下载按钮文本颜色
   _videoDownloadButtonTextFontSize: number = 16 // 视频下载按钮文本尺寸
   _videoDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal // 视频下载按钮文本字体样式
-  _videoDownloadButtonTextFontWeight: FontWeight = FontWeight.Normal // 视频下载按钮文本字体粗细
+  _videoDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium // 视频下载按钮文本字体粗细,与纯库默认值对齐
   _videoDownloadButtonTextFontFamily: string = 'HarmonyOS Sans' // 视频下载按钮文本字体
-  _videoDownloadButtonTextLineHeight: number = 20 // 视频下载按钮文本行高
+  _videoDownloadButtonTextLineHeight: number = 22 // 视频下载按钮文本行高,与纯库默认值对齐
 
   public set videoBackgroundColor(value: number | undefined) {
     this._videoBackgroundColor = value

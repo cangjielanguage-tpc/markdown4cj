@@ -129,8 +129,8 @@ struct QuotePage {
   blockQuotePaddingBottom: number = 0
   // 块引用左内边距列表
   blockQuotePaddingLeftList: Array<number> = marginListGeneralData
-  @State // 块引用左内边距
-  blockQuotePaddingLeft: number = 0
+  @State // 块引用左内边距（与纯库默认值 blockQuotePaddingLeft = 8 对齐）
+  blockQuotePaddingLeft: number = 8
   // 块引用边框左上圆角列表
   blockQuoteRadiusTopLeftList: Array<number> = radiusListGeneraData
   @State // 块引用边框左上圆角

@@ -99,7 +99,7 @@ struct LatexMathDetailsPage {
   @State // 数学公式未加载状态文本字体
   latexMathDefaultTextFontFamily: string = 'HarmonyOS Sans'
   @State // 数学公式文本大小
-  latexMathTextSize: number = 16
+  latexMathTextSize: number = 14
   @State // 数学公式背景色
   latexMathBackgroundColor: number | undefined = undefined
   @State // 数学公式文本颜色

@@ -70,19 +70,19 @@ struct LinkPage {
   // Markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // Markdown全局上外边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0 // 与纯库默认值对齐
   // Markdown全局右外边距列表
   blockMarginRightList: Array<number> = marginListGeneralData
   @State // Markdown全局右外边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0 // 与纯库默认值对齐
   // Markdown全局下外边距列表
   blockMarginBottomList: Array<number> = marginListGeneralData
   @State // Markdown全局下外边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0 // 与纯库默认值对齐
   // Markdown全局左外边距列表
   blockMarginLeftList: Array<number> = marginListGeneralData
   @State // Markdown全局左外边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0 // 与纯库默认值对齐
   // 模块间上下间距列表
   markdownBlockSpacingList: Array<number> = marginListGeneralData
   @State // 模块间上下间距
@@ -242,8 +242,8 @@ struct LinkPage {
   linkTextLetterSpacing: number = 0
   // 链接文本装饰线类型列表
   linkTextDecorationTypeList: Array<TextDecorationType> = textDecorationTypeListGeneralData
-  @State // 链接文本装饰线类型
-  linkTextDecorationType: TextDecorationType = TextDecorationType.None
+  @State // 链接文本装饰线类型（与纯库默认值 linkTextDecorationType = Underline 对齐）
+  linkTextDecorationType: TextDecorationType = TextDecorationType.Underline
   // 链接文本装饰线颜色列表
   linkTextDecorationColorList: Array<number | undefined> = colorListGeneralData
   @State // 链接文本装饰线颜色

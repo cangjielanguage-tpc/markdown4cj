@@ -4,10 +4,10 @@ export class TableData extends BaseMDData {
   _tableTitleBackgroundColor: number | undefined = undefined // 表格标题背景颜色
   _tableContentOddRowBackgroundColor: number | undefined = undefined // 表格内容奇数行背景颜色
   _tableContentEvenRowBackgroundColor: number | undefined = undefined // 表格内容偶数行背景颜色
-  _tableMarginTop: number = 8 // 表格上外边距
-  _tableMarginRight: number = 8 // 表格右外边距
-  _tableMarginBottom: number = 8 // 表格下外边距
-  _tableMarginLeft: number = 8 // 表格左外边距
+  _tableMarginTop: number = 0 // 表格上外边距,与纯库默认值对齐
+  _tableMarginRight: number = 0 // 表格右外边距,与纯库默认值对齐
+  _tableMarginBottom: number = 0 // 表格下外边距,与纯库默认值对齐
+  _tableMarginLeft: number = 0 // 表格左外边距,与纯库默认值对齐
   _tablePaddingTop: number = 0 // 表格上内边距
   _tablePaddingRight: number = 0 // 表格右内边距
   _tablePaddingBottom: number = 0 // 表格下内边距
@@ -31,7 +31,7 @@ export class TableData extends BaseMDData {
   _tableTitleTextFontColor: number | undefined = undefined // 表格标题文本颜色
   _tableTitleTextFontSize: number = 14 // 表格标题文本尺寸
   _tableTitleTextFontStyle: FontStyle = FontStyle.Normal // 表格标题文本字体样式
-  _tableTitleTextFontWeight: FontWeight = FontWeight.Normal // 表格标题文本字体粗细
+  _tableTitleTextFontWeight: FontWeight = FontWeight.Bold // 表格标题文本字体粗细,与纯库默认值对齐
   _tableTitleTextFontFamily: string = 'HarmonyOS Sans' // 表格标题文本字体
   _tableTitleTextLineHeight: number = 22 // 表格标题文本行高
   _tableTitleTextLetterSpacing: number = 0 // 表格标题文本字符间距

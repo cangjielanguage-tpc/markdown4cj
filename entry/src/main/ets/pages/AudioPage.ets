@@ -176,7 +176,7 @@ struct AudioPage {
   @State audioIconRadiusBottomRight: number = 8 // 音频图标右下圆角
   // 音频图标缩放类型列表
   audioIconFitTypeList: Array<ImageFit> = imageFitListData
-  @State audioIconFitType: ImageFit = ImageFit.Contain // 音频图标缩放类型
+  @State audioIconFitType: ImageFit = ImageFit.Cover // 音频图标缩放类型,与纯库默认值对齐
   // 音频标题文本和类型文本间距列表
   audioTitleToTypeSpacingList: Array<number> = spaceListGeneralData
   @State audioTitleToTypeSpacing: number = 2 // 音频标题文本和类型文本间距

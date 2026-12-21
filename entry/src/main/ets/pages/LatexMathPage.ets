@@ -141,7 +141,7 @@ struct LatexMathPage {
   // 数学公式未加载状态文本尺寸列表
   latexMathDefaultTextFontSizeList: Array<number> = textSizeListGeneralData
   @State // 数学公式未加载状态文本尺寸
-  latexMathDefaultTextFontSize: number = 16
+  latexMathDefaultTextFontSize: number = 14
   // 数学公式未加载状态文本字体样式列表
   latexMathDefaultTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State // 数学公式未加载状态文本字体样式
@@ -157,7 +157,7 @@ struct LatexMathPage {
   // 数学公式文本大小列表
   latexMathTextSizeList: Array<number> = textSizeListGeneralData
   @State // 数学公式文本大小
-  latexMathTextSize: number = 16
+  latexMathTextSize: number = 14
   // 数学公式背景色列表
   latexMathBackgroundColorList: Array<number | undefined> = colorListGeneralData
   @State // 数学公式背景色

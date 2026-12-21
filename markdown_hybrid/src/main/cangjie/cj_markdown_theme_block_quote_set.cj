@@ -18,7 +18,7 @@ func setBlockQuoteTheme(blockQuoteTheme: CJMarkdownBlockQuoteTheme): BlockQuoteT
     var blockQuotePaddingTop: Float64 = 0.0
     var blockQuotePaddingRight: Float64 = 0.0
     var blockQuotePaddingBottom: Float64 = 0.0
-    var blockQuotePaddingLeft: Float64 = 0.0
+    var blockQuotePaddingLeft: Float64 = 8.0 // 与纯库默认值 blockQuotePaddingLeft = 8 对齐
     if (let Some(v) <- blockQuoteTheme.blockQuotePaddingTop) { blockQuotePaddingTop = v }
     if (let Some(v) <- blockQuoteTheme.blockQuotePaddingRight) { blockQuotePaddingRight = v }
     if (let Some(v) <- blockQuoteTheme.blockQuotePaddingBottom) { blockQuotePaddingBottom = v }

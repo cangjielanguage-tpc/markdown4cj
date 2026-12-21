@@ -231,7 +231,7 @@ struct TitleDetailsPage {
   @State // 五级标题文本颜色
   heading5TextFontColor: number | undefined = undefined
   @State // 五级标题文本尺寸
-  heading5TextFontSize: number = 14
+  heading5TextFontSize: number = 15 // 五级标题文本尺寸,与纯库默认值对齐
   @State // 五级标题文本字体样式
   heading5TextFontStyle: FontStyle = FontStyle.Normal
   @State // 五级标题文本字体粗细

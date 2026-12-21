@@ -176,6 +176,24 @@ class CJMarkdownComponent {
                 }
                 markdownBuilder.usePlugin(BlockCustomCardPlugin.create(blockImage: blockImage, blockLink: blockLink))
             }
+        } else {
+            // 未配置插件时的默认插件链：与纯仓颉 MarkdownComponent 的 createMarkdownPluginChain 默认链保持一致，
+            // 保证默认渲染行为（链接下划线/视频图片缩放/代码块/音频/表格/脚注/TOC 等主题默认值）与纯库一致
+            markdownBuilder.usePlugin(CustomHeadingParserPlugin(true)) // setext 标题解析（纯库默认开启）
+            markdownBuilder.usePlugin(HtmlPlugin.create()) // HTML插件
+            markdownBuilder.usePlugin(TaskListPlugin.create()) // 任务列表插件
+            markdownBuilder.usePlugin(StrikethroughPlugin.create()) // 删除线插件
+            markdownBuilder.usePlugin(TablePlugin.create()) // 表格插件
+            markdownBuilder.usePlugin(LatexMathPluginV2.create()) // 数学公式插件
+            markdownBuilder.usePlugin(BlockAudioPlugin.create()) // 音频插件
+            markdownBuilder.usePlugin(BlockVideoPlugin.create()) // 视频插件
+            markdownBuilder.usePlugin(LinkifyPlugin.create([])) // 自动链接插件
+            markdownBuilder.usePlugin(ImageSlidePlugin.create()) // 幻灯片插件
+            markdownBuilder.usePlugin(ImageStylePlugin.create()) // ImageStyle插件
+            markdownBuilder.usePlugin(CodeListPlugin.create()) // 代码列表标签插件
+            markdownBuilder.usePlugin(FootnotePlugin.create()) // 脚注插件
+            markdownBuilder.usePlugin(TocPlugin.create()) // TOC插件
+            markdownBuilder.usePlugin(ImageCollectPlugin.create()) // 图片列表插件
         }
         markdownBuilder.usePlugin(NodeIdPlugin.create()) // 唯一ID标识插件
         // 自定义块级卡片（图片/链接满足回调条件时渲染为自定义卡片）

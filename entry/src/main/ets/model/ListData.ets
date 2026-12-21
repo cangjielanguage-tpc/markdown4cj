@@ -3,16 +3,16 @@ import { BaseMDData } from "./BaseMDData"
 export class ListData extends BaseMDData {
   // 有序列表样式
   _orderedListBackgroundColor: number | undefined = undefined // 有序列表背景颜色
-  _orderedListMarginTop: number = 8 // 有序列表上外边距
+  _orderedListMarginTop: number = 0 // 有序列表上外边距,与纯库默认值对齐
   _orderedListMarginRight: number = 0 // 有序列表右外边距
-  _orderedListMarginBottom: number = 8 // 有序列表下外边距
+  _orderedListMarginBottom: number = 0 // 有序列表下外边距,与纯库默认值对齐
   _orderedListMarginLeft: number = 0 // 有序列表左外边距
   _orderedListPaddingTop: number = 0 // 有序列表上内边距
   _orderedListPaddingRight: number = 0 // 有序列表右内边距
   _orderedListPaddingBottom: number = 0 // 有序列表下内边距
   _orderedListPaddingLeft: number = 0 // 有序列表左内边距
-  _orderedListChildSpacing: number = 4 // 有序列表子模块上下间距
-  _orderedListChildChildSpacing: number = 4 // 有序列表子模块中子模块上下间距
+  _orderedListChildSpacing: number = 8 // 有序列表子模块上下间距,与纯库默认值对齐
+  _orderedListChildChildSpacing: number = 8 // 有序列表子模块中子模块上下间距,与纯库默认值对齐
   _orderedListMarkerSpacing: number = 8 // 有序列表列表编号和列表内容间距
   _orderedListMarkerTextFontColor: number | undefined = undefined // 有序列表列表编号文本颜色
   _orderedListMarkerTextFontSize: number = 14 // 有序列表列表编号文本尺寸
@@ -23,29 +23,29 @@ export class ListData extends BaseMDData {
 
   // 无序/任务列表样式
   _bulletListBackgroundColor: number | undefined = undefined // 无序/任务背景颜色
-  _bulletListMarginTop: number = 8 // 无序/任务上外边距
+  _bulletListMarginTop: number = 0 // 无序/任务上外边距,与纯库默认值对齐
   _bulletListMarginRight: number = 0 // 无序/任务右外边距
-  _bulletListMarginBottom: number = 8 // 无序/任务下外边距
+  _bulletListMarginBottom: number = 0 // 无序/任务下外边距,与纯库默认值对齐
   _bulletListMarginLeft: number = 0 // 无序/任务左外边距
   _bulletListPaddingTop: number = 0 // 无序/任务上内边距
   _bulletListPaddingRight: number = 0 // 无序/任务右内边距
   _bulletListPaddingBottom: number = 0 // 无序/任务下内边距
   _bulletListPaddingLeft: number = 0 // 无序/任务左内边距
-  _bulletListChildSpacing: number = 4 // 无序/任务子模块上下间距
-  _bulletListChildChildSpacing: number = 4 // 无序/任务子模块中子模块上下间距
+  _bulletListChildSpacing: number = 8 // 无序/任务子模块上下间距,与纯库默认值对齐
+  _bulletListChildChildSpacing: number = 8 // 无序/任务子模块中子模块上下间距,与纯库默认值对齐
   _bulletListBulletSpacing: number = 8 // 无序列表列表符号和列表内容间距
   _bulletListBulletIsCircle: boolean = false // 无序列表列表符号是否全部是实心圆型
   _bulletListBulletTextFontColor: number | undefined = undefined // 无序列表列表符号文本颜色
-  _bulletListBulletTextFontSize: number = 14 // 无序列表列表符号文本尺寸
+  _bulletListBulletTextFontSize: number = 4 // 无序列表列表符号文本尺寸,与纯库默认值对齐
   _bulletListBulletTextFontStyle: FontStyle = FontStyle.Normal // 无序列表列表符号文本字体样式
   _bulletListBulletTextFontWeight: FontWeight = FontWeight.Normal // 无序列表列表符号文本字体粗细
   _bulletListBulletTextFontFamily: string = 'HarmonyOS Sans' // 无序列表列表符号文本字体
-  _bulletListBulletTextLineHeight: number = 22 // 无序列表列表符号文本行高
+  _bulletListBulletTextLineHeight: number = 18 // 无序列表列表符号文本行高,与纯库默认值对齐
   _bulletListCheckboxSpacing: number = 8 // 任务列表多选框和列表内容间距
   _bulletListCheckboxWidth: number = 15 // 任务列表多选框宽度
   _bulletListCheckboxHeight: number = 15 // 任务列表多选框高度
   _bulletListCheckboxSelectedColor: number | undefined = undefined // 任务列表多选框选中颜色
-  _bulletListCheckboxShape: CheckBoxShape = CheckBoxShape.CIRCLE // 任务列表多选框形状
+  _bulletListCheckboxShape: CheckBoxShape = CheckBoxShape.ROUNDED_SQUARE // 任务列表多选框形状,与纯库默认值对齐
 
   // Setter方法 - 有序列表
   public set orderedListBackgroundColor(value: number | undefined) {

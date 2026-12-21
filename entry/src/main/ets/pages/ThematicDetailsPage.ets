@@ -65,11 +65,11 @@ struct ThematicDetailsPage {
 
   // ---------- 专有
   @State // 分割线上外边距
-  dividerMarginTop: number = 8
+  dividerMarginTop: number = 0 // 分割线上外边距,与纯库默认值对齐
   @State // 分割线右外边距
   dividerMarginRight: number = 0
   @State // 分割线下外边距
-  dividerMarginBottom: number = 8
+  dividerMarginBottom: number = 0 // 分割线下外边距,与纯库默认值对齐
   @State // 分割线左外边距
   dividerMarginLeft: number = 0
   @State // 分割线上内边距
@@ -83,9 +83,9 @@ struct ThematicDetailsPage {
   @State // 分割线颜色
   dividerColor: number | undefined = undefined
   @State // 分割线宽度
-  dividerStrokeWidth: number = 1
+  dividerStrokeWidth: number = 0.5 // 分割线宽度,与纯库默认值对齐
   @State // 分割线端点样式
-  dividerStyle: LineCapStyle = LineCapStyle.Round
+  dividerStyle: LineCapStyle = LineCapStyle.Butt // 分割线端点样式,与纯库默认值对齐
 
   @State // markdown配置
   markdownConfiguration: MarkdownConfiguration = new MarkdownConfiguration()

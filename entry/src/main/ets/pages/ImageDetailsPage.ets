@@ -45,13 +45,13 @@ struct ImageDetailsPage {
   @State // 是否打开长按复制粘贴效果
   isOnCopy: boolean = false
   @State // Markdown块上边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0 // 与纯库默认值对齐
   @State // Markdown块右边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0 // 与纯库默认值对齐
   @State // Markdown块下边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0 // 与纯库默认值对齐
   @State // Markdown块左边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0 // 与纯库默认值对齐
   @State // Markdown块间距样式字符串
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -75,11 +75,11 @@ struct ImageDetailsPage {
   @State // 是否图文混排
   isImageMixedLayout: boolean = true
   @State // 图片上外边距
-  imageMarginTop: number = 10
+  imageMarginTop: number = 0 // 与纯库默认值对齐
   @State // 图片右外边距
   imageMarginRight: number = 0
   @State // 图片下外边距
-  imageMarginBottom: number = 10
+  imageMarginBottom: number = 0 // 与纯库默认值对齐
   @State // 图片左外边距
   imageMarginLeft: number = 0
   @State // 图片边框左上圆角
@@ -115,7 +115,7 @@ struct ImageDetailsPage {
   @State // 图片下载按钮是否显示
   imageDownloadButtonVisible: boolean = true
   @State // 图片下载按钮宽度
-  imageDownloadButtonWidth: number = 144
+  imageDownloadButtonWidth: number = 296 // 图片下载按钮宽度,与纯库默认值对齐
   @State // 图片下载按钮高度
   imageDownloadButtonHeight: number = 44
   @State // 图片下载按钮左上圆角

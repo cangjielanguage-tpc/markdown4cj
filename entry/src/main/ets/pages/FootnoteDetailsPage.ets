@@ -117,7 +117,7 @@ struct FootnoteDetailsPage {
   footnoteRefTextFontColor: number | undefined = undefined
   // 脚注引用文本尺寸
   @State
-  footnoteRefTextFontSize: number = 12
+  footnoteRefTextFontSize: number = 14
   // 脚注引用文本字体样式
   @State
   footnoteRefTextFontStyle: FontStyle = FontStyle.Normal
@@ -129,13 +129,13 @@ struct FootnoteDetailsPage {
   footnoteRefTextFontFamily: string = 'HarmonyOS Sans'
   // 脚注引用文本行高
   @State
-  footnoteRefTextLineHeight: number = 18
+  footnoteRefTextLineHeight: number = 22
   // 脚注引用文本字符间距
   @State
   footnoteRefTextLetterSpacing: number = 0
   // 脚注引用文本装饰线类型
   @State
-  footnoteRefTextDecorationType: TextDecorationType = TextDecorationType.None
+  footnoteRefTextDecorationType: TextDecorationType = TextDecorationType.Underline
   // 脚注引用文本装饰线颜色
   @State
   footnoteRefTextDecorationColor: number | undefined = undefined

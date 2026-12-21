@@ -71,11 +71,11 @@ struct ListDetailsPage {
   @State // 有序列表背景颜色
   orderedListBackgroundColor: number | undefined = undefined
   @State // 有序列表上外边距
-  orderedListMarginTop: number = 8
+  orderedListMarginTop: number = 0 // 与纯库默认值对齐
   @State // 有序列表右外边距
   orderedListMarginRight: number = 0
   @State // 有序列表下外边距
-  orderedListMarginBottom: number = 8
+  orderedListMarginBottom: number = 0 // 与纯库默认值对齐
   @State // 有序列表左外边距
   orderedListMarginLeft: number = 0
   @State // 有序列表上内边距
@@ -87,9 +87,9 @@ struct ListDetailsPage {
   @State // 有序列表左内边距
   orderedListPaddingLeft: number = 0
   @State // 有序列表子模块上下间距
-  orderedListChildSpacing: number = 4
+  orderedListChildSpacing: number = 8 // 有序列表子模块上下间距,与纯库默认值对齐
   @State // 有序列表子模块中子模块上下间距
-  orderedListChildChildSpacing: number = 4
+  orderedListChildChildSpacing: number = 8 // 有序列表子模块中子模块上下间距,与纯库默认值对齐
   @State // 有序列表列表编号和列表内容间距
   orderedListMarkerSpacing: number = 8
   @State // 有序列表列表编号文本颜色
@@ -108,11 +108,11 @@ struct ListDetailsPage {
   @State // 无序/任务背景颜色
   bulletListBackgroundColor: number | undefined = undefined
   @State // 无序/任务上外边距
-  bulletListMarginTop: number = 8
+  bulletListMarginTop: number = 0 // 与纯库默认值对齐
   @State // 无序/任务右外边距
   bulletListMarginRight: number = 0
   @State // 无序/任务下外边距
-  bulletListMarginBottom: number = 8
+  bulletListMarginBottom: number = 0 // 与纯库默认值对齐
   @State // 无序/任务左外边距
   bulletListMarginLeft: number = 0
   @State // 无序/任务上内边距
@@ -124,9 +124,9 @@ struct ListDetailsPage {
   @State // 无序/任务左内边距
   bulletListPaddingLeft: number = 0
   @State // 无序/任务子模块上下间距
-  bulletListChildSpacing: number = 4
+  bulletListChildSpacing: number = 8 // 无序/任务子模块上下间距,与纯库默认值对齐
   @State // 无序/任务子模块中子模块上下间距
-  bulletListChildChildSpacing: number = 4
+  bulletListChildChildSpacing: number = 8 // 无序/任务子模块中子模块上下间距,与纯库默认值对齐
   @State // 无序列表列表符号和列表内容间距
   bulletListBulletSpacing: number = 8
   @State // 无序列表列表符号是否全部是实心圆型
@@ -134,7 +134,7 @@ struct ListDetailsPage {
   @State // 无序列表列表符号文本颜色
   bulletListBulletTextFontColor: number | undefined = undefined
   @State // 无序列表列表符号文本尺寸
-  bulletListBulletTextFontSize: number = 14
+  bulletListBulletTextFontSize: number = 4 // 无序列表列表符号文本尺寸,与纯库默认值对齐
   @State // 无序列表列表符号文本字体样式
   bulletListBulletTextFontStyle: FontStyle = FontStyle.Normal
   @State // 无序列表列表符号文本字体粗细
@@ -142,7 +142,7 @@ struct ListDetailsPage {
   @State // 无序列表列表符号文本字体
   bulletListBulletTextFontFamily: string = 'HarmonyOS Sans'
   @State // 无序列表列表符号文本行高
-  bulletListBulletTextLineHeight: number = 22
+  bulletListBulletTextLineHeight: number = 18 // 无序列表列表符号文本行高,与纯库默认值对齐
   @State // 任务列表多选框和列表内容间距
   bulletListCheckboxSpacing: number = 8
   @State // 任务列表多选框宽度
@@ -152,7 +152,7 @@ struct ListDetailsPage {
   @State // 任务列表多选框选中颜色
   bulletListCheckboxSelectedColor: number | undefined = undefined
   @State // 任务列表多选框形状
-  bulletListCheckboxShape: CheckBoxShape = CheckBoxShape.CIRCLE
+  bulletListCheckboxShape: CheckBoxShape = CheckBoxShape.ROUNDED_SQUARE // 任务列表多选框形状,与纯库默认值对齐
 
   @State // markdown配置
   markdownConfiguration: MarkdownConfiguration = new MarkdownConfiguration()

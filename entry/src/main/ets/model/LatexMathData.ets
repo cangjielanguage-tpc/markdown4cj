@@ -2,10 +2,10 @@ import { LatexMathColorFormat } from "@cangjie-tpc/markdown_hybrid"
 import { BaseMDData } from "./BaseMDData"
 
 export class LatexMathData extends BaseMDData {
-  _latexMathMarginTop: number = 8 // LaTeX数学公式上外边距
-  _latexMathMarginRight: number = 8 // LaTeX数学公式右外边距
-  _latexMathMarginBottom: number = 8 // LaTeX数学公式下外边距
-  _latexMathMarginLeft: number = 8 // LaTeX数学公式左外边距
+  _latexMathMarginTop: number = 0 // LaTeX数学公式上外边距,与纯库默认值对齐
+  _latexMathMarginRight: number = 0 // LaTeX数学公式右外边距,与纯库默认值对齐
+  _latexMathMarginBottom: number = 0 // LaTeX数学公式下外边距,与纯库默认值对齐
+  _latexMathMarginLeft: number = 0 // LaTeX数学公式左外边距,与纯库默认值对齐
   _latexMathPaddingTop: number = 0 // LaTeX数学公式上内边距
   _latexMathPaddingRight: number = 0 // LaTeX数学公式右内边距
   _latexMathPaddingBottom: number = 0 // LaTeX数学公式下内边距
@@ -16,7 +16,7 @@ export class LatexMathData extends BaseMDData {
   _latexMathDefaultTextFontStyle: FontStyle = FontStyle.Normal // 数学公式未加载状态文本字体样式
   _latexMathDefaultTextFontWeight: FontWeight = FontWeight.Normal // 数学公式未加载状态文本字体粗细
   _latexMathDefaultTextFontFamily: string = 'HarmonyOS Sans' // 数学公式未加载状态文本字体
-  _latexMathTextSize: number = 16 // 数学公式文本大小
+  _latexMathTextSize: number = 14 // 数学公式文本大小,与纯库默认值对齐
   _latexMathBackgroundColor: number | undefined = undefined // 数学公式背景色
   _latexMathTextColor: number | undefined = undefined // 数学公式文本颜色
   _latexMathColorFormat: LatexMathColorFormat = LatexMathColorFormat.COLOR_FORMAT_BGRA_8888 // 数学公式生成图片格式

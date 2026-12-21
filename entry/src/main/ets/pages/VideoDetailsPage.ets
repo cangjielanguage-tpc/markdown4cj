@@ -97,8 +97,8 @@ struct VideoDetailsPage {
   @State // 视频边框颜色
   videoBorderColor: number | undefined = undefined
   videoPlaceholder: Resource | undefined = undefined // 视频占位图
-  @State // 视频图片缩放类型
-  videoImageFitType: ImageFit = ImageFit.Contain
+  @State // 视频图片缩放类型（与纯库默认值 videoImageFitType = Cover 对齐）
+  videoImageFitType: ImageFit = ImageFit.Cover
   videoPlayIcon: Resource | undefined = undefined // 播放按钮默认图片
   @State // 播放按钮图标宽度
   videoPlayIconWidth: number = 40

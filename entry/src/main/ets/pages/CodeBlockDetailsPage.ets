@@ -79,22 +79,22 @@ struct CodeBlockDetailsPage {
   codeBlockParserSync: boolean = false
   @State // 代码块背景颜色
   codeBlockBackgroundColor: number | undefined = undefined
-  @State // 代码块上外边距
-  codeBlockMarginTop: number = 8
+  @State // 代码块上外边距（与纯库默认值 codeBlockMarginTop = 0 对齐）
+  codeBlockMarginTop: number = 0
   @State // 代码块右外边距
   codeBlockMarginRight: number = 0
-  @State // 代码块下外边距
-  codeBlockMarginBottom: number = 8
+  @State // 代码块下外边距（与纯库默认值 codeBlockMarginBottom = 0 对齐）
+  codeBlockMarginBottom: number = 0
   @State // 代码块左外边距
   codeBlockMarginLeft: number = 0
   @State // 代码块上内边距
-  codeBlockPaddingTop: number = 12
+  codeBlockPaddingTop: number = 0 // 与纯库默认值对齐
   @State // 代码块右内边距
-  codeBlockPaddingRight: number = 12
+  codeBlockPaddingRight: number = 8 // 与纯库默认值对齐
   @State // 代码块下内边距
-  codeBlockPaddingBottom: number = 12
+  codeBlockPaddingBottom: number = 8 // 与纯库默认值对齐
   @State // 代码块左内边距
-  codeBlockPaddingLeft: number = 12
+  codeBlockPaddingLeft: number = 0 // 与纯库默认值对齐
   @State // 代码块边框样式
   codeBlockBorderStyle: BorderStyle = BorderStyle.Solid
   @State // 代码块边框宽度
@@ -110,7 +110,7 @@ struct CodeBlockDetailsPage {
   @State // 代码块边框右下圆角
   codeBlockRadiusBottomRight: number = 8
   @State // 代码块类型和代码块内容间距
-  codeBlockTitleLayoutMarginBottom: number = 8
+  codeBlockTitleLayoutMarginBottom: number = 0 // 代码块类型和代码块内容间距,与纯库默认值对齐
   @State // 代码块类型左边距
   codeBlockTypeTextMarginLeft: number = 8
   @State // 代码块没有代码类型时默认显示文本
@@ -128,18 +128,18 @@ struct CodeBlockDetailsPage {
   @State // 代码块类型文本行高
   codeBlockTypeTextLineHeight: number | undefined = undefined
   @State // 代码块代码复制和代码全屏间距
-  codeBlockCopyFullScreenSpacing: number = 8
+  codeBlockCopyFullScreenSpacing: number = 5 // 代码块代码复制和代码全屏间距,与纯库默认值对齐
   @State // 代码块代码复制按钮是否显示
   codeBlockCopyButtonIsShow: boolean = true
   @State // 代码块代码复制文本是否显示
   codeBlockCopyTextIsShow: boolean = true
   codeBlockCopyIcon: Resource | undefined = undefined // 代码块代码复制按钮默认图标
   @State // 代码块代码复制图标宽度
-  codeBlockCopyIconWidth: number = 18
+  codeBlockCopyIconWidth: number = 24 // 代码块代码复制图标宽度,与纯库默认值对齐
   @State // 代码块代码复制图标高度
-  codeBlockCopyIconHeight: number = 18
+  codeBlockCopyIconHeight: number = 24 // 代码块代码复制图标高度,与纯库默认值对齐
   @State // 代码块代码复制图标和文本间距
-  codeBlockCopyIconTextSpacing: number = 4
+  codeBlockCopyIconTextSpacing: number = 5 // 代码块代码复制图标和文本间距,与纯库默认值对齐
   @State // 代码块代码复制默认文本内容
   codeBlockCopyText: string = "Copy"
   @State // 代码块代码复制文本颜色
@@ -160,11 +160,11 @@ struct CodeBlockDetailsPage {
   codeBlockFullScreenTextIsShow: boolean = true
   codeBlockFullScreenIcon: Resource | undefined = undefined // 代码块代码全屏按钮默认图标
   @State // 代码块代码全屏图标宽度
-  codeBlockFullScreenIconWidth: number = 18
+  codeBlockFullScreenIconWidth: number = 24 // 代码块代码全屏图标宽度,与纯库默认值对齐
   @State // 代码块代码全屏图标高度
-  codeBlockFullScreenIconHeight: number = 18
+  codeBlockFullScreenIconHeight: number = 24 // 代码块代码全屏图标高度,与纯库默认值对齐
   @State // 代码块代码全屏图标和文本间距
-  codeBlockFullScreenIconTextSpacing: number = 4
+  codeBlockFullScreenIconTextSpacing: number = 5 // 代码块代码全屏图标和文本间距,与纯库默认值对齐
   @State // 代码块代码全屏默认文本内容
   codeBlockFullScreenText: string = "Full Screen"
   @State // 代码块代码全屏文本颜色
@@ -180,7 +180,7 @@ struct CodeBlockDetailsPage {
   @State // 代码块代码全屏文本行高
   codeBlockFullScreenTextLineHeight: number | undefined = undefined
   @State // 代码块代码行号是否显示
-  codeBlockLineNumberIsShow: boolean = false
+  codeBlockLineNumberIsShow: boolean = true // 代码块代码行号是否显示,与纯库默认值对齐
   @State // 代码块代码行号左内边距
   codeBlockLineNumberTextPaddingLeft: number = 8
   @State // 代码块代码行号文本颜色
@@ -198,15 +198,15 @@ struct CodeBlockDetailsPage {
   @State // 代码块代码行号和代码块中间分割线颜色
   codeBlockDividerColor: number | undefined = undefined
   @State // 代码块代码行号和代码块中间分割线宽度
-  codeBlockDividerStrokeWidth: number = 1
+  codeBlockDividerStrokeWidth: number = 0.5 // 代码块代码行号和代码块中间分割线宽度,与纯库默认值对齐
   @State // 代码块代码行号和分割线间距
   codeBlockLineNumberDividerSpacing: number = 8
   @State // 代码块文本颜色
   codeBlockTextFontColor: number | undefined = undefined
   @State // 代码块代码文本右外边距
-  codeBlockTextMarginRight: number = 0
+  codeBlockTextMarginRight: number = 8 // 代码块代码文本右外边距,与纯库默认值对齐
   @State // 代码块代码文本左外边距
-  codeBlockTextMarginLeft: number = 0
+  codeBlockTextMarginLeft: number = 8 // 代码块代码文本左外边距,与纯库默认值对齐
   @State // 代码块文本尺寸
   codeBlockTextFontSize: number | undefined = undefined
   @State // 代码块文本字体样式

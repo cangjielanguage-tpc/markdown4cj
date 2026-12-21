@@ -142,7 +142,7 @@ struct VideoPage {
   @State videoPlaceholder: Resource | undefined = undefined // 视频占位图
   // 视频图片缩放类型列表
   videoImageFitTypeList: Array<ImageFit> = imageFitListData
-  @State videoImageFitType: ImageFit = ImageFit.Contain // 视频图片缩放类型
+  @State videoImageFitType: ImageFit = ImageFit.Cover // 视频图片缩放类型（与纯库默认值 videoImageFitType = Cover 对齐）
   // 播放按钮图标列表
   videoPlayIconList: Array<Resource | undefined> = [undefined, $r('app.media.startIcon'), $r('app.media.app_icon')]
   @State videoPlayIcon: Resource | undefined = undefined // 播放按钮图标

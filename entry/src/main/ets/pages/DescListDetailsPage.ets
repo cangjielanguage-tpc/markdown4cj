@@ -89,13 +89,13 @@ struct DescListDetailsPage {
   definitionListBackgroundColor: number | undefined = undefined
   // 定义列表上外边距
   @State
-  definitionListMarginTop: number = 8
+  definitionListMarginTop: number = 0 // 定义列表上外边距,与纯库默认值对齐
   // 定义列表右外边距
   @State
   definitionListMarginRight: number = 0
   // 定义列表下外边距
   @State
-  definitionListMarginBottom: number = 8
+  definitionListMarginBottom: number = 0 // 定义列表下外边距,与纯库默认值对齐
   // 定义列表左外边距
   @State
   definitionListMarginLeft: number = 0
@@ -113,19 +113,19 @@ struct DescListDetailsPage {
   definitionListPaddingLeft: number = 0
   // 定义列表术语和定义行之间间距
   @State
-  definitionListTermToDescriptionSpacing: number = 4
+  definitionListTermToDescriptionSpacing: number = 8 // 定义列表术语和定义行之间间距,与纯库默认值对齐
   // 定义列表术语文本字体粗细
   @State
   definitionListTermTextFontWeight: FontWeight = FontWeight.Bold
   // 定义列表术语文本字体样式
   @State
-  definitionListTermTextFontStyle: FontStyle = FontStyle.Normal
+  definitionListTermTextFontStyle: FontStyle = FontStyle.Italic // 定义列表术语文本字体样式,与纯库默认值对齐
   // 定义列表定义行之间间距
   @State
-  definitionListDescriptionItemSpacing: number = 4
+  definitionListDescriptionItemSpacing: number = 8 // 定义列表定义行之间间距,与纯库默认值对齐
   // 定义列表定义行左缩进距离
   @State
-  definitionListDescriptionIndent: number = 16
+  definitionListDescriptionIndent: number = 8 // 定义列表定义行左缩进距离,与纯库默认值对齐
 
   @State // markdown配置
   markdownConfiguration: MarkdownConfiguration = new MarkdownConfiguration()

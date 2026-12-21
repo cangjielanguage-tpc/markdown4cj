@@ -72,7 +72,7 @@ struct ImagePage {
   // Markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // Markdown全局上外边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0 // 与纯库默认值对齐
   // Markdown全局右外边距列表
   blockMarginRightList: Array<number> = marginListGeneralData
   @State // Markdown全局右外边距
@@ -80,7 +80,7 @@ struct ImagePage {
   // Markdown全局下外边距列表
   blockMarginBottomList: Array<number> = marginListGeneralData
   @State // Markdown全局下外边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0 // 与纯库默认值对齐
   // Markdown全局左外边距列表
   blockMarginLeftList: Array<number> = marginListGeneralData
   @State // Markdown全局左外边距
