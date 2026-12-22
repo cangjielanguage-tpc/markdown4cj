@@ -45,6 +45,7 @@
     "pages/BannerComparePage",
     "pages/HTMLComparePage",
     "pages/CodeBlockFencedNotSyntaxHighlightComparePage",
+    "pages/CodeBlockFencedSyntaxHighlightComparePage",
     "pages/LinkThemeCustomComparePage",
     "pages/LinkThemeDefaultComparePage",
     "pages/OrderedListTaskListComparePage",

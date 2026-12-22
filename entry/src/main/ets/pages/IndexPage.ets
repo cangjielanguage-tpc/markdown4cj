@@ -587,6 +587,14 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
+              "69、围栏代码有高亮对比(写死配置)",
+              0xFFFF9800,
+              "pages/CodeBlockFencedSyntaxHighlightComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
               "【已废弃接口】",
               0xFFFF0000,
               "pages/deprecated/DeprecatedIndexPage"
