@@ -956,6 +956,18 @@ struct IndexPage {
               .onClick(() => router.pushUrl({ url: 'pages/ImageThemeCustomAllNet12ComparePage' }))
           }
 
+          ListItem() {
+            Button("47-28、围栏代码有高亮对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/CodeBlockFencedSyntaxHighlightComparePage' }))
+          }
+
         }
         .alignListItem(ListItemAlign.Center)
       }
