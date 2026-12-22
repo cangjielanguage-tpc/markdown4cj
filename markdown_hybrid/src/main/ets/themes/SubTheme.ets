@@ -20,7 +20,7 @@ export class SubTheme {
   /**
    * 下标文本字体粗细
    */
-  private subTextFontWeight?: FontWeight = undefined
+  private subTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 下标文本字体
@@ -72,7 +72,7 @@ export class SubTheme {
    *
    * @param weight 下标文本字体粗细
    */
-  setSubTextFontWeight(weight: FontWeight): SubTheme {
+  setSubTextFontWeight(weight: FontWeight | number): SubTheme {
     this.subTextFontWeight = weight
     return this
   }
@@ -139,7 +139,7 @@ export class SubTheme {
    *
    * @returns subTextFontWeight
    */
-  getSubTextFontWeight(): FontWeight | undefined {
+  getSubTextFontWeight(): FontWeight | number | undefined {
     return this.subTextFontWeight
   }
 

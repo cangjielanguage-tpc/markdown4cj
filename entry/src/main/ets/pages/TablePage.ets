@@ -65,7 +65,7 @@ struct TablePage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -224,9 +224,9 @@ struct TablePage {
   @State // 表格标题文本字体样式
   tableTitleTextFontStyle: FontStyle = FontStyle.Normal
   // 表格标题文本字体粗细列表
-  tableTitleTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  tableTitleTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 表格标题文本字体粗细
-  tableTitleTextFontWeight: FontWeight = FontWeight.Bold
+  tableTitleTextFontWeight: FontWeight | number = 600 // 表格标题文本字体粗细，默认 600 对齐纯库 Semibold
   // 表格标题文本字体列表
   tableTitleTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 表格标题文本字体
@@ -252,9 +252,9 @@ struct TablePage {
   @State // 表格内容文本字体样式
   tableContentTextFontStyle: FontStyle = FontStyle.Normal
   // 表格内容文本字体粗细列表
-  tableContentTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  tableContentTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 表格内容文本字体粗细
-  tableContentTextFontWeight: FontWeight = FontWeight.Normal
+  tableContentTextFontWeight: FontWeight | number = FontWeight.Normal
   // 表格内容文本字体列表
   tableContentTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 表格内容文本字体
@@ -308,9 +308,9 @@ struct TablePage {
   @State // 表格头标题文本字体样式
   tableHeadTitleTextFontStyle: FontStyle | undefined = undefined
   // 表格头标题文本字体粗细列表
-  tableHeadTitleTextFontWeightList: Array<FontWeight | undefined> = [undefined, ...fontWeightListGeneraData]
+  tableHeadTitleTextFontWeightList: Array<FontWeight | number | undefined> = [undefined, ...fontWeightListGeneraData]
   @State // 表格头标题文本字体粗细
-  tableHeadTitleTextFontWeight: FontWeight | undefined = undefined
+  tableHeadTitleTextFontWeight: FontWeight | number | undefined = undefined
   // 表格头标题文本字体列表
   tableHeadTitleTextFontFamilyList: Array<string | undefined> = [undefined, ...textTypefaceListGeneralData]
   @State // 表格头标题文本字体

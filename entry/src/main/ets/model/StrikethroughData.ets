@@ -4,12 +4,12 @@ export class StrikethroughData extends BaseMDData {
   _strikethroughTextFontColor: number | undefined = undefined // 删除线文本颜色
   _strikethroughTextFontSize: number | undefined = undefined // 删除线文本尺寸
   _strikethroughTextFontStyle: FontStyle | undefined = undefined // 删除线文本字体样式
-  _strikethroughTextFontWeight: FontWeight | undefined = undefined // 删除线文本字体粗细
+  _strikethroughTextFontWeight: FontWeight | number | undefined = undefined // 删除线文本字体粗细
   _strikethroughTextFontFamily: string | undefined = undefined // 删除线文本字体
   _strikethroughTextLineHeight: number | undefined = undefined // 删除线文本行高
   _strikethroughTextLetterSpacing: number | undefined = undefined // 删除线文本字符间距
   _strikethroughTextDecorationColor: number | undefined = undefined // 删除线文本装饰线颜色
-  _strikethroughTextDecorationStyle: TextDecorationStyle | undefined = undefined // 删除线文本装饰线样式
+  _strikethroughTextDecorationStyle: TextDecorationStyle = TextDecorationStyle.SOLID // 删除线文本装饰线样式
 
   public set strikethroughTextFontColor(value: number | undefined) {
     this._strikethroughTextFontColor = value
@@ -23,7 +23,7 @@ export class StrikethroughData extends BaseMDData {
     this._strikethroughTextFontStyle = value
   }
 
-  public set strikethroughTextFontWeight(value: FontWeight | undefined) {
+  public set strikethroughTextFontWeight(value: FontWeight | number | undefined) {
     this._strikethroughTextFontWeight = value
   }
 
@@ -43,7 +43,7 @@ export class StrikethroughData extends BaseMDData {
     this._strikethroughTextDecorationColor = value
   }
 
-  public set strikethroughTextDecorationStyle(value: TextDecorationStyle | undefined) {
+  public set strikethroughTextDecorationStyle(value: TextDecorationStyle) {
     this._strikethroughTextDecorationStyle = value
   }
 

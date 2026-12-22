@@ -55,23 +55,23 @@ struct HeadIDPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // Markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // Markdown全局上外边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   // Markdown全局右外边距列表
   blockMarginRightList: Array<number> = marginListGeneralData
   @State // Markdown全局右外边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   // Markdown全局下外边距列表
   blockMarginBottomList: Array<number> = marginListGeneralData
   @State // Markdown全局下外边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   // Markdown全局左外边距列表
   blockMarginLeftList: Array<number> = marginListGeneralData
   @State // Markdown全局左外边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   // 模块间上下间距列表
   markdownBlockSpacingList: Array<number> = marginListGeneralData
   @State // 模块间上下间距

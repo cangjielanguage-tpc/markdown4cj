@@ -14,7 +14,7 @@ export class ImageDataMD extends BaseMDData {
   _imageBorderWidth: number = 0 // 图片边框宽度
   _imageBorderColor: number | undefined = undefined // 图片边框颜色
   _imagePlaceholder: Resource | undefined = undefined // 图片默认占位图
-  _imageReplace: boolean = true // 图片是否替换
+  _imageReplace: boolean = false // 图片是否替换
   _imageAutoResize: boolean = true // 网络图片是否压缩
   _isImageMixedLayout: boolean = true // 是否图文混排
   _imageMaximumWidth: number = 1.0 // 图片基于自身宽度缩放百分比
@@ -25,7 +25,7 @@ export class ImageDataMD extends BaseMDData {
   _imageWidth: number | undefined = undefined // 图片宽度
   _imageFitType: ImageFitType = ImageFitType.Contain // 图片缩放类型
   _imageBottomLayoutMarginTop: number = 14 // 底部布局距离图片上边距,与纯库默认值对齐
-  _imageDownloadButtonVisible: boolean = true // 图片下载按钮是否显示
+  _imageDownloadButtonVisible: boolean = false // 图片下载按钮是否显示
   _imageDownloadButtonWidth: number = 296 // 图片下载按钮宽度,与纯库默认值对齐
   _imageDownloadButtonHeight: number = 44 // 图片下载按钮高度
   _imageDownloadButtonRadiusTopLeft: number = 22 // 图片下载按钮左上圆角
@@ -41,7 +41,7 @@ export class ImageDataMD extends BaseMDData {
   _imageDownloadButtonTextFontColor: number | undefined = undefined // 图片下载按钮文本颜色
   _imageDownloadButtonTextFontSize: number = 16 // 图片下载按钮文本尺寸
   _imageDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal // 图片下载按钮文本字体样式
-  _imageDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium // 图片下载按钮文本字体粗细,与纯库默认值对齐
+  _imageDownloadButtonTextFontWeight: FontWeight | number = FontWeight.Medium // 图片下载按钮文本字体粗细,与纯库默认值对齐
   _imageDownloadButtonTextFontFamily: string = 'HarmonyOS Sans' // 图片下载按钮文本字体
   _imageDownloadButtonTextLineHeight: number = 22 // 图片下载按钮文本行高,与纯库默认值对齐
 
@@ -201,7 +201,7 @@ export class ImageDataMD extends BaseMDData {
     this._imageDownloadButtonTextFontStyle = value
   }
 
-  public set imageDownloadButtonTextFontWeight(value: FontWeight) {
+  public set imageDownloadButtonTextFontWeight(value: FontWeight | number) {
     this._imageDownloadButtonTextFontWeight = value
   }
 

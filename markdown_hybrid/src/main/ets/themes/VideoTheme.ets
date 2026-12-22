@@ -132,7 +132,7 @@ export class VideoTheme {
   /**
    * 视频时间文本字体粗细
    */
-  private videoTimeTextFontWeight?: FontWeight = undefined
+  private videoTimeTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 视频时间文本字体
@@ -247,7 +247,7 @@ export class VideoTheme {
   /**
    * 视频发布按钮文本字体粗细
    */
-  private videoReleaseButtonTextFontWeight?: FontWeight = undefined
+  private videoReleaseButtonTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 视频发布按钮文本字体
@@ -342,7 +342,7 @@ export class VideoTheme {
   /**
    * 视频下载按钮文本字体粗细
    */
-  private videoDownloadButtonTextFontWeight?: FontWeight = undefined
+  private videoDownloadButtonTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 视频下载按钮文本字体
@@ -579,7 +579,7 @@ export class VideoTheme {
    *
    * @param weight 视频时间文本字体粗细
    */
-  setVideoTimeTextFontWeight(weight: FontWeight): VideoTheme {
+  setVideoTimeTextFontWeight(weight: FontWeight | number): VideoTheme {
     this.videoTimeTextFontWeight = weight
     return this
   }
@@ -799,7 +799,7 @@ export class VideoTheme {
    *
    * @param weight 视频发布按钮文本字体粗细
    */
-  setVideoReleaseButtonTextFontWeight(weight: FontWeight): VideoTheme {
+  setVideoReleaseButtonTextFontWeight(weight: FontWeight | number): VideoTheme {
     this.videoReleaseButtonTextFontWeight = weight
     return this
   }
@@ -979,7 +979,7 @@ export class VideoTheme {
    *
    * @param weight 视频下载按钮文本字体粗细
    */
-  setVideoDownloadButtonTextFontWeight(weight: FontWeight): VideoTheme {
+  setVideoDownloadButtonTextFontWeight(weight: FontWeight | number): VideoTheme {
     this.videoDownloadButtonTextFontWeight = weight
     return this
   }
@@ -1209,7 +1209,7 @@ export class VideoTheme {
    *
    * @returns videoTimeTextFontWeight
    */
-  getVideoTimeTextFontWeight(): FontWeight | undefined {
+  getVideoTimeTextFontWeight(): FontWeight | number | undefined {
     return this.videoTimeTextFontWeight
   }
   /**
@@ -1393,7 +1393,7 @@ export class VideoTheme {
    *
    * @returns videoReleaseButtonTextFontWeight
    */
-  getVideoReleaseButtonTextFontWeight(): FontWeight | undefined {
+  getVideoReleaseButtonTextFontWeight(): FontWeight | number | undefined {
     return this.videoReleaseButtonTextFontWeight
   }
   /**
@@ -1545,7 +1545,7 @@ export class VideoTheme {
    *
    * @returns videoDownloadButtonTextFontWeight
    */
-  getVideoDownloadButtonTextFontWeight(): FontWeight | undefined {
+  getVideoDownloadButtonTextFontWeight(): FontWeight | number | undefined {
     return this.videoDownloadButtonTextFontWeight
   }
   /**

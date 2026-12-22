@@ -67,7 +67,7 @@ export class LatexMathTheme {
   /**
    * 数学公式未加载状态文本字体粗细
    */
-  private latexMathDefaultTextFontWeight?: FontWeight = undefined
+  private latexMathDefaultTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 数学公式未加载状态文本字体
@@ -149,7 +149,7 @@ export class LatexMathTheme {
    *
    * @param weight 字体粗细
    */
-  setLatexMathDefaultTextFontWeight(weight: FontWeight): LatexMathTheme {
+  setLatexMathDefaultTextFontWeight(weight: FontWeight | number): LatexMathTheme {
     this.latexMathDefaultTextFontWeight = weight
     return this
   }
@@ -397,7 +397,7 @@ export class LatexMathTheme {
    *
    * @returns latexMathDefaultTextFontWeight
    */
-  getLatexMathDefaultTextFontWeight(): FontWeight | undefined {
+  getLatexMathDefaultTextFontWeight(): FontWeight | number | undefined {
     return this.latexMathDefaultTextFontWeight
   }
 

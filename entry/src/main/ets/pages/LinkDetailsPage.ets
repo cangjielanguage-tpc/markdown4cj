@@ -43,15 +43,15 @@ struct LinkDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   @State // Markdown块右边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   @State // Markdown块下边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   @State // Markdown块左边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   @State // Markdown块间距样式
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -77,7 +77,7 @@ struct LinkDetailsPage {
   @State // 链接文本字体样式
   linkTextFontStyle: FontStyle | undefined = undefined
   @State // 链接文本字体粗细
-  linkTextFontWeight: FontWeight | undefined = undefined
+  linkTextFontWeight: FontWeight | number | undefined = undefined
   @State // 链接文本字体
   linkTextFontFamily: string | undefined = undefined
   @State // 链接文本行高

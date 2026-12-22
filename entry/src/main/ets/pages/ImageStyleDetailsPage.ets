@@ -40,7 +40,7 @@ struct ImageStyleDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // markdown全局上外边距
   blockMarginTop: number = 0
   @State // markdown全局右外边距

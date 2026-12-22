@@ -20,7 +20,7 @@ export class StrikethroughTheme {
   /**
    * 删除线文本字体粗细
    */
-  private strikethroughTextFontWeight?: FontWeight = undefined
+  private strikethroughTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 删除线文本字体
@@ -82,7 +82,7 @@ export class StrikethroughTheme {
    *
    * @param weight 删除线文本字体粗细
    */
-  setStrikethroughTextFontWeight(weight: FontWeight): StrikethroughTheme {
+  setStrikethroughTextFontWeight(weight: FontWeight | number): StrikethroughTheme {
     this.strikethroughTextFontWeight = weight
     return this
   }
@@ -169,7 +169,7 @@ export class StrikethroughTheme {
    *
    * @returns strikethroughTextFontWeight
    */
-  getStrikethroughTextFontWeight(): FontWeight | undefined {
+  getStrikethroughTextFontWeight(): FontWeight | number | undefined {
     return this.strikethroughTextFontWeight
   }
 

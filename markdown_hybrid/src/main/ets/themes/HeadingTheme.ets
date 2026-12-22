@@ -69,7 +69,7 @@ export class HeadingTheme {
   /**
    * 一级标题文本字体粗细
    */
-  private heading1TextFontWeight?: FontWeight = undefined
+  private heading1TextFontWeight?: FontWeight | number = undefined
 
   /**
    * 一级标题文本字体
@@ -164,7 +164,7 @@ export class HeadingTheme {
   /**
    * 二级标题文本字体粗细
    */
-  private heading2TextFontWeight?: FontWeight = undefined
+  private heading2TextFontWeight?: FontWeight | number = undefined
 
   /**
    * 二级标题文本字体
@@ -259,7 +259,7 @@ export class HeadingTheme {
   /**
    * 三级标题文本字体粗细
    */
-  private heading3TextFontWeight?: FontWeight = undefined
+  private heading3TextFontWeight?: FontWeight | number = undefined
 
   /**
    * 三级标题文本字体
@@ -339,7 +339,7 @@ export class HeadingTheme {
   /**
    * 四级标题文本字体粗细
    */
-  private heading4TextFontWeight?: FontWeight = undefined
+  private heading4TextFontWeight?: FontWeight | number = undefined
 
   /**
    * 四级标题文本字体
@@ -419,7 +419,7 @@ export class HeadingTheme {
   /**
    * 五级标题文本字体粗细
    */
-  private heading5TextFontWeight?: FontWeight = undefined
+  private heading5TextFontWeight?: FontWeight | number = undefined
 
   /**
    * 五级标题文本字体
@@ -499,7 +499,7 @@ export class HeadingTheme {
   /**
    * 六级标题文本字体粗细
    */
-  private heading6TextFontWeight?: FontWeight = undefined
+  private heading6TextFontWeight?: FontWeight | number = undefined
 
   /**
    * 六级标题文本字体
@@ -1073,7 +1073,7 @@ export class HeadingTheme {
    *
    * @param weight 文本字体粗细
    */
-  setTextFontWeightForAllHeading(weight: FontWeight): HeadingTheme {
+  setTextFontWeightForAllHeading(weight: FontWeight | number): HeadingTheme {
     this.heading1TextFontWeight = weight
     this.heading2TextFontWeight = weight
     this.heading3TextFontWeight = weight
@@ -1088,7 +1088,7 @@ export class HeadingTheme {
    *
    * @param weightList 文本字体粗细集合
    */
-  setTextFontWeightForEachHeading(weightList: FontWeight[]): HeadingTheme {
+  setTextFontWeightForEachHeading(weightList: Array<FontWeight | number>): HeadingTheme {
     let level = 1
     for (const weight of weightList) {
       this.setTextFontWeightForDesignateHeading(level, weight)
@@ -1103,7 +1103,7 @@ export class HeadingTheme {
    * @param level 标题等级
    * @param weight 文本字体粗细
    */
-  setTextFontWeightForDesignateHeading(level: number, weight: FontWeight): HeadingTheme {
+  setTextFontWeightForDesignateHeading(level: number, weight: FontWeight | number): HeadingTheme {
     switch (level) {
       case 1:
         this.heading1TextFontWeight = weight
@@ -1518,7 +1518,7 @@ export class HeadingTheme {
    *
    * @returns heading1TextFontWeight
    */
-  getHeading1TextFontWeight(): FontWeight | undefined {
+  getHeading1TextFontWeight(): FontWeight | number | undefined {
     return this.heading1TextFontWeight
   }
 
@@ -1689,7 +1689,7 @@ export class HeadingTheme {
    *
    * @returns heading2TextFontWeight
    */
-  getHeading2TextFontWeight(): FontWeight | undefined {
+  getHeading2TextFontWeight(): FontWeight | number | undefined {
     return this.heading2TextFontWeight
   }
 
@@ -1860,7 +1860,7 @@ export class HeadingTheme {
    *
    * @returns heading3TextFontWeight
    */
-  getHeading3TextFontWeight(): FontWeight | undefined {
+  getHeading3TextFontWeight(): FontWeight | number | undefined {
     return this.heading3TextFontWeight
   }
 
@@ -2004,7 +2004,7 @@ export class HeadingTheme {
    *
    * @returns heading4TextFontWeight
    */
-  getHeading4TextFontWeight(): FontWeight | undefined {
+  getHeading4TextFontWeight(): FontWeight | number | undefined {
     return this.heading4TextFontWeight
   }
 
@@ -2148,7 +2148,7 @@ export class HeadingTheme {
    *
    * @returns heading5TextFontWeight
    */
-  getHeading5TextFontWeight(): FontWeight | undefined {
+  getHeading5TextFontWeight(): FontWeight | number | undefined {
     return this.heading5TextFontWeight
   }
 
@@ -2292,7 +2292,7 @@ export class HeadingTheme {
    *
    * @returns heading6TextFontWeight
    */
-  getHeading6TextFontWeight(): FontWeight | undefined {
+  getHeading6TextFontWeight(): FontWeight | number | undefined {
     return this.heading6TextFontWeight
   }
 

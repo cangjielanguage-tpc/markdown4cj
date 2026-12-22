@@ -60,7 +60,7 @@ struct ItalicPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -109,9 +109,9 @@ struct ItalicPage {
   @State // 斜体文本尺寸
   italicTextFontSize: number | undefined = undefined
   // 斜体文本字体粗细列表
-  italicTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  italicTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 斜体文本字体粗细
-  italicTextFontWeight: FontWeight | undefined = undefined
+  italicTextFontWeight: FontWeight | number | undefined = undefined
   // 斜体文本字体列表
   italicTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 斜体文本字体

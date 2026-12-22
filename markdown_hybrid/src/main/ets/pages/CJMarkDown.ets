@@ -308,9 +308,9 @@ export struct CJMarkdown {
         global_customLib = requireCJLib("libmarkdown_hybrid.so") as CustomLib
       }
       this.markdownNode = new CJNodeController(this.content, this.isInputEnded, this.incrementalAnalysis, this.getConfig(), this.getPlugin(), this.listScroller?.getScroller())
-    } else {
-      global_customLib = undefined
     }
+    // 注意：useCangjieComponent 为 false 时不能清空 global_customLib，
+    // 否则会影响同一页面中其他使用仓颉组件的 CJMarkdown 实例
   }
 
   build() {
@@ -326,6 +326,10 @@ export struct CJMarkdown {
       return undefined
     }
     let cjMarkdownConfig: CJMarkdownConfig = new global_customLib.CJMarkdownConfig()
+    if (this.config === undefined) {
+      // 未配置 config 时清空全局图片替换回调，避免残留上一次注册的回调
+      global_customLib.registerImgPreprocessCallback(undefined)
+    }
     if (this.config !== undefined) {
       if (this.config.getLinkCallback() !== undefined) {
         cjMarkdownConfig.setLinkCallback(this.config.getLinkCallback())
@@ -491,27 +495,28 @@ export struct CJMarkdown {
       return undefined
     }
     let cjMarkdownTheme: CJMarkdownTheme = new global_customLib.CJMarkdownTheme()
+    let markdownTheme = this.config?.getMarkdownTheme()
+    // 无论主题是否配置都重置全局图标资源，避免残留其他实例/上一次的图标
+    global_customLib.getCJResource(
+      markdownTheme?.getCodeBlockTheme().getCodeBlockFullScreenIcon(),
+      markdownTheme?.getCodeBlockTheme().getCodeBlockCopyIcon(),
+      markdownTheme?.getAudioTheme().getAudioIcon(),
+      markdownTheme?.getVideoTheme().getVideoPlaceholder(),
+      markdownTheme?.getVideoTheme().getVideoPlayIcon(),
+      markdownTheme?.getBannerTheme().getBannerPlaceholder(),
+      markdownTheme?.getImageTheme().getImagePlaceholder(),
+      markdownTheme?.getVideoTheme().getVideoReleaseButtonIcon(),
+      markdownTheme?.getVideoTheme().getVideoDownloadButtonIcon(),
+      markdownTheme?.getImageTheme().getImageDownloadButtonIcon(),
+      markdownTheme?.getTableTheme().getTableHeadCopyIcon()
+    )
     if (this.config !== undefined) {
-      let markdownTheme = this.config.getMarkdownTheme()
       if (markdownTheme !== undefined) {
         if (markdownTheme.getGlobalTheme().getStageContext() !== undefined) {
           global_customLib.setGlobalContext(markdownTheme.getGlobalTheme().getStageContext())
         } else {
           global_customLib.setGlobalContext(undefined)
         }
-        global_customLib.getCJResource(
-          markdownTheme.getCodeBlockTheme().getCodeBlockFullScreenIcon(),
-          markdownTheme.getCodeBlockTheme().getCodeBlockCopyIcon(),
-          markdownTheme.getAudioTheme().getAudioIcon(),
-          markdownTheme.getVideoTheme().getVideoPlaceholder(),
-          markdownTheme.getVideoTheme().getVideoPlayIcon(),
-          markdownTheme.getBannerTheme().getBannerPlaceholder(),
-          markdownTheme.getImageTheme().getImagePlaceholder(),
-          markdownTheme.getVideoTheme().getVideoReleaseButtonIcon(),
-          markdownTheme.getVideoTheme().getVideoDownloadButtonIcon(),
-          markdownTheme.getImageTheme().getImageDownloadButtonIcon(),
-          markdownTheme.getTableTheme().getTableHeadCopyIcon()
-        )
         cjMarkdownTheme.setCJMarkdownGlobalTheme(this.getGlobalTheme(markdownTheme.getGlobalTheme()))
         cjMarkdownTheme.setCJMarkdownAudioTheme(this.getAudioTheme(markdownTheme.getAudioTheme()))
         cjMarkdownTheme.setCJMarkdownBannerTheme(this.getBannerTheme(markdownTheme.getBannerTheme()))
@@ -2476,7 +2481,7 @@ export struct CJMarkdown {
     return cjMarkdownTheme
   }
 
-  convertFontWeight(weight: FontWeight): number {
+  convertFontWeight(weight: FontWeight | number): number {
     switch (weight) {
       case FontWeight.Lighter:
         return 0
@@ -2491,7 +2496,8 @@ export struct CJMarkdown {
       case FontWeight.Bolder:
         return 5
       default:
-        return 1
+        // 支持直接传入数值字重（如 600 对应仓颉 FontWeight.W600），与纯仓颉库能力对齐
+        return typeof weight === 'number' ? weight : 1
     }
   }
 }

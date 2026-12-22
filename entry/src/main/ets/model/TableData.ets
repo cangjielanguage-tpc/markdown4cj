@@ -31,14 +31,14 @@ export class TableData extends BaseMDData {
   _tableTitleTextFontColor: number | undefined = undefined // 表格标题文本颜色
   _tableTitleTextFontSize: number = 14 // 表格标题文本尺寸
   _tableTitleTextFontStyle: FontStyle = FontStyle.Normal // 表格标题文本字体样式
-  _tableTitleTextFontWeight: FontWeight = FontWeight.Bold // 表格标题文本字体粗细,与纯库默认值对齐
+  _tableTitleTextFontWeight: FontWeight | number = 600 // 表格标题文本字体粗细，默认 600 对齐纯库 Semibold
   _tableTitleTextFontFamily: string = 'HarmonyOS Sans' // 表格标题文本字体
   _tableTitleTextLineHeight: number = 22 // 表格标题文本行高
   _tableTitleTextLetterSpacing: number = 0 // 表格标题文本字符间距
   _tableContentTextFontColor: number | undefined = undefined // 表格内容文本颜色
   _tableContentTextFontSize: number = 14 // 表格内容文本尺寸
   _tableContentTextFontStyle: FontStyle = FontStyle.Normal // 表格内容文本字体样式
-  _tableContentTextFontWeight: FontWeight = FontWeight.Normal // 表格内容文本字体粗细
+  _tableContentTextFontWeight: FontWeight | number = FontWeight.Normal // 表格内容文本字体粗细
   _tableContentTextFontFamily: string = 'HarmonyOS Sans' // 表格内容文本字体
   _tableContentTextLineHeight: number = 22 // 表格内容文本行高
   _tableContentTextLetterSpacing: number = 0 // 表格内容文本字符间距
@@ -46,14 +46,14 @@ export class TableData extends BaseMDData {
   _tableHeadIsShow: boolean = false // 表格头是否显示
   _tableHeadTitleText: string = '' // 表格头标题文本
   _tableHeadTitleTextMarginLeft: number = 0 // 表格头标题文本左外边距
-  _tableHeadCopyIcon: Resource | undefined = undefined // 表格头复制图标
+  _tableHeadCopyIcon: Resource | undefined = $r('app.media.startIcon') // 表格头复制图标
   _tableHeadCopyIconWidth: number = 24 // 表格头复制图标宽度
   _tableHeadCopyIconHeight: number = 24 // 表格头复制图标高度
   _tableHeadCopyIconMarginRight: number = 0 // 表格头复制图标右外边距
   _tableHeadTitleTextFontColor: number | undefined = undefined // 表格头标题文本颜色
   _tableHeadTitleTextFontSize: number | undefined = undefined // 表格头标题文本尺寸
   _tableHeadTitleTextFontStyle: FontStyle | undefined = undefined // 表格头标题文本字体样式
-  _tableHeadTitleTextFontWeight: FontWeight | undefined = undefined // 表格头标题文本字体粗细
+  _tableHeadTitleTextFontWeight: FontWeight | number | undefined = undefined // 表格头标题文本字体粗细
   _tableHeadTitleTextFontFamily: string | undefined = undefined // 表格头标题文本字体
   _tableHeadTitleTextLineHeight: number | undefined = undefined // 表格头标题文本行高
 
@@ -177,7 +177,7 @@ export class TableData extends BaseMDData {
     this._tableTitleTextFontStyle = value
   }
 
-  public set tableTitleTextFontWeight(value: FontWeight) {
+  public set tableTitleTextFontWeight(value: FontWeight | number) {
     this._tableTitleTextFontWeight = value
   }
 
@@ -205,7 +205,7 @@ export class TableData extends BaseMDData {
     this._tableContentTextFontStyle = value
   }
 
-  public set tableContentTextFontWeight(value: FontWeight) {
+  public set tableContentTextFontWeight(value: FontWeight | number) {
     this._tableContentTextFontWeight = value
   }
 
@@ -265,7 +265,7 @@ export class TableData extends BaseMDData {
     this._tableHeadTitleTextFontStyle = value
   }
 
-  public set tableHeadTitleTextFontWeight(value: FontWeight | undefined) {
+  public set tableHeadTitleTextFontWeight(value: FontWeight | number | undefined) {
     this._tableHeadTitleTextFontWeight = value
   }
 

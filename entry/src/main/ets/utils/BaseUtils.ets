@@ -217,7 +217,26 @@ export function fontStyleToString(style: FontStyle): string {
 /**
  * FontWeight样式转文本
  */
-export function fontWeightToString(weight: FontWeight): string {
+export function fontWeightToString(weight: FontWeight | number): string {
+  // 数值字重按数值映射，支持 600（Semibold）等 ArkTS FontWeight 枚举未覆盖的档位
+  if (typeof weight === 'number') {
+    switch (weight) {
+      case 100:
+        return "较细"
+      case 400:
+        return "正常"
+      case 500:
+        return "适中"
+      case 600:
+        return "半粗"
+      case 700:
+        return "加粗"
+      case 900:
+        return "非常粗"
+      default:
+        return "正常"
+    }
+  }
   switch (weight) {
     case FontWeight.Normal:
       return "正常"

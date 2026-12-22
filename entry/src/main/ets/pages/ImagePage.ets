@@ -72,7 +72,7 @@ struct ImagePage {
   // Markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // Markdown全局上外边距
-  blockMarginTop: number = 0 // 与纯库默认值对齐
+  blockMarginTop: number = 8 // 与纯仓颉 demo 默认值对齐
   // Markdown全局右外边距列表
   blockMarginRightList: Array<number> = marginListGeneralData
   @State // Markdown全局右外边距
@@ -80,7 +80,7 @@ struct ImagePage {
   // Markdown全局下外边距列表
   blockMarginBottomList: Array<number> = marginListGeneralData
   @State // Markdown全局下外边距
-  blockMarginBottom: number = 0 // 与纯库默认值对齐
+  blockMarginBottom: number = 8 // 与纯仓颉 demo 默认值对齐
   // Markdown全局左外边距列表
   blockMarginLeftList: Array<number> = marginListGeneralData
   @State // Markdown全局左外边距
@@ -263,9 +263,9 @@ struct ImagePage {
   @State // 图片下载按钮文本字体样式
   imageDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal
   // 图片下载按钮文本字体粗细列表
-  imageDownloadButtonTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  imageDownloadButtonTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 图片下载按钮文本字体粗细
-  imageDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium
+  imageDownloadButtonTextFontWeight: FontWeight | number = FontWeight.Medium
   // 图片下载按钮文本字体列表
   imageDownloadButtonTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 图片下载按钮文本字体

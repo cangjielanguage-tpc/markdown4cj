@@ -197,7 +197,7 @@ export class ImageTheme {
   /**
    * 图片下载按钮文本字体粗细
    */
-  private imageDownloadButtonTextFontWeight?: FontWeight = undefined
+  private imageDownloadButtonTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 图片下载按钮文本字体
@@ -564,7 +564,7 @@ export class ImageTheme {
    *
    * @param weight 图片下载按钮文本字体粗细
    */
-  setImageDownloadButtonTextFontWeight(weight: FontWeight): ImageTheme {
+  setImageDownloadButtonTextFontWeight(weight: FontWeight | number): ImageTheme {
     this.imageDownloadButtonTextFontWeight = weight
     return this
   }
@@ -936,7 +936,7 @@ export class ImageTheme {
    *
    * @returns imageDownloadButtonTextFontWeight
    */
-  getImageDownloadButtonTextFontWeight(): FontWeight | undefined {
+  getImageDownloadButtonTextFontWeight(): FontWeight | number | undefined {
     return this.imageDownloadButtonTextFontWeight
   }
 

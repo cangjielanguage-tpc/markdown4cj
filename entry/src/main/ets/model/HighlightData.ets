@@ -4,7 +4,7 @@ export class HighlightData extends BaseMDData {
   _highlightTextFontColor: number | undefined = undefined // 高亮文本颜色
   _highlightTextFontSize: number | undefined = undefined // 高亮文本尺寸
   _highlightTextFontStyle: FontStyle | undefined = undefined // 高亮文本字体样式
-  _highlightTextFontWeight: FontWeight = FontWeight.Bold // 高亮文本字体粗细
+  _highlightTextFontWeight: FontWeight | number | undefined = undefined // 高亮文本字体粗细
   _highlightTextFontFamily: string | undefined = undefined // 高亮文本字体
   _highlightTextLineHeight: number | undefined = undefined // 高亮文本行高
   _highlightTextLetterSpacing: number | undefined = undefined // 高亮文本字符间距
@@ -26,7 +26,7 @@ export class HighlightData extends BaseMDData {
     this._highlightTextFontStyle = value
   }
 
-  public set highlightTextFontWeight(value: FontWeight) {
+  public set highlightTextFontWeight(value: FontWeight | number | undefined) {
     this._highlightTextFontWeight = value
   }
 

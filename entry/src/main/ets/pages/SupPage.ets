@@ -61,7 +61,7 @@ struct SupPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -110,19 +110,19 @@ struct SupPage {
   // 上标文本字体样式列表
   supTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State // 上标文本字体样式
-  supTextFontStyle: FontStyle = FontStyle.Normal
+  supTextFontStyle: FontStyle | undefined = undefined
   // 上标文本字体粗细列表
-  supTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  supTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 上标文本字体粗细
-  supTextFontWeight: FontWeight = FontWeight.Normal
+  supTextFontWeight: FontWeight | number | undefined = undefined
   // 上标文本字体列表
   supTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 上标文本字体
-  supTextFontFamily: string = 'HarmonyOS Sans'
+  supTextFontFamily: string | undefined = undefined
   // 上标文本字符间距列表
   supTextLetterSpacingList: Array<number> = textWordSpaceListGeneralData
   @State // 上标文本字符间距
-  supTextLetterSpacing: number = 0
+  supTextLetterSpacing: number | undefined = undefined
   // 上标文本基线的偏移量列表
   supTextBaselineOffsetList: Array<number> = offsetListGeneralData
   @State // 上标文本基线的偏移量

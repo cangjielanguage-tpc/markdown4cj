@@ -41,15 +41,15 @@ struct CodeListDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   @State // Markdown块右边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   @State // Markdown块下边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   @State // Markdown块左边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   @State // Markdown块间距样式
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -85,13 +85,13 @@ struct CodeListDetailsPage {
   @State // 代码块左外边距
   codeBlockMarginLeft: number = 0
   @State // 代码块上内边距
-  codeBlockPaddingTop: number = 12
+  codeBlockPaddingTop: number = 0
   @State // 代码块右内边距
-  codeBlockPaddingRight: number = 12
+  codeBlockPaddingRight: number = 8
   @State // 代码块下内边距
-  codeBlockPaddingBottom: number = 12
+  codeBlockPaddingBottom: number = 8
   @State // 代码块左内边距
-  codeBlockPaddingLeft: number = 12
+  codeBlockPaddingLeft: number = 0
   @State // 代码块边框样式
   codeBlockBorderStyle: BorderStyle = BorderStyle.Solid
   @State // 代码块边框宽度
@@ -107,11 +107,11 @@ struct CodeListDetailsPage {
   @State // 代码块边框右下圆角
   codeBlockRadiusBottomRight: number = 8
   @State // 代码块类型和代码块内容间距
-  codeBlockTitleLayoutMarginBottom: number = 8
+  codeBlockTitleLayoutMarginBottom: number = 0
   @State // 代码块类型左边距
   codeBlockTypeTextMarginLeft: number = 8
   @State // 代码块没有代码类型时默认显示文本
-  codeBlockTypeText: string = "Code"
+  codeBlockTypeText: string = ""
   @State // 代码块类型文本颜色
   codeBlockTypeTextFontColor: number | undefined = undefined
   @State // 代码块类型文本尺寸
@@ -119,26 +119,26 @@ struct CodeListDetailsPage {
   @State // 代码块类型文本字体样式
   codeBlockTypeTextFontStyle: FontStyle | undefined = undefined
   @State // 代码块类型文本字体粗细
-  codeBlockTypeTextFontWeight: FontWeight | undefined = undefined
+  codeBlockTypeTextFontWeight: FontWeight | number | undefined = undefined
   @State // 代码块类型文本字体
   codeBlockTypeTextFontFamily: string | undefined = undefined
   @State // 代码块类型文本行高
   codeBlockTypeTextLineHeight: number | undefined = undefined
   @State // 代码块代码复制和代码全屏间距
-  codeBlockCopyFullScreenSpacing: number = 8
+  codeBlockCopyFullScreenSpacing: number = 5
   @State // 代码块代码复制按钮是否显示
   codeBlockCopyButtonIsShow: boolean = true
   @State // 代码块代码复制文本是否显示
   codeBlockCopyTextIsShow: boolean = true
   codeBlockCopyIcon: Resource | undefined = undefined // 代码块代码复制按钮默认图标
   @State // 代码块代码复制图标宽度
-  codeBlockCopyIconWidth: number = 18
+  codeBlockCopyIconWidth: number = 24
   @State // 代码块代码复制图标高度
-  codeBlockCopyIconHeight: number = 18
+  codeBlockCopyIconHeight: number = 24
   @State // 代码块代码复制图标和文本间距
-  codeBlockCopyIconTextSpacing: number = 4
+  codeBlockCopyIconTextSpacing: number = 5
   @State // 代码块代码复制默认文本内容
-  codeBlockCopyText: string = "Copy"
+  codeBlockCopyText: string = "复制代码"
   @State // 代码块代码复制文本颜色
   codeBlockCopyTextFontColor: number | undefined = undefined
   @State // 代码块代码复制文本尺寸
@@ -146,7 +146,7 @@ struct CodeListDetailsPage {
   @State // 代码块代码复制文本字体样式
   codeBlockCopyTextFontStyle: FontStyle | undefined = undefined
   @State // 代码块代码复制文本字体粗细
-  codeBlockCopyTextFontWeight: FontWeight | undefined = undefined
+  codeBlockCopyTextFontWeight: FontWeight | number | undefined = undefined
   @State // 代码块代码复制文本字体
   codeBlockCopyTextFontFamily: string | undefined = undefined
   @State // 代码块代码复制文本行高
@@ -157,13 +157,13 @@ struct CodeListDetailsPage {
   codeBlockFullScreenTextIsShow: boolean = true
   codeBlockFullScreenIcon: Resource | undefined = undefined // 代码块代码全屏按钮默认图标
   @State // 代码块代码全屏图标宽度
-  codeBlockFullScreenIconWidth: number = 18
+  codeBlockFullScreenIconWidth: number = 24
   @State // 代码块代码全屏图标高度
-  codeBlockFullScreenIconHeight: number = 18
+  codeBlockFullScreenIconHeight: number = 24
   @State // 代码块代码全屏图标和文本间距
-  codeBlockFullScreenIconTextSpacing: number = 4
+  codeBlockFullScreenIconTextSpacing: number = 5
   @State // 代码块代码全屏默认文本内容
-  codeBlockFullScreenText: string = "Full Screen"
+  codeBlockFullScreenText: string = "全屏代码"
   @State // 代码块代码全屏文本颜色
   codeBlockFullScreenTextFontColor: number | undefined = undefined
   @State // 代码块代码全屏文本尺寸
@@ -171,13 +171,13 @@ struct CodeListDetailsPage {
   @State // 代码块代码全屏文本字体样式
   codeBlockFullScreenTextFontStyle: FontStyle | undefined = undefined
   @State // 代码块代码全屏文本字体粗细
-  codeBlockFullScreenTextFontWeight: FontWeight | undefined = undefined
+  codeBlockFullScreenTextFontWeight: FontWeight | number | undefined = undefined
   @State // 代码块代码全屏文本字体
   codeBlockFullScreenTextFontFamily: string | undefined = undefined
   @State // 代码块代码全屏文本行高
   codeBlockFullScreenTextLineHeight: number | undefined = undefined
   @State // 代码块代码行号是否显示
-  codeBlockLineNumberIsShow: boolean = false
+  codeBlockLineNumberIsShow: boolean = true
   @State // 代码块代码行号左内边距
   codeBlockLineNumberTextPaddingLeft: number = 8
   @State // 代码块代码行号文本颜色
@@ -187,7 +187,7 @@ struct CodeListDetailsPage {
   @State // 代码块代码行号文本字体样式
   codeBlockLineNumberTextFontStyle: FontStyle | undefined = undefined
   @State // 代码块代码行号文本字体粗细
-  codeBlockLineNumberTextFontWeight: FontWeight | undefined = undefined
+  codeBlockLineNumberTextFontWeight: FontWeight | number | undefined = undefined
   @State // 代码块代码行号文本字体
   codeBlockLineNumberTextFontFamily: string | undefined = undefined
   @State // 代码块代码行号文本行高
@@ -195,21 +195,21 @@ struct CodeListDetailsPage {
   @State // 代码块代码行号和代码块中间分割线颜色
   codeBlockDividerColor: number | undefined = undefined
   @State // 代码块代码行号和代码块中间分割线宽度
-  codeBlockDividerStrokeWidth: number = 1
+  codeBlockDividerStrokeWidth: number = 0.5
   @State // 代码块代码行号和分割线间距
   codeBlockLineNumberDividerSpacing: number = 8
   @State // 代码块文本颜色
   codeBlockTextFontColor: number | undefined = undefined
   @State // 代码块代码文本右外边距
-  codeBlockTextMarginRight: number = 0
+  codeBlockTextMarginRight: number = 8
   @State // 代码块代码文本左外边距
-  codeBlockTextMarginLeft: number = 0
+  codeBlockTextMarginLeft: number = 8
   @State // 代码块文本尺寸
   codeBlockTextFontSize: number | undefined = undefined
   @State // 代码块文本字体样式
   codeBlockTextFontStyle: FontStyle | undefined = undefined
   @State // 代码块文本字体粗细
-  codeBlockTextFontWeight: FontWeight | undefined = undefined
+  codeBlockTextFontWeight: FontWeight | number | undefined = undefined
   @State // 代码块文本字体
   codeBlockTextFontFamily: string | undefined = undefined
   @State // 代码块文本行高

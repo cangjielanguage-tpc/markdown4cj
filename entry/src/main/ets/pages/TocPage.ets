@@ -47,7 +47,7 @@ struct TocPage {
   @State isMarkdownParserSync: boolean = false // 是否同步解析Markdown文本
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
-  @State isOnCopy: boolean = false // 是否打开长按复制粘贴效果
+  @State isOnCopy: boolean = true // 是否打开长按复制粘贴效果
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State blockMarginTop: number = 0 // markdown全局上外边距

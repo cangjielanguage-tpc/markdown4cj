@@ -50,19 +50,19 @@ struct EmojiDetailsPage {
   isMarkdownParserSync: boolean = false
   // 是否打开长按复制粘贴效果
   @State
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // Markdown块上边距
   @State
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   // Markdown块右边距
   @State
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   // Markdown块下边距
   @State
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   // Markdown块左边距
   @State
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   // Markdown块间距样式字符串
   @State
   markdownBlockSpacing: number = 8
@@ -85,7 +85,7 @@ struct EmojiDetailsPage {
   // ---------- 专有
   // emoji解析插件是否精简加载
   @State
-  isEmojiLight: boolean = true
+  isEmojiLight: boolean = false
 
   @State // markdown配置
   markdownConfiguration: MarkdownConfiguration = new MarkdownConfiguration()

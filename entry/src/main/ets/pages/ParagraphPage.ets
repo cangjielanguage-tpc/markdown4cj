@@ -61,7 +61,7 @@ struct ParagraphPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -148,9 +148,9 @@ struct ParagraphPage {
   @State // 段落文本字体样式
   paragraphTextFontStyle: FontStyle = FontStyle.Normal
   // 段落文本字体粗细列表
-  paragraphTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  paragraphTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 段落文本字体粗细
-  paragraphTextFontWeight: FontWeight = FontWeight.Normal
+  paragraphTextFontWeight: FontWeight | number = FontWeight.Normal
   // 段落文本字体列表
   paragraphTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 段落文本字体

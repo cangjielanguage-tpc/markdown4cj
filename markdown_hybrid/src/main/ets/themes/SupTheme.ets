@@ -20,7 +20,7 @@ export class SupTheme {
   /**
    * 上标文本字体粗细
    */
-  private supTextFontWeight?: FontWeight = undefined
+  private supTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 上标文本字体
@@ -72,7 +72,7 @@ export class SupTheme {
    *
    * @param weight 上标文本字体粗细
    */
-  setSupTextFontWeight(weight: FontWeight): SupTheme {
+  setSupTextFontWeight(weight: FontWeight | number): SupTheme {
     this.supTextFontWeight = weight
     return this
   }
@@ -139,7 +139,7 @@ export class SupTheme {
    *
    * @returns supTextFontWeight
    */
-  getSupTextFontWeight(): FontWeight | undefined {
+  getSupTextFontWeight(): FontWeight | number | undefined {
     return this.supTextFontWeight
   }
 

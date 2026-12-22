@@ -32,7 +32,7 @@ export class LinkTheme {
   /**
    * 链接文本字体粗细
    */
-  private linkTextFontWeight?: FontWeight = undefined
+  private linkTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 链接文本字体
@@ -264,7 +264,7 @@ export class LinkTheme {
    *
    * @param weight 链接文本字体粗细
    */
-  setLinkTextFontWeight(weight: FontWeight): LinkTheme {
+  setLinkTextFontWeight(weight: FontWeight | number): LinkTheme {
     this.linkTextFontWeight = weight
     return this
   }
@@ -659,7 +659,7 @@ export class LinkTheme {
    *
    * @returns linkTextFontWeight
    */
-  getLinkTextFontWeight(): FontWeight | undefined {
+  getLinkTextFontWeight(): FontWeight | number | undefined {
     return this.linkTextFontWeight
   }
 

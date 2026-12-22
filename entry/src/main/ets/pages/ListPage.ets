@@ -62,7 +62,7 @@ struct ListPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -161,9 +161,9 @@ struct ListPage {
   @State // 有序列表列表编号文本字体样式
   orderedListMarkerTextFontStyle: FontStyle = FontStyle.Normal
   // 有序列表列表编号文本字体粗细列表
-  orderedListMarkerTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  orderedListMarkerTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 有序列表列表编号文本字体粗细
-  orderedListMarkerTextFontWeight: FontWeight = FontWeight.Normal
+  orderedListMarkerTextFontWeight: FontWeight | number = FontWeight.Normal
   // 有序列表列表编号文本字体列表
   orderedListMarkerTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 有序列表列表编号文本字体
@@ -237,9 +237,9 @@ struct ListPage {
   @State // 无序列表列表符号文本字体样式
   bulletListBulletTextFontStyle: FontStyle = FontStyle.Normal
   // 无序列表列表符号文本字体粗细列表
-  bulletListBulletTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  bulletListBulletTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 无序列表列表符号文本字体粗细
-  bulletListBulletTextFontWeight: FontWeight = FontWeight.Normal
+  bulletListBulletTextFontWeight: FontWeight | number = FontWeight.Normal
   // 无序列表列表符号文本字体列表
   bulletListBulletTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 无序列表列表符号文本字体

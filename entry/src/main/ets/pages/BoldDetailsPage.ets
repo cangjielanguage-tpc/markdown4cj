@@ -46,15 +46,15 @@ struct BoldDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   @State // Markdown块右边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   @State // Markdown块下边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   @State // Markdown块左边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   @State // Markdown块间距样式字符串
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -76,7 +76,7 @@ struct BoldDetailsPage {
   @State // 加粗文本字体样式
   boldTextFontStyle: FontStyle | undefined = undefined
   @State // 加粗文本字体粗细
-  boldTextFontWeight: FontWeight = FontWeight.Bold
+  boldTextFontWeight: FontWeight | number = 600 // 加粗文本字体粗细，默认 600 对齐纯库 Semibold
   @State // 加粗文本字体
   boldTextFontFamily: string | undefined = undefined
   @State // 加粗文本行高

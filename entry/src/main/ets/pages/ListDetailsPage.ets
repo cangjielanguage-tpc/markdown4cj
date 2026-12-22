@@ -45,7 +45,7 @@ struct ListDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
   blockMarginTop: number = 0
   @State // Markdown块右边距
@@ -77,7 +77,7 @@ struct ListDetailsPage {
   @State // 有序列表下外边距
   orderedListMarginBottom: number = 0 // 与纯库默认值对齐
   @State // 有序列表左外边距
-  orderedListMarginLeft: number = 0
+  orderedListMarginLeft: number = 8 // 与纯库默认值对齐
   @State // 有序列表上内边距
   orderedListPaddingTop: number = 0
   @State // 有序列表右内边距
@@ -99,7 +99,7 @@ struct ListDetailsPage {
   @State // 有序列表列表编号文本字体样式
   orderedListMarkerTextFontStyle: FontStyle = FontStyle.Normal
   @State // 有序列表列表编号文本字体粗细
-  orderedListMarkerTextFontWeight: FontWeight = FontWeight.Normal
+  orderedListMarkerTextFontWeight: FontWeight | number = FontWeight.Normal
   @State // 有序列表列表编号文本字体
   orderedListMarkerTextFontFamily: string = 'HarmonyOS Sans'
   @State // 有序列表列表编号文本行高
@@ -114,7 +114,7 @@ struct ListDetailsPage {
   @State // 无序/任务下外边距
   bulletListMarginBottom: number = 0 // 与纯库默认值对齐
   @State // 无序/任务左外边距
-  bulletListMarginLeft: number = 0
+  bulletListMarginLeft: number = 8
   @State // 无序/任务上内边距
   bulletListPaddingTop: number = 0
   @State // 无序/任务右内边距
@@ -138,7 +138,7 @@ struct ListDetailsPage {
   @State // 无序列表列表符号文本字体样式
   bulletListBulletTextFontStyle: FontStyle = FontStyle.Normal
   @State // 无序列表列表符号文本字体粗细
-  bulletListBulletTextFontWeight: FontWeight = FontWeight.Normal
+  bulletListBulletTextFontWeight: FontWeight | number = FontWeight.Normal
   @State // 无序列表列表符号文本字体
   bulletListBulletTextFontFamily: string = 'HarmonyOS Sans'
   @State // 无序列表列表符号文本行高

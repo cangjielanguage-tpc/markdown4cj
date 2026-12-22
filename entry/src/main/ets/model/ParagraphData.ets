@@ -2,10 +2,10 @@ import { BaseMDData } from "./BaseMDData"
 
 export class ParagraphData extends BaseMDData {
   _paragraphBackgroundColor: number | undefined = undefined // 段落背景颜色
-  _paragraphMarginTop: number = 8 // 段落上外边距
-  _paragraphMarginRight: number = 8 // 段落右外边距
-  _paragraphMarginBottom: number = 8 // 段落下外边距
-  _paragraphMarginLeft: number = 8 // 段落左外边距
+  _paragraphMarginTop: number = 0 // 段落上外边距
+  _paragraphMarginRight: number = 0 // 段落右外边距
+  _paragraphMarginBottom: number = 0 // 段落下外边距
+  _paragraphMarginLeft: number = 0 // 段落左外边距
   _paragraphPaddingTop: number = 0 // 段落上内边距
   _paragraphPaddingRight: number = 0 // 段落右内边距
   _paragraphPaddingBottom: number = 0 // 段落下内边距
@@ -13,7 +13,7 @@ export class ParagraphData extends BaseMDData {
   _paragraphTextFontColor: number | undefined = undefined // 段落文本颜色
   _paragraphTextFontSize: number = 14 // 段落文本尺寸
   _paragraphTextFontStyle: FontStyle = FontStyle.Normal // 段落文本字体样式
-  _paragraphTextFontWeight: FontWeight = FontWeight.Normal // 段落文本字体粗细
+  _paragraphTextFontWeight: FontWeight | number = FontWeight.Normal // 段落文本字体粗细
   _paragraphTextFontFamily: string = 'HarmonyOS Sans' // 段落文本字体
   _paragraphTextLineHeight: number = 22 // 段落文本行高
   _paragraphTextLetterSpacing: number = 0 // 段落文本字符间距
@@ -76,7 +76,7 @@ export class ParagraphData extends BaseMDData {
     this._paragraphTextFontStyle = value
   }
 
-  public set paragraphTextFontWeight(value: FontWeight) {
+  public set paragraphTextFontWeight(value: FontWeight | number) {
     this._paragraphTextFontWeight = value
   }
 

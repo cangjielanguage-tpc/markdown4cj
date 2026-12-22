@@ -22,7 +22,7 @@ export class InlineCodeTheme {
   /**
    * 内联代码文本字体粗细
    */
-  private inlineCodeTextFontWeight?: FontWeight = undefined
+  private inlineCodeTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 内联代码文本字体
@@ -99,7 +99,7 @@ export class InlineCodeTheme {
    *
    * @param weight 内联代码文本字体粗细
    */
-  setInlineCodeTextFontWeight(weight: FontWeight): InlineCodeTheme {
+  setInlineCodeTextFontWeight(weight: FontWeight | number): InlineCodeTheme {
     this.inlineCodeTextFontWeight = weight
     return this
   }
@@ -206,7 +206,7 @@ export class InlineCodeTheme {
    *
    * @returns inlineCodeTextFontWeight
    */
-  getInlineCodeTextFontWeight(): FontWeight | undefined {
+  getInlineCodeTextFontWeight(): FontWeight | number | undefined {
     return this.inlineCodeTextFontWeight
   }
 

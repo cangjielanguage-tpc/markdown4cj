@@ -55,7 +55,7 @@ struct EmojiPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -96,7 +96,7 @@ struct EmojiPage {
   // emoji解析插件是否精简加载列表
   isEmojiLightList: Array<boolean> = booleanListGeneralData
   @State // emoji解析插件是否精简加载
-  isEmojiLight: boolean = true
+  isEmojiLight: boolean = false
   @State
   emojiData: EmojiData = new EmojiData() // 配置数据内容
   @State isExpanded1: boolean = false // 控制展开/折叠状态

@@ -4,7 +4,7 @@ export class CodeLineData extends BaseMDData {
   _inlineCodeTextFontColor: number | undefined = undefined // 内联代码文本颜色
   _inlineCodeTextFontSize: number | undefined = undefined // 内联代码文本尺寸
   _inlineCodeTextFontStyle: FontStyle | undefined = undefined // 内联代码文本字体样式
-  _inlineCodeTextFontWeight: FontWeight | undefined = undefined // 内联代码文本字体粗细
+  _inlineCodeTextFontWeight: FontWeight | number | undefined = undefined // 内联代码文本字体粗细
   _inlineCodeTextFontFamily: string | undefined = undefined // 内联代码文本字体
   _inlineCodeTextLineHeight: number | undefined = undefined // 内联代码文本行高
   _inlineCodeTextLetterSpacing: number | undefined = undefined // 内联代码文本字符间距
@@ -26,7 +26,7 @@ export class CodeLineData extends BaseMDData {
     this._inlineCodeTextFontStyle = value
   }
 
-  public set inlineCodeTextFontWeight(value: FontWeight | undefined) {
+  public set inlineCodeTextFontWeight(value: FontWeight | number | undefined) {
     this._inlineCodeTextFontWeight = value
   }
 

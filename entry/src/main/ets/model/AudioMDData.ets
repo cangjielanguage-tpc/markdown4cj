@@ -44,19 +44,19 @@ export class AudioMDData extends BaseMDData {
   _audioButtonTextFontColor: number | undefined = undefined // 音频按钮文本颜色
   _audioButtonTextFontSize: number = 14 // 音频按钮文本尺寸
   _audioButtonTextFontStyle: FontStyle = FontStyle.Normal // 音频按钮文本字体样式
-  _audioButtonTextFontWeight: FontWeight = FontWeight.Medium // 音频按钮文本字体粗细,与纯库默认值对齐
+  _audioButtonTextFontWeight: FontWeight | number = FontWeight.Medium // 音频按钮文本字体粗细,与纯库默认值对齐
   _audioButtonTextFontFamily: string = 'HarmonyOS Sans' // 音频按钮文本字体
   _audioButtonTextLineHeight: number = 22 // 音频按钮文本行高,与纯库默认值对齐
   _audioTitleTextFontColor: number | undefined = undefined // 音频标题文本颜色
   _audioTitleTextFontSize: number = 15 // 音频标题文本尺寸
   _audioTitleTextFontStyle: FontStyle = FontStyle.Normal // 音频标题文本字体样式
-  _audioTitleTextFontWeight: FontWeight = FontWeight.Bold // 音频标题文本字体粗细,与纯库默认值对齐
+  _audioTitleTextFontWeight: FontWeight | number = FontWeight.Bold // 音频标题文本字体粗细,与纯库默认值对齐
   _audioTitleTextFontFamily: string = 'HarmonyOS Sans' // 音频标题文本字体
   _audioTitleTextLineHeight: number = 20 // 音频标题文本行高
   _audioTypeTextFontColor: number | undefined = undefined // 音频类型文本颜色
   _audioTypeTextFontSize: number = 11 // 音频类型文本尺寸
   _audioTypeTextFontStyle: FontStyle = FontStyle.Normal // 音频类型文本字体样式
-  _audioTypeTextFontWeight: FontWeight = FontWeight.Normal // 音频类型文本字体粗细
+  _audioTypeTextFontWeight: FontWeight | number = FontWeight.Normal // 音频类型文本字体粗细
   _audioTypeTextFontFamily: string = 'HarmonyOS Sans' // 音频类型文本字体
   _audioTypeTextLineHeight: number = 15 // 音频类型文本行高
 
@@ -232,7 +232,7 @@ export class AudioMDData extends BaseMDData {
     this._audioButtonTextFontStyle = value
   }
 
-  public set audioButtonTextFontWeight(value: FontWeight) {
+  public set audioButtonTextFontWeight(value: FontWeight | number) {
     this._audioButtonTextFontWeight = value
   }
 
@@ -256,7 +256,7 @@ export class AudioMDData extends BaseMDData {
     this._audioTitleTextFontStyle = value
   }
 
-  public set audioTitleTextFontWeight(value: FontWeight) {
+  public set audioTitleTextFontWeight(value: FontWeight | number) {
     this._audioTitleTextFontWeight = value
   }
 
@@ -280,7 +280,7 @@ export class AudioMDData extends BaseMDData {
     this._audioTypeTextFontStyle = value
   }
 
-  public set audioTypeTextFontWeight(value: FontWeight) {
+  public set audioTypeTextFontWeight(value: FontWeight | number) {
     this._audioTypeTextFontWeight = value
   }
 

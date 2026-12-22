@@ -22,7 +22,7 @@ export class HighlightTheme {
   /**
    * 高亮文本文本字体粗细
    */
-  private highlightTextFontWeight?: FontWeight = undefined
+  private highlightTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 高亮文本文本字体
@@ -99,7 +99,7 @@ export class HighlightTheme {
    *
    * @param weight 高亮文本字体粗细
    */
-  setHighlightTextFontWeight(weight: FontWeight): HighlightTheme {
+  setHighlightTextFontWeight(weight: FontWeight | number): HighlightTheme {
     this.highlightTextFontWeight = weight
     return this
   }
@@ -206,7 +206,7 @@ export class HighlightTheme {
    *
    * @returns 高亮文本文本字体粗细
    */
-  getHighlightTextFontWeight(): FontWeight | undefined {
+  getHighlightTextFontWeight(): FontWeight | number | undefined {
     return this.highlightTextFontWeight
   }
 

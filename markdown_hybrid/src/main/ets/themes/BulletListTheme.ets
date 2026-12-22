@@ -87,7 +87,7 @@ export class BulletListTheme {
   /**
    * 无序列表列表符号文本字体粗细
    */
-  private bulletListBulletTextFontWeight?: FontWeight = undefined
+  private bulletListBulletTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 无序列表列表符号文本字体
@@ -269,7 +269,7 @@ export class BulletListTheme {
    *
    * @param weight 无序列表列表符号文本字体粗细
    */
-  setBulletListBulletTextFontWeight(weight: FontWeight): BulletListTheme {
+  setBulletListBulletTextFontWeight(weight: FontWeight | number): BulletListTheme {
     this.bulletListBulletTextFontWeight = weight
     return this
   }
@@ -493,7 +493,7 @@ export class BulletListTheme {
    *
    * @returns bulletListBulletTextFontWeight
    */
-  getBulletListBulletTextFontWeight(): FontWeight | undefined {
+  getBulletListBulletTextFontWeight(): FontWeight | number | undefined {
     return this.bulletListBulletTextFontWeight
   }
 

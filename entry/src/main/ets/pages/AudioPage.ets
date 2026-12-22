@@ -63,7 +63,7 @@ struct AudioPage {
   @State isMarkdownParserSync: boolean = false // 是否同步解析Markdown文本
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
-  @State isOnCopy: boolean = false // 是否打开长按复制粘贴效果
+  @State isOnCopy: boolean = true // 是否打开长按复制粘贴效果
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State blockMarginTop: number = 0 // markdown全局上外边距
@@ -223,8 +223,8 @@ struct AudioPage {
   audioButtonTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State audioButtonTextFontStyle: FontStyle = FontStyle.Normal // 音频按钮文本字体样式
   // 音频按钮文本字体粗细列表
-  audioButtonTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State audioButtonTextFontWeight: FontWeight = FontWeight.Medium // 音频按钮文本字体粗细
+  audioButtonTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State audioButtonTextFontWeight: FontWeight | number = FontWeight.Medium // 音频按钮文本字体粗细
   // 音频按钮文本字体列表
   audioButtonTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State audioButtonTextFontFamily: string = 'HarmonyOS Sans' // 音频按钮文本字体
@@ -241,8 +241,8 @@ struct AudioPage {
   audioTitleTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State audioTitleTextFontStyle: FontStyle = FontStyle.Normal // 音频标题文本字体样式
   // 音频标题文本字体粗细列表
-  audioTitleTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State audioTitleTextFontWeight: FontWeight = FontWeight.Bold // 音频标题文本字体粗细
+  audioTitleTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State audioTitleTextFontWeight: FontWeight | number = FontWeight.Bold // 音频标题文本字体粗细
   // 音频标题文本字体列表
   audioTitleTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State audioTitleTextFontFamily: string = 'HarmonyOS Sans' // 音频标题文本字体
@@ -259,8 +259,8 @@ struct AudioPage {
   audioTypeTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State audioTypeTextFontStyle: FontStyle = FontStyle.Normal // 音频类型文本字体样式
   // 音频类型文本字体粗细列表
-  audioTypeTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State audioTypeTextFontWeight: FontWeight = FontWeight.Normal // 音频类型文本字体粗细
+  audioTypeTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State audioTypeTextFontWeight: FontWeight | number = FontWeight.Normal // 音频类型文本字体粗细
   // 音频类型文本字体列表
   audioTypeTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State audioTypeTextFontFamily: string = 'HarmonyOS Sans' // 音频类型文本字体

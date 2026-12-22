@@ -45,7 +45,7 @@ struct TableDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
   blockMarginTop: number = 0 // 与纯库默认值对齐
   @State // Markdown块右边距
@@ -129,7 +129,7 @@ struct TableDetailsPage {
   @State // 表格标题文本字体样式
   tableTitleTextFontStyle: FontStyle = FontStyle.Normal
   @State // 表格标题文本字体粗细
-  tableTitleTextFontWeight: FontWeight = FontWeight.Bold // 表格标题文本字体粗细,与纯库默认值对齐
+  tableTitleTextFontWeight: FontWeight | number = 600 // 表格标题文本字体粗细，默认 600 对齐纯库 Semibold
   @State // 表格标题文本字体
   tableTitleTextFontFamily: string = 'HarmonyOS Sans'
   @State // 表格标题文本行高
@@ -143,7 +143,7 @@ struct TableDetailsPage {
   @State // 表格内容文本字体样式
   tableContentTextFontStyle: FontStyle = FontStyle.Normal
   @State // 表格内容文本字体粗细
-  tableContentTextFontWeight: FontWeight = FontWeight.Normal
+  tableContentTextFontWeight: FontWeight | number = FontWeight.Normal
   @State // 表格内容文本字体
   tableContentTextFontFamily: string = 'HarmonyOS Sans'
   @State // 表格内容文本行高
@@ -159,7 +159,7 @@ struct TableDetailsPage {
   @State // 表格头标题文本左外边距
   tableHeadTitleTextMarginLeft: number = 0
   @State // 表格头复制图标
-  tableHeadCopyIcon: Resource | undefined = undefined
+  tableHeadCopyIcon: Resource | undefined = $r('app.media.startIcon')
   @State // 表格头复制图标宽度
   tableHeadCopyIconWidth: number = 24
   @State // 表格头复制图标高度
@@ -173,7 +173,7 @@ struct TableDetailsPage {
   @State // 表格头标题文本字体样式
   tableHeadTitleTextFontStyle: FontStyle | undefined = undefined
   @State // 表格头标题文本字体粗细
-  tableHeadTitleTextFontWeight: FontWeight | undefined = undefined
+  tableHeadTitleTextFontWeight: FontWeight | number | undefined = undefined
   @State // 表格头标题文本字体
   tableHeadTitleTextFontFamily: string | undefined = undefined
   @State // 表格头标题文本行高

@@ -45,13 +45,13 @@ struct ImageDetailsPage {
   @State // 是否打开长按复制粘贴效果
   isOnCopy: boolean = false
   @State // Markdown块上边距
-  blockMarginTop: number = 0 // 与纯库默认值对齐
+  blockMarginTop: number = 8 // 与纯仓颉 demo 默认值对齐
   @State // Markdown块右边距
-  blockMarginRight: number = 0 // 与纯库默认值对齐
+  blockMarginRight: number = 0 // 与纯仓颉 demo 默认值对齐
   @State // Markdown块下边距
-  blockMarginBottom: number = 0 // 与纯库默认值对齐
+  blockMarginBottom: number = 8 // 与纯仓颉 demo 默认值对齐
   @State // Markdown块左边距
-  blockMarginLeft: number = 0 // 与纯库默认值对齐
+  blockMarginLeft: number = 0 // 与纯仓颉 demo 默认值对齐
   @State // Markdown块间距样式字符串
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -67,7 +67,7 @@ struct ImageDetailsPage {
 
   // ---------- 专有
   @State // 图片是否替换
-  imageReplace: boolean = true
+  imageReplace: boolean = false
   @State // 网络图片是否压缩
   imageAutoResize: boolean = true
   @State // 图片默认占位图
@@ -75,11 +75,11 @@ struct ImageDetailsPage {
   @State // 是否图文混排
   isImageMixedLayout: boolean = true
   @State // 图片上外边距
-  imageMarginTop: number = 0 // 与纯库默认值对齐
+  imageMarginTop: number = 0 // 与纯仓颉 demo 默认值对齐
   @State // 图片右外边距
   imageMarginRight: number = 0
   @State // 图片下外边距
-  imageMarginBottom: number = 0 // 与纯库默认值对齐
+  imageMarginBottom: number = 0 // 与纯仓颉 demo 默认值对齐
   @State // 图片左外边距
   imageMarginLeft: number = 0
   @State // 图片边框左上圆角
@@ -113,7 +113,7 @@ struct ImageDetailsPage {
   @State // 底部布局距离图片上边距
   imageBottomLayoutMarginTop: number = 14
   @State // 图片下载按钮是否显示
-  imageDownloadButtonVisible: boolean = true
+  imageDownloadButtonVisible: boolean = false
   @State // 图片下载按钮宽度
   imageDownloadButtonWidth: number = 296 // 图片下载按钮宽度,与纯库默认值对齐
   @State // 图片下载按钮高度
@@ -145,7 +145,7 @@ struct ImageDetailsPage {
   @State // 图片下载按钮文本字体样式
   imageDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal
   @State // 图片下载按钮文本字体粗细
-  imageDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium
+  imageDownloadButtonTextFontWeight: FontWeight | number = FontWeight.Medium
   @State // 图片下载按钮文本字体
   imageDownloadButtonTextFontFamily: string = 'HarmonyOS Sans'
   @State // 图片下载按钮文本行高

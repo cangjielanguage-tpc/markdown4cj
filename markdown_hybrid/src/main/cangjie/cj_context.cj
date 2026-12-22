@@ -42,6 +42,8 @@ func setGlobalContext(runtime: JSContext, callInfo: JSCallInfo): JSValue {
     if (isStageMode(jsEnv, jsValue)) {
         GlobalContext.setContext(getContextStageMode(jsEnv, jsValue))
     } else {
+        // 非 Stage 模式无法转换为 StageContext，清空旧上下文，避免残留上一次设置的上下文
+        GlobalContext.setContext(Option<StageContext>.None)
     }
     return runtime.undefined().toJSValue()
 }

@@ -67,7 +67,7 @@ export class ParagraphTheme {
   /**
    * 段落文本字体粗细
    */
-  private paragraphTextFontWeight?: FontWeight = undefined
+  private paragraphTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 段落文本字体
@@ -189,7 +189,7 @@ export class ParagraphTheme {
    *
    * @param weight 段落文本字体粗细
    */
-  setParagraphTextFontWeight(weight: FontWeight): ParagraphTheme {
+  setParagraphTextFontWeight(weight: FontWeight | number): ParagraphTheme {
     this.paragraphTextFontWeight = weight
     return this
   }
@@ -337,7 +337,7 @@ export class ParagraphTheme {
    *
    * @returns paragraphTextFontWeight
    */
-  getParagraphTextFontWeight(): FontWeight | undefined {
+  getParagraphTextFontWeight(): FontWeight | number | undefined {
     return this.paragraphTextFontWeight
   }
 

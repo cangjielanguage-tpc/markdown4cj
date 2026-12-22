@@ -43,7 +43,7 @@ struct SupDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
   blockMarginTop: number = 0
   @State // Markdown块右边距
@@ -71,13 +71,13 @@ struct SupDetailsPage {
   @State // 上标文本尺寸
   supTextFontSize: number = 8
   @State // 上标文本字体样式
-  supTextFontStyle: FontStyle = FontStyle.Normal
+  supTextFontStyle: FontStyle | undefined = undefined
   @State // 上标文本字体粗细
-  supTextFontWeight: FontWeight = FontWeight.Normal
+  supTextFontWeight: FontWeight | number | undefined = undefined
   @State // 上标文本字体
-  supTextFontFamily: string = 'HarmonyOS Sans'
+  supTextFontFamily: string | undefined = undefined
   @State // 上标文本字符间距
-  supTextLetterSpacing: number = 0
+  supTextLetterSpacing: number | undefined = undefined
   @State // 上标文本基线的偏移量
   supTextBaselineOffset: number = 6
 
@@ -257,10 +257,19 @@ struct SupDetailsPage {
       supTheme.setSupTextFontColor(this.supTextFontColor)
     }
     supTheme.setSupTextFontSize(this.supTextFontSize)
-    supTheme.setSupTextFontStyle(this.supTextFontStyle)
-    supTheme.setSupTextFontWeight(this.supTextFontWeight)
-    supTheme.setSupTextFontFamily(this.supTextFontFamily)
-    supTheme.setSupTextLetterSpacing(this.supTextLetterSpacing)
+    // 字体相关字段默认不设置，与纯仓颉 demo 保持一致（未设置时沿用当前文本样式）
+    if (this.supTextFontStyle !== undefined) {
+      supTheme.setSupTextFontStyle(this.supTextFontStyle)
+    }
+    if (this.supTextFontWeight !== undefined) {
+      supTheme.setSupTextFontWeight(this.supTextFontWeight)
+    }
+    if (this.supTextFontFamily !== undefined) {
+      supTheme.setSupTextFontFamily(this.supTextFontFamily)
+    }
+    if (this.supTextLetterSpacing !== undefined) {
+      supTheme.setSupTextLetterSpacing(this.supTextLetterSpacing)
+    }
     supTheme.setSupTextBaselineOffset(this.supTextBaselineOffset)
     theme.setSupTheme(supTheme)
     

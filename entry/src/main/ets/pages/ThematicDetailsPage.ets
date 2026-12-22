@@ -41,7 +41,7 @@ struct ThematicDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
   blockMarginTop: number = 0
   @State // Markdown块右边距
@@ -51,7 +51,7 @@ struct ThematicDetailsPage {
   @State // Markdown块左边距
   blockMarginLeft: number = 0
   @State // Markdown块间距样式
-  markdownBlockSpacing: number = 0
+  markdownBlockSpacing: number = 8
   @State // 是否换行
   isLineBreak: boolean = false
   @State // 全局背景色

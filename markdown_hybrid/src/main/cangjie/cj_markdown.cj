@@ -20,18 +20,29 @@ public func registerImgPreprocessCallback(context: JSContext, callInfo: JSCallIn
                 ret.sem.acquire()
                 c.postJSTask {
                     context.newScope() {
-                        let _url = url.toJSValue(context)
-                        let _ret = arktsCB.call([_url]).asPromise()
-                        let onFulfilled = context.function {
-                            context, callInfo =>
-                                let bufferValue = Option<Array<Byte>>.fromJSValue(context, callInfo[0])
-                                if (let Some(v) <- bufferValue) {
-                                    ret.value = v
-                                }
-                                ret.sem.release()
-                                context.undefined().toJSValue()
+                        try {
+                            let _url = url.toJSValue(context)
+                            let _ret = arktsCB.call([_url]).asPromise()
+                            let onFulfilled = context.function {
+                                context, callInfo =>
+                                    let bufferValue = Option<Array<Byte>>.fromJSValue(context, callInfo[0])
+                                    if (let Some(v) <- bufferValue) {
+                                        ret.value = v
+                                    }
+                                    ret.sem.release()
+                                    context.undefined().toJSValue()
+                            }
+                            // 回调返回 rejected Promise 时也要释放信号量，否则主线程会永久阻塞在 acquire
+                            let onRejected = context.function {
+                                context, callInfo =>
+                                    ret.sem.release()
+                                    context.undefined().toJSValue()
+                            }
+                            _ret.then(onFulfilled, onRejected: onRejected)
+                        } catch (e: Exception) {
+                            // 回调抛异常或返回值不是 Promise 时释放信号量，避免死锁
+                            ret.sem.release()
                         }
-                        _ret.then(onFulfilled)
                     }
                 }
                 ret.sem.acquire()

@@ -47,15 +47,15 @@ struct LatexMathDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   @State // Markdown块右边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   @State // Markdown块下边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   @State // Markdown块左边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   @State // Markdown块间距样式
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -89,21 +89,21 @@ struct LatexMathDetailsPage {
   @State // 数学公式未加载状态是否显示文字
   latexMathDefaultText: boolean = true
   @State // 数学公式未加载状态文本颜色
-  latexMathDefaultTextFontColor: number | undefined = undefined
+  latexMathDefaultTextFontColor: number = 0xFFFF0000 // 与纯仓颉 demo 默认值对齐
   @State // 数学公式未加载状态文本尺寸
-  latexMathDefaultTextFontSize: number = 14
+  latexMathDefaultTextFontSize: number = 16
   @State // 数学公式未加载状态文本字体样式
   latexMathDefaultTextFontStyle: FontStyle = FontStyle.Normal
   @State // 数学公式未加载状态文本字体粗细
-  latexMathDefaultTextFontWeight: FontWeight = FontWeight.Normal
+  latexMathDefaultTextFontWeight: FontWeight | number = FontWeight.Normal
   @State // 数学公式未加载状态文本字体
   latexMathDefaultTextFontFamily: string = 'HarmonyOS Sans'
   @State // 数学公式文本大小
-  latexMathTextSize: number = 14
+  latexMathTextSize: number = 16
   @State // 数学公式背景色
   latexMathBackgroundColor: number | undefined = undefined
   @State // 数学公式文本颜色
-  latexMathTextColor: number | undefined = undefined
+  latexMathTextColor: number = 0xFF000000 // 与纯仓颉 demo 默认值对齐
   @State // 数学公式生成图片格式
   latexMathColorFormat: LatexMathColorFormat = LatexMathColorFormat.COLOR_FORMAT_BGRA_8888
   @State // 块结构的数学公式是否居中

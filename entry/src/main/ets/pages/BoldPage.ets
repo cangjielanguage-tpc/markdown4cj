@@ -62,7 +62,7 @@ struct BoldPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -115,9 +115,9 @@ struct BoldPage {
   @State // 加粗文本字体样式
   boldTextFontStyle: FontStyle | undefined = undefined
   // 加粗文本字体粗细列表
-  boldTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  boldTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 加粗文本字体粗细
-  boldTextFontWeight: FontWeight = FontWeight.Bold
+  boldTextFontWeight: FontWeight | number = 600 // 加粗文本字体粗细，默认 600 对齐纯库 Semibold
   // 加粗文本字体列表
   boldTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 加粗文本字体

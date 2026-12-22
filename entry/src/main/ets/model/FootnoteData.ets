@@ -14,12 +14,12 @@ export class FootnoteData extends BaseMDData {
 
   // 脚注引用样式
   _footnoteRefTextFontColor: number | undefined = undefined // 脚注引用文本颜色
-  _footnoteRefTextFontSize: number = 14 // 脚注引用文本尺寸,与纯库默认值对齐
-  _footnoteRefTextFontStyle: FontStyle = FontStyle.Normal // 脚注引用文本字体样式
-  _footnoteRefTextFontWeight: FontWeight = FontWeight.Normal // 脚注引用文本字体粗细
-  _footnoteRefTextFontFamily: string = 'HarmonyOS Sans' // 脚注引用文本字体
-  _footnoteRefTextLineHeight: number = 22 // 脚注引用文本行高,与纯库默认值对齐
-  _footnoteRefTextLetterSpacing: number = 0 // 脚注引用文本字符间距
+  _footnoteRefTextFontSize: number | undefined = undefined // 脚注引用文本尺寸,与纯库默认值对齐
+  _footnoteRefTextFontStyle: FontStyle | undefined = undefined // 脚注引用文本字体样式
+  _footnoteRefTextFontWeight: FontWeight | number | undefined = undefined // 脚注引用文本字体粗细
+  _footnoteRefTextFontFamily: string | undefined = undefined // 脚注引用文本字体
+  _footnoteRefTextLineHeight: number | undefined = undefined // 脚注引用文本行高,与纯库默认值对齐
+  _footnoteRefTextLetterSpacing: number | undefined = undefined // 脚注引用文本字符间距
   _footnoteRefTextDecorationType: TextDecorationType = TextDecorationType.Underline // 脚注引用文本装饰线类型,与纯库默认值对齐
   _footnoteRefTextDecorationColor: number | undefined = undefined // 脚注引用文本装饰线颜色
   _footnoteRefTextDecorationStyle: TextDecorationStyle = TextDecorationStyle.SOLID // 脚注引用文本装饰线样式
@@ -71,27 +71,27 @@ export class FootnoteData extends BaseMDData {
     this._footnoteRefTextFontColor = value
   }
 
-  public set footnoteRefTextFontSize(value: number) {
+  public set footnoteRefTextFontSize(value: number | undefined) {
     this._footnoteRefTextFontSize = value
   }
 
-  public set footnoteRefTextFontStyle(value: FontStyle) {
+  public set footnoteRefTextFontStyle(value: FontStyle | undefined) {
     this._footnoteRefTextFontStyle = value
   }
 
-  public set footnoteRefTextFontWeight(value: FontWeight) {
+  public set footnoteRefTextFontWeight(value: FontWeight | number | undefined) {
     this._footnoteRefTextFontWeight = value
   }
 
-  public set footnoteRefTextFontFamily(value: string) {
+  public set footnoteRefTextFontFamily(value: string | undefined) {
     this._footnoteRefTextFontFamily = value
   }
 
-  public set footnoteRefTextLineHeight(value: number) {
+  public set footnoteRefTextLineHeight(value: number | undefined) {
     this._footnoteRefTextLineHeight = value
   }
 
-  public set footnoteRefTextLetterSpacing(value: number) {
+  public set footnoteRefTextLetterSpacing(value: number | undefined) {
     this._footnoteRefTextLetterSpacing = value
   }
 

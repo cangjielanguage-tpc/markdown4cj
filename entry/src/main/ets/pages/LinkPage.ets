@@ -66,7 +66,7 @@ struct LinkPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // Markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // Markdown全局上外边距
@@ -227,19 +227,19 @@ struct LinkPage {
   // 链接文本字体样式列表
   linkTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State // 链接文本字体样式
-  linkTextFontStyle: FontStyle = FontStyle.Normal
+  linkTextFontStyle: FontStyle | undefined = undefined
   // 链接文本字体粗细列表
-  linkTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  linkTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 链接文本字体粗细
-  linkTextFontWeight: FontWeight = FontWeight.Normal
+  linkTextFontWeight: FontWeight | number | undefined = undefined
   // 链接文本字体列表
   linkTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 链接文本字体
-  linkTextFontFamily: string = 'HarmonyOS Sans'
+  linkTextFontFamily: string | undefined = undefined
   // 链接文本字符间距列表
   linkTextLetterSpacingList: Array<number> = textWordSpaceListGeneralData
   @State // 链接文本字符间距
-  linkTextLetterSpacing: number = 0
+  linkTextLetterSpacing: number | undefined = undefined
   // 链接文本装饰线类型列表
   linkTextDecorationTypeList: Array<TextDecorationType> = textDecorationTypeListGeneralData
   @State // 链接文本装饰线类型（与纯库默认值 linkTextDecorationType = Underline 对齐）

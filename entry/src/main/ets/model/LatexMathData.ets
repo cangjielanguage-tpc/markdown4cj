@@ -11,14 +11,14 @@ export class LatexMathData extends BaseMDData {
   _latexMathPaddingBottom: number = 0 // LaTeX数学公式下内边距
   _latexMathPaddingLeft: number = 0 // LaTeX数学公式左内边距
   _latexMathDefaultText: boolean = true // 数学公式未加载状态是否显示文字
-  _latexMathDefaultTextFontColor: number | undefined = undefined // 数学公式未加载状态文本颜色
-  _latexMathDefaultTextFontSize: number = 14 // 数学公式未加载状态文本尺寸
+  _latexMathDefaultTextFontColor: number = 0xFFFF0000 // 数学公式未加载状态文本颜色，与纯仓颉 demo 默认值对齐
+  _latexMathDefaultTextFontSize: number = 16 // 数学公式未加载状态文本尺寸，与纯仓颉 demo 默认值对齐
   _latexMathDefaultTextFontStyle: FontStyle = FontStyle.Normal // 数学公式未加载状态文本字体样式
-  _latexMathDefaultTextFontWeight: FontWeight = FontWeight.Normal // 数学公式未加载状态文本字体粗细
+  _latexMathDefaultTextFontWeight: FontWeight | number = FontWeight.Normal // 数学公式未加载状态文本字体粗细
   _latexMathDefaultTextFontFamily: string = 'HarmonyOS Sans' // 数学公式未加载状态文本字体
-  _latexMathTextSize: number = 14 // 数学公式文本大小,与纯库默认值对齐
+  _latexMathTextSize: number = 16 // 数学公式文本大小，与纯仓颉 demo 默认值对齐
   _latexMathBackgroundColor: number | undefined = undefined // 数学公式背景色
-  _latexMathTextColor: number | undefined = undefined // 数学公式文本颜色
+  _latexMathTextColor: number = 0xFF000000 // 数学公式文本颜色，与纯仓颉 demo 默认值对齐
   _latexMathColorFormat: LatexMathColorFormat = LatexMathColorFormat.COLOR_FORMAT_BGRA_8888 // 数学公式生成图片格式
   _latexMathBlockCenter: boolean = false // 块结构的数学公式是否居中
   _latexMathResPath: string = '/data/storage/el1/bundle/entry/resources/resfile/res' // 数学公式字体路径
@@ -59,7 +59,7 @@ export class LatexMathData extends BaseMDData {
     this._latexMathDefaultText = value
   }
 
-  public set latexMathDefaultTextFontColor(value: number | undefined) {
+  public set latexMathDefaultTextFontColor(value: number) {
     this._latexMathDefaultTextFontColor = value
   }
 
@@ -71,7 +71,7 @@ export class LatexMathData extends BaseMDData {
     this._latexMathDefaultTextFontStyle = value
   }
 
-  public set latexMathDefaultTextFontWeight(value: FontWeight) {
+  public set latexMathDefaultTextFontWeight(value: FontWeight | number) {
     this._latexMathDefaultTextFontWeight = value
   }
 
@@ -87,7 +87,7 @@ export class LatexMathData extends BaseMDData {
     this._latexMathBackgroundColor = value
   }
 
-  public set latexMathTextColor(value: number | undefined) {
+  public set latexMathTextColor(value: number) {
     this._latexMathTextColor = value
   }
 

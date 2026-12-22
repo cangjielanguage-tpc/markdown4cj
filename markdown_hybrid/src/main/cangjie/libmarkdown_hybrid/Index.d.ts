@@ -260,8 +260,6 @@ export declare class CJMarkdownBlockQuoteTheme {
 
   setBlockQuoteLeftBorderColor(color: number): void
 
-  setBlockQuoteBorderContentSpacing(spacing: number): void
-
   setBlockQuoteChildSpacing(spacing: number): void
 }
 
@@ -562,19 +560,13 @@ export declare class CJMarkdownFootnoteRefTheme {
 export declare class CJMarkdownHeadingTheme {
   setBackgroundColorForAllHeading(color: number): void
 
-  setBackgroundColorForEachHeading(colorList: number[]): void
-
   setBackgroundColorForDesignateHeading(level: number, color: number): void
 
   setAllMarginForAllHeading(margin: number): void
 
   setMarginForAllHeadingEachLevel(top?: number, right?: number, bottom?: number, left?: number): void
 
-  setMarginForEachHeading(marginList: number[]): void
-
   setAllMarginForDesignateHeading(level: number, margin: number): void
-
-  setMarginForEachHeadingDetail(top: number[], right: number[], bottom: number[], left: number[]): void
 
   setMarginForDesignateHeading(level: number, top?: number, right?: number, bottom?: number, left?: number): void
 
@@ -582,53 +574,35 @@ export declare class CJMarkdownHeadingTheme {
 
   setPaddingForAllHeadingEachLevel(top?: number, right?: number, bottom?: number, left?: number): void
 
-  setPaddingForEachHeading(paddingList: number[]): void
-
   setAllPaddingForDesignateHeading(level: number, padding: number): void
-
-  setPaddingForEachHeadingDetail(top: number[], right: number[], bottom: number[], left: number[]): void
 
   setPaddingForDesignateHeading(level: number, top?: number, right?: number, bottom?: number, left?: number): void
 
   setTextFontColorForAllHeading(color: number): void
 
-  setTextFontColorForEachHeading(colorList: number[]): void
-
   setTextFontColorForDesignateHeading(level: number, color: number): void
 
   setTextFontSizeForAllHeading(size: number): void
-
-  setTextFontSizeForEachHeading(sizeList: number[]): void
 
   setTextFontSizeForDesignateHeading(level: number, size: number): void
 
   setTextFontStyleForAllHeading(style: number): void
 
-  setTextFontStyleForEachHeading(styleList: number[]): void
-
   setTextFontStyleForDesignateHeading(level: number, style: number): void
 
   setTextFontWeightForAllHeading(weight: number): void
-
-  setTextFontWeightForEachHeading(weightList: number[]): void
 
   setTextFontWeightForDesignateHeading(level: number, weight: number): void
 
   setTextFontFamilyForAllHeading(family: string): void
 
-  setTextFontFamilyForEachHeading(familyList: string[]): void
-
   setTextFontFamilyForDesignateHeading(level: number, family: string): void
 
   setTextLineHeightForAllHeading(lineHeight: number): void
 
-  setTextLineHeightForEachHeading(lineHeightList: number[]): void
-
   setTextLineHeightForDesignateHeading(level: number, lineHeight: number): void
 
   setTextLetterSpacingForAllHeading(spacing: number): void
-
-  setTextLetterSpacingForEachHeading(spacingList: number[]): void
 
   setTextLetterSpacingForDesignateHeading(level: number, spacing: number): void
 
@@ -1309,6 +1283,12 @@ export declare class CJMarkdownConfig {
   setIsInLineImageCustom(cb: (url: string) => boolean): void
 
   setIsInLineLinkCustom(cb: (url: string) => boolean): void
+
+  setIsBlockCustomCardPlugin(isBlockCustomCardPlugin: boolean): void
+
+  setBlockImageCard(cb: (desc: string, imageSrc: string, title: string) => boolean): void
+
+  setBlockLinkCard(cb: (desc: string, link: string, title: string) => boolean): void
 }
 
 export declare class CJNodeViewStringBuilder {

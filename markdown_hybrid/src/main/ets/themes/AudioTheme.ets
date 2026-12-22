@@ -222,7 +222,7 @@ export class AudioTheme {
   /**
    * 音频按钮文本字体粗细
    */
-  private audioButtonTextFontWeight?: FontWeight = undefined
+  private audioButtonTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 音频按钮文本字体
@@ -252,7 +252,7 @@ export class AudioTheme {
   /**
    * 音频标题文本字体粗细
    */
-  private audioTitleTextFontWeight?: FontWeight = undefined
+  private audioTitleTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 音频标题文本字体
@@ -282,7 +282,7 @@ export class AudioTheme {
   /**
    * 音频类型文本字体粗细
    */
-  private audioTypeTextFontWeight?: FontWeight = undefined
+  private audioTypeTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 音频类型文本字体
@@ -679,7 +679,7 @@ export class AudioTheme {
    *
    * @param weight 音频按钮文本字体粗细
    */
-  setAudioButtonTextFontWeight(weight: FontWeight): AudioTheme {
+  setAudioButtonTextFontWeight(weight: FontWeight | number): AudioTheme {
     this.audioButtonTextFontWeight = weight
     return this
   }
@@ -739,7 +739,7 @@ export class AudioTheme {
    *
    * @param weight 音频标题文本字体粗细
    */
-  setAudioTitleTextFontWeight(weight: FontWeight): AudioTheme {
+  setAudioTitleTextFontWeight(weight: FontWeight | number): AudioTheme {
     this.audioTitleTextFontWeight = weight
     return this
   }
@@ -799,7 +799,7 @@ export class AudioTheme {
    *
    * @param weight 音频类型文本字体粗细
    */
-  setAudioTypeTextFontWeight(weight: FontWeight): AudioTheme {
+  setAudioTypeTextFontWeight(weight: FontWeight | number): AudioTheme {
     this.audioTypeTextFontWeight = weight
     return this
   }
@@ -1216,7 +1216,7 @@ export class AudioTheme {
    *
    * @returns 音频按钮文本字体粗细
    */
-  getAudioButtonTextFontWeight(): FontWeight | undefined {
+  getAudioButtonTextFontWeight(): FontWeight | number | undefined {
     return this.audioButtonTextFontWeight
   }
 
@@ -1270,7 +1270,7 @@ export class AudioTheme {
    *
    * @returns 音频标题文本字体粗细
    */
-  getAudioTitleTextFontWeight(): FontWeight | undefined {
+  getAudioTitleTextFontWeight(): FontWeight | number | undefined {
     return this.audioTitleTextFontWeight
   }
 
@@ -1324,7 +1324,7 @@ export class AudioTheme {
    *
    * @returns 音频类型文本字体粗细
    */
-  getAudioTypeTextFontWeight(): FontWeight | undefined {
+  getAudioTypeTextFontWeight(): FontWeight | number | undefined {
     return this.audioTypeTextFontWeight
   }
 

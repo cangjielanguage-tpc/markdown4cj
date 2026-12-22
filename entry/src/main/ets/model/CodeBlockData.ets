@@ -24,11 +24,11 @@ export class CodeBlockData extends BaseMDData {
   _codeBlockRadiusBottomRight: number = 8 // 代码块边框右下圆角
   _codeBlockTitleLayoutMarginBottom: number = 0 // 代码块类型和代码块内容间距,与纯库默认值对齐
   _codeBlockTypeTextMarginLeft: number = 8 // 代码块类型左边距
-  _codeBlockTypeText: string = "Code" // 代码块没有代码类型时默认显示文本
+  _codeBlockTypeText: string = "" // 代码块没有代码类型时默认显示文本
   _codeBlockTypeTextFontColor: number | undefined = undefined // 代码块类型文本颜色
   _codeBlockTypeTextFontSize: number | undefined = undefined // 代码块类型文本尺寸
   _codeBlockTypeTextFontStyle: FontStyle | undefined = undefined // 代码块类型文本字体样式
-  _codeBlockTypeTextFontWeight: FontWeight | undefined = undefined // 代码块类型文本字体粗细
+  _codeBlockTypeTextFontWeight: FontWeight | number | undefined = undefined // 代码块类型文本字体粗细
   _codeBlockTypeTextFontFamily: string | undefined = undefined // 代码块类型文本字体
   _codeBlockTypeTextLineHeight: number | undefined = undefined // 代码块类型文本行高
   _codeBlockCopyFullScreenSpacing: number = 5 // 代码块代码复制和代码全屏间距,与纯库默认值对齐
@@ -38,11 +38,11 @@ export class CodeBlockData extends BaseMDData {
   _codeBlockCopyIconWidth: number = 24 // 代码块代码复制图标宽度,与纯库默认值对齐
   _codeBlockCopyIconHeight: number = 24 // 代码块代码复制图标高度,与纯库默认值对齐
   _codeBlockCopyIconTextSpacing: number = 5 // 代码块代码复制图标和文本间距,与纯库默认值对齐
-  _codeBlockCopyText: string = "Copy" // 代码块代码复制默认文本内容
+  _codeBlockCopyText: string = "复制代码" // 代码块代码复制默认文本内容
   _codeBlockCopyTextFontColor: number | undefined = undefined // 代码块代码复制文本颜色
   _codeBlockCopyTextFontSize: number | undefined = undefined // 代码块代码复制文本尺寸
   _codeBlockCopyTextFontStyle: FontStyle | undefined = undefined // 代码块代码复制文本字体样式
-  _codeBlockCopyTextFontWeight: FontWeight | undefined = undefined // 代码块代码复制文本字体粗细
+  _codeBlockCopyTextFontWeight: FontWeight | number | undefined = undefined // 代码块代码复制文本字体粗细
   _codeBlockCopyTextFontFamily: string | undefined = undefined // 代码块代码复制文本字体
   _codeBlockCopyTextLineHeight: number | undefined = undefined // 代码块代码复制文本行高
   _codeBlockFullScreenButtonIsShow: boolean = true // 代码块代码全屏按钮是否显示
@@ -51,11 +51,11 @@ export class CodeBlockData extends BaseMDData {
   _codeBlockFullScreenIconWidth: number = 24 // 代码块代码全屏图标宽度,与纯库默认值对齐
   _codeBlockFullScreenIconHeight: number = 24 // 代码块代码全屏图标高度,与纯库默认值对齐
   _codeBlockFullScreenIconTextSpacing: number = 5 // 代码块代码全屏图标和文本间距,与纯库默认值对齐
-  _codeBlockFullScreenText: string = "Full Screen" // 代码块代码全屏默认文本内容
+  _codeBlockFullScreenText: string = "全屏代码" // 代码块代码全屏默认文本内容
   _codeBlockFullScreenTextFontColor: number | undefined = undefined // 代码块代码全屏文本颜色
   _codeBlockFullScreenTextFontSize: number | undefined = undefined // 代码块代码全屏文本尺寸
   _codeBlockFullScreenTextFontStyle: FontStyle | undefined = undefined // 代码块代码全屏文本字体样式
-  _codeBlockFullScreenTextFontWeight: FontWeight | undefined = undefined // 代码块代码全屏文本字体粗细
+  _codeBlockFullScreenTextFontWeight: FontWeight | number | undefined = undefined // 代码块代码全屏文本字体粗细
   _codeBlockFullScreenTextFontFamily: string | undefined = undefined // 代码块代码全屏文本字体
   _codeBlockFullScreenTextLineHeight: number | undefined = undefined // 代码块代码全屏文本行高
   _codeBlockLineNumberIsShow: boolean = true // 代码块代码行号是否显示,与纯库默认值对齐
@@ -63,7 +63,7 @@ export class CodeBlockData extends BaseMDData {
   _codeBlockLineNumberTextFontColor: number | undefined = undefined // 代码块代码行号文本颜色
   _codeBlockLineNumberTextFontSize: number | undefined = undefined // 代码块代码行号文本尺寸
   _codeBlockLineNumberTextFontStyle: FontStyle | undefined = undefined // 代码块代码行号文本字体样式
-  _codeBlockLineNumberTextFontWeight: FontWeight | undefined = undefined // 代码块代码行号文本字体粗细
+  _codeBlockLineNumberTextFontWeight: FontWeight | number | undefined = undefined // 代码块代码行号文本字体粗细
   _codeBlockLineNumberTextFontFamily: string | undefined = undefined // 代码块代码行号文本字体
   _codeBlockLineNumberTextLineHeight: number | undefined = undefined // 代码块代码行号文本行高
   _codeBlockDividerColor: number | undefined = undefined // 代码块代码行号和代码块中间分割线颜色
@@ -74,7 +74,7 @@ export class CodeBlockData extends BaseMDData {
   _codeBlockTextMarginLeft: number = 8 // 代码块代码文本左外边距,与纯库默认值对齐
   _codeBlockTextFontSize: number | undefined = undefined // 代码块文本尺寸
   _codeBlockTextFontStyle: FontStyle | undefined = undefined // 代码块文本字体样式
-  _codeBlockTextFontWeight: FontWeight | undefined = undefined // 代码块文本字体粗细
+  _codeBlockTextFontWeight: FontWeight | number | undefined = undefined // 代码块文本字体粗细
   _codeBlockTextFontFamily: string | undefined = undefined // 代码块文本字体
   _codeBlockTextLineHeight: number | undefined = undefined // 代码块文本行高
   _codeBlockTextLetterSpacing: number = 0 // 代码块文本字符间距
@@ -196,7 +196,7 @@ export class CodeBlockData extends BaseMDData {
     this._codeBlockTypeTextFontStyle = value
   }
 
-  public set codeBlockTypeTextFontWeight(value: FontWeight | undefined) {
+  public set codeBlockTypeTextFontWeight(value: FontWeight | number | undefined) {
     this._codeBlockTypeTextFontWeight = value
   }
 
@@ -252,7 +252,7 @@ export class CodeBlockData extends BaseMDData {
     this._codeBlockCopyTextFontStyle = value
   }
 
-  public set codeBlockCopyTextFontWeight(value: FontWeight | undefined) {
+  public set codeBlockCopyTextFontWeight(value: FontWeight | number | undefined) {
     this._codeBlockCopyTextFontWeight = value
   }
 
@@ -304,7 +304,7 @@ export class CodeBlockData extends BaseMDData {
     this._codeBlockFullScreenTextFontStyle = value
   }
 
-  public set codeBlockFullScreenTextFontWeight(value: FontWeight | undefined) {
+  public set codeBlockFullScreenTextFontWeight(value: FontWeight | number | undefined) {
     this._codeBlockFullScreenTextFontWeight = value
   }
 
@@ -336,7 +336,7 @@ export class CodeBlockData extends BaseMDData {
     this._codeBlockLineNumberTextFontStyle = value
   }
 
-  public set codeBlockLineNumberTextFontWeight(value: FontWeight | undefined) {
+  public set codeBlockLineNumberTextFontWeight(value: FontWeight | number | undefined) {
     this._codeBlockLineNumberTextFontWeight = value
   }
 
@@ -380,7 +380,7 @@ export class CodeBlockData extends BaseMDData {
     this._codeBlockTextFontStyle = value
   }
 
-  public set codeBlockTextFontWeight(value: FontWeight | undefined) {
+  public set codeBlockTextFontWeight(value: FontWeight | number | undefined) {
     this._codeBlockTextFontWeight = value
   }
 

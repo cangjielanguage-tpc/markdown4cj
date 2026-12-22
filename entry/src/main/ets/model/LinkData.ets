@@ -5,11 +5,11 @@ export class LinkData extends BaseMDData {
   _linkListIsIcon: boolean = false // 列表中的单行链接是否是图片显示
   _linkTextFontColor: number | undefined = undefined // 链接文本颜色
   _linkTextFontSize: number | undefined = undefined // 链接文本尺寸
-  _linkTextFontStyle: FontStyle = FontStyle.Normal // 链接文本字体样式
-  _linkTextFontWeight: FontWeight = FontWeight.Normal // 链接文本字体粗细
-  _linkTextFontFamily: string = 'HarmonyOS Sans' // 链接文本字体
+  _linkTextFontStyle: FontStyle | undefined = undefined // 链接文本字体样式
+  _linkTextFontWeight: FontWeight | number | undefined = undefined // 链接文本字体粗细
+  _linkTextFontFamily: string | undefined = undefined // 链接文本字体
   _linkTextLineHeight: number | undefined = undefined // 链接文本行高
-  _linkTextLetterSpacing: number = 0 // 链接文本字符间距
+  _linkTextLetterSpacing: number | undefined = undefined // 链接文本字符间距
   _linkTextDecorationType: TextDecorationType = TextDecorationType.Underline // 链接文本装饰线类型（与纯库默认值对齐）
   _linkTextDecorationColor: number | undefined = undefined // 链接文本装饰线颜色
   _linkTextDecorationStyle: TextDecorationStyle = TextDecorationStyle.SOLID // 链接文本装饰线样式
@@ -59,15 +59,15 @@ export class LinkData extends BaseMDData {
     this._linkTextFontSize = value
   }
 
-  public set linkTextFontStyle(value: FontStyle) {
+  public set linkTextFontStyle(value: FontStyle | undefined) {
     this._linkTextFontStyle = value
   }
 
-  public set linkTextFontWeight(value: FontWeight) {
+  public set linkTextFontWeight(value: FontWeight | number | undefined) {
     this._linkTextFontWeight = value
   }
 
-  public set linkTextFontFamily(value: string) {
+  public set linkTextFontFamily(value: string | undefined) {
     this._linkTextFontFamily = value
   }
 
@@ -75,7 +75,7 @@ export class LinkData extends BaseMDData {
     this._linkTextLineHeight = value
   }
 
-  public set linkTextLetterSpacing(value: number) {
+  public set linkTextLetterSpacing(value: number | undefined) {
     this._linkTextLetterSpacing = value
   }
 

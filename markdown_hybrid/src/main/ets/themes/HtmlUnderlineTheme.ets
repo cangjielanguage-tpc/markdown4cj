@@ -20,7 +20,7 @@ export class HtmlUnderlineTheme {
   /**
    * HTML下划线文本字体粗细
    */
-  private htmlUnderlineTextFontWeight?: FontWeight = undefined
+  private htmlUnderlineTextFontWeight?: FontWeight | number = undefined
 
   /**
    * HTML下划线文本字体
@@ -82,7 +82,7 @@ export class HtmlUnderlineTheme {
    *
    * @param weight HTML下划线文本字体粗细
    */
-  setHtmlUnderlineTextFontWeight(weight: FontWeight): HtmlUnderlineTheme {
+  setHtmlUnderlineTextFontWeight(weight: FontWeight | number): HtmlUnderlineTheme {
     this.htmlUnderlineTextFontWeight = weight
     return this
   }
@@ -169,7 +169,7 @@ export class HtmlUnderlineTheme {
    *
    * @returns htmlUnderlineTextFontWeight
    */
-  getHtmlUnderlineTextFontWeight(): FontWeight | undefined {
+  getHtmlUnderlineTextFontWeight(): FontWeight | number | undefined {
     return this.htmlUnderlineTextFontWeight
   }
 

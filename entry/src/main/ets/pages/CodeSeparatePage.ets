@@ -66,7 +66,7 @@ struct CodeSeparatePage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -200,7 +200,7 @@ struct CodeSeparatePage {
   // 代码块没有代码类型时默认显示文本列表
   codeBlockTypeTextList: Array<string> = ['Code', '代码', '']
   @State // 代码块没有代码类型时默认显示文本
-  codeBlockTypeText: string = 'Code'
+  codeBlockTypeText: string = ''
   // 代码块类型文本颜色列表
   codeBlockTypeTextFontColorList: Array<number | undefined> = colorListGeneralData
   @State // 代码块类型文本颜色
@@ -214,9 +214,9 @@ struct CodeSeparatePage {
   @State // 代码块类型文本字体样式
   codeBlockTypeTextFontStyle: FontStyle | undefined = undefined
   // 代码块类型文本字体粗细列表
-  codeBlockTypeTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  codeBlockTypeTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 代码块类型文本字体粗细
-  codeBlockTypeTextFontWeight: FontWeight | undefined = undefined
+  codeBlockTypeTextFontWeight: FontWeight | number | undefined = undefined
   // 代码块类型文本字体列表
   codeBlockTypeTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 代码块类型文本字体
@@ -256,7 +256,7 @@ struct CodeSeparatePage {
   // 代码块代码复制默认文本内容列表
   codeBlockCopyTextList: Array<string> = ['Copy', '复制', '']
   @State // 代码块代码复制默认文本内容
-  codeBlockCopyText: string = 'Copy'
+  codeBlockCopyText: string = '复制代码'
   // 代码块代码复制文本颜色列表
   codeBlockCopyTextFontColorList: Array<number | undefined> = colorListGeneralData
   @State // 代码块代码复制文本颜色
@@ -270,9 +270,9 @@ struct CodeSeparatePage {
   @State // 代码块代码复制文本字体样式
   codeBlockCopyTextFontStyle: FontStyle | undefined = undefined
   // 代码块代码复制文本字体粗细列表
-  codeBlockCopyTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  codeBlockCopyTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 代码块代码复制文本字体粗细
-  codeBlockCopyTextFontWeight: FontWeight | undefined = undefined
+  codeBlockCopyTextFontWeight: FontWeight | number | undefined = undefined
   // 代码块代码复制文本字体列表
   codeBlockCopyTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 代码块代码复制文本字体
@@ -308,7 +308,7 @@ struct CodeSeparatePage {
   // 代码块代码全屏默认文本内容列表
   codeBlockFullScreenTextList: Array<string> = ['Full Screen', '全屏', '']
   @State // 代码块代码全屏默认文本内容
-  codeBlockFullScreenText: string = 'Full Screen'
+  codeBlockFullScreenText: string = '全屏代码'
   // 代码块代码全屏文本颜色列表
   codeBlockFullScreenTextFontColorList: Array<number | undefined> = colorListGeneralData
   @State // 代码块代码全屏文本颜色
@@ -322,9 +322,9 @@ struct CodeSeparatePage {
   @State // 代码块代码全屏文本字体样式
   codeBlockFullScreenTextFontStyle: FontStyle | undefined = undefined
   // 代码块代码全屏文本字体粗细列表
-  codeBlockFullScreenTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  codeBlockFullScreenTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 代码块代码全屏文本字体粗细
-  codeBlockFullScreenTextFontWeight: FontWeight | undefined = undefined
+  codeBlockFullScreenTextFontWeight: FontWeight | number | undefined = undefined
   // 代码块代码全屏文本字体列表
   codeBlockFullScreenTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 代码块代码全屏文本字体
@@ -354,9 +354,9 @@ struct CodeSeparatePage {
   @State // 代码块代码行号文本字体样式
   codeBlockLineNumberTextFontStyle: FontStyle | undefined = undefined
   // 代码块代码行号文本字体粗细列表
-  codeBlockLineNumberTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  codeBlockLineNumberTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 代码块代码行号文本字体粗细
-  codeBlockLineNumberTextFontWeight: FontWeight | undefined = undefined
+  codeBlockLineNumberTextFontWeight: FontWeight | number | undefined = undefined
   // 代码块代码行号文本字体列表
   codeBlockLineNumberTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 代码块代码行号文本字体
@@ -398,9 +398,9 @@ struct CodeSeparatePage {
   @State // 代码块文本字体样式
   codeBlockTextFontStyle: FontStyle | undefined = undefined
   // 代码块文本字体粗细列表
-  codeBlockTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  codeBlockTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 代码块文本字体粗细
-  codeBlockTextFontWeight: FontWeight | undefined = undefined
+  codeBlockTextFontWeight: FontWeight | number | undefined = undefined
   // 代码块文本字体列表
   codeBlockTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 代码块文本字体

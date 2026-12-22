@@ -62,7 +62,7 @@ struct CodeLinePage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -114,9 +114,9 @@ struct CodeLinePage {
   @State // 内联代码文本字体样式
   inlineCodeTextFontStyle: FontStyle | undefined = undefined
   // 内联代码文本字体粗细列表
-  inlineCodeTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  inlineCodeTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 内联代码文本字体粗细
-  inlineCodeTextFontWeight: FontWeight | undefined = undefined
+  inlineCodeTextFontWeight: FontWeight | number | undefined = undefined
   // 内联代码文本字体列表
   inlineCodeTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 内联代码文本字体

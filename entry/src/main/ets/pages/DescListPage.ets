@@ -57,7 +57,7 @@ struct DescListPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -137,9 +137,9 @@ struct DescListPage {
   @State // 定义列表术语和定义行之间间距
   definitionListTermToDescriptionSpacing: number = 8
   // 定义列表术语文本字体粗细列表
-  definitionListTermTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  definitionListTermTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 定义列表术语文本字体粗细
-  definitionListTermTextFontWeight: FontWeight = FontWeight.Bold
+  definitionListTermTextFontWeight: FontWeight | number = 600 // 定义列表术语文本字体粗细，默认 600 对齐纯库 Semibold
   // 定义列表术语文本字体样式列表
   definitionListTermTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State // 定义列表术语文本字体样式

@@ -20,7 +20,7 @@ export class BoldTheme {
   /**
    * 加粗文本字体粗细
    */
-  private boldTextFontWeight?: FontWeight = undefined
+  private boldTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 加粗文本字体
@@ -72,7 +72,7 @@ export class BoldTheme {
    *
    * @param weight 加粗文本字体粗细
    */
-  setBoldTextFontWeight(weight: FontWeight): BoldTheme {
+  setBoldTextFontWeight(weight: FontWeight | number): BoldTheme {
     this.boldTextFontWeight = weight
     return this
   }
@@ -139,7 +139,7 @@ export class BoldTheme {
    *
    * @returns boldTextFontWeight
    */
-  getBoldTextFontWeight(): FontWeight | undefined {
+  getBoldTextFontWeight(): FontWeight | number | undefined {
     return this.boldTextFontWeight
   }
 

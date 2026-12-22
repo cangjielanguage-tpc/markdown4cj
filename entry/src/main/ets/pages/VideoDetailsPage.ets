@@ -41,15 +41,15 @@ struct VideoDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   @State // Markdown块右边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   @State // Markdown块下边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   @State // Markdown块左边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   @State // Markdown块间距样式
   markdownBlockSpacing: number = 8
   @State // 是否换行
@@ -67,11 +67,11 @@ struct VideoDetailsPage {
   @State // 视频背景颜色
   videoBackgroundColor: number | undefined = undefined
   @State // 视频上外边距
-  videoMarginTop: number = 10
+  videoMarginTop: number = 0
   @State // 视频右外边距
   videoMarginRight: number = 0
   @State // 视频下外边距
-  videoMarginBottom: number = 10
+  videoMarginBottom: number = 0
   @State // 视频左外边距
   videoMarginLeft: number = 0
   @State // 视频上内边距
@@ -101,7 +101,7 @@ struct VideoDetailsPage {
   videoImageFitType: ImageFit = ImageFit.Cover
   videoPlayIcon: Resource | undefined = undefined // 播放按钮默认图片
   @State // 播放按钮图标宽度
-  videoPlayIconWidth: number = 40
+  videoPlayIconWidth: number = 60
   @State // 播放按钮图标高度
   videoPlayIconHeight: number = 60
   @State // 播放按钮图标缩放类型
@@ -113,7 +113,7 @@ struct VideoDetailsPage {
   @State // 视频时间文本字体样式
   videoTimeTextFontStyle: FontStyle = FontStyle.Normal
   @State // 视频时间文本字体粗细
-  videoTimeTextFontWeight: FontWeight = FontWeight.Normal
+  videoTimeTextFontWeight: FontWeight | number = FontWeight.Normal
   @State // 视频时间文本字体
   videoTimeTextFontFamily: string = 'HarmonyOS Sans'
   @State // 视频时间文本行高
@@ -152,13 +152,13 @@ struct VideoDetailsPage {
   @State // 视频发布按钮默认文本内容
   videoReleaseButtonText: string = "发布视频"
   @State // 视频发布按钮文本颜色
-  videoReleaseButtonTextFontColor: number | undefined = undefined
+  videoReleaseButtonTextFontColor: number = 0xE6000000 // 与纯仓颉 demo 默认值对齐
   @State // 视频发布按钮文本尺寸
   videoReleaseButtonTextFontSize: number = 16
   @State // 视频发布按钮文本字体样式
   videoReleaseButtonTextFontStyle: FontStyle = FontStyle.Normal
   @State // 视频发布按钮文本字体粗细
-  videoReleaseButtonTextFontWeight: FontWeight = FontWeight.Medium
+  videoReleaseButtonTextFontWeight: FontWeight | number = FontWeight.Medium
   @State // 视频发布按钮文本字体
   videoReleaseButtonTextFontFamily: string = 'HarmonyOS Sans'
   @State // 视频发布按钮文本行高
@@ -189,13 +189,13 @@ struct VideoDetailsPage {
   @State // 视频下载按钮默认文本内容
   videoDownloadButtonText: string = "下载视频"
   @State // 视频下载按钮文本颜色
-  videoDownloadButtonTextFontColor: number | undefined = undefined
+  videoDownloadButtonTextFontColor: number = 0xE6000000 // 与纯仓颉 demo 默认值对齐
   @State // 视频下载按钮文本尺寸
   videoDownloadButtonTextFontSize: number = 16
   @State // 视频下载按钮文本字体样式
   videoDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal
   @State // 视频下载按钮文本字体粗细
-  videoDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium
+  videoDownloadButtonTextFontWeight: FontWeight | number = FontWeight.Medium
   @State // 视频下载按钮文本字体
   videoDownloadButtonTextFontFamily: string = 'HarmonyOS Sans'
   @State // 视频下载按钮文本行高

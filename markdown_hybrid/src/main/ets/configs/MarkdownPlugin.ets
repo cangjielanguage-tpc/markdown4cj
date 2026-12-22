@@ -339,7 +339,7 @@ export class MarkdownPlugin {
    * 设置是否加载emoji解析插件
    *
    * @param isEmojiPlugin 是否加载Emoji解析插件 - true：设置加载Emoji解析插件；false：不设置加载Emoji解析插件。默认false
-   * @param isEmojiLight 是否加载精简emoji表情 - true：加载精简emoji表情；false：不加载精简emoji表情。默认true
+   * @param isEmojiLight 是否加载精简emoji表情 - true：加载精简emoji表情；false：不加载精简emoji表情。默认false
    */
   setIsEmojiPlugin(isEmojiPlugin: boolean, isEmojiLight: boolean): MarkdownPlugin {
     this.isEmojiPlugin = isEmojiPlugin
@@ -360,7 +360,7 @@ export class MarkdownPlugin {
   /**
    * 设置是否加载白名单宽松分隔符插件
    *
-   * @param mode 加载模式。 - undefined：不加载插件。DelimiterFilterMode：(0:宽松模式，1：严格模式)。Array<string>：白名单模式
+   * @param mode 加载模式。 - undefined：不加载插件。DelimiterFilterMode：(0:宽松模式，1：严格模式，2：白名单模式)。Array<string>：白名单模式
    */
   setIsWhitelistPlugin(mode: undefined | DelimiterFilterMode | Array<string>): MarkdownPlugin {
     if (mode === undefined) {
@@ -370,7 +370,7 @@ export class MarkdownPlugin {
     this.isWhitelistPlugin = true
     if (Array.isArray(mode)) {
       this.whitelist = mode
-      this.mode = 2
+      this.mode = DelimiterFilterMode.Selective
     } else {
       this.mode = mode
     }
@@ -666,5 +666,6 @@ export class MarkdownPlugin {
 
 export enum DelimiterFilterMode{
    Permissive,  // 宽松模式（全部允许）
-   Strict     // 严格模式（全部禁止）
+   Strict,    // 严格模式（全部禁止）
+   Selective  // 白名单模式（仅允许白名单中的分隔符）
 }

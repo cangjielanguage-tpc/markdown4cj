@@ -64,8 +64,9 @@ export const radiusListGeneraData: Array<number> = [0, 2, 5, 10, 16, 25]
 
 /**
  * 通用字体粗细列表
+ * 600 对应纯仓颉库 FontWeight.W600（Semibold），补充数值字重以对齐纯仓颉 demo 能力
  */
-export const fontWeightListGeneraData: Array<FontWeight> = [FontWeight.Lighter, FontWeight.Normal, FontWeight.Regular, FontWeight.Medium, FontWeight.Bold, FontWeight.Bolder]
+export const fontWeightListGeneraData: Array<FontWeight | number> = [FontWeight.Lighter, FontWeight.Normal, FontWeight.Regular, FontWeight.Medium, 600, FontWeight.Bold, FontWeight.Bolder]
 
 /**
  * 通用字体样式列表

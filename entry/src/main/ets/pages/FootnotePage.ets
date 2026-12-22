@@ -64,7 +64,7 @@ struct FootnotePage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -146,27 +146,27 @@ struct FootnotePage {
   // 脚注引用文本尺寸列表
   footnoteRefTextFontSizeList: Array<number> = textSizeListGeneralData
   @State // 脚注引用文本尺寸
-  footnoteRefTextFontSize: number = 12
+  footnoteRefTextFontSize: number | undefined = undefined
   // 脚注引用文本字体样式列表
   footnoteRefTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State // 脚注引用文本字体样式
-  footnoteRefTextFontStyle: FontStyle = FontStyle.Normal
+  footnoteRefTextFontStyle: FontStyle | undefined = undefined
   // 脚注引用文本字体粗细列表
-  footnoteRefTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  footnoteRefTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 脚注引用文本字体粗细
-  footnoteRefTextFontWeight: FontWeight = FontWeight.Normal
+  footnoteRefTextFontWeight: FontWeight | number | undefined = undefined
   // 脚注引用文本字体列表
   footnoteRefTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 脚注引用文本字体
-  footnoteRefTextFontFamily: string = 'HarmonyOS Sans'
+  footnoteRefTextFontFamily: string | undefined = undefined
   // 脚注引用文本行高列表
   footnoteRefTextLineHeightList: Array<number> = textLineHeightListGeneralData
   @State // 脚注引用文本行高
-  footnoteRefTextLineHeight: number = 18
+  footnoteRefTextLineHeight: number | undefined = undefined
   // 脚注引用文本字符间距列表
   footnoteRefTextLetterSpacingList: Array<number> = textWordSpaceListGeneralData
   @State // 脚注引用文本字符间距
-  footnoteRefTextLetterSpacing: number = 0
+  footnoteRefTextLetterSpacing: number | undefined = undefined
   // 脚注引用文本装饰线类型列表
   footnoteRefTextDecorationTypeList: Array<TextDecorationType> = textDecorationTypeListGeneralData
   @State // 脚注引用文本装饰线类型

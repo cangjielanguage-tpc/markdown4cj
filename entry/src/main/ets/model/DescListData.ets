@@ -11,7 +11,7 @@ export class DescListData extends BaseMDData {
   _definitionListPaddingBottom: number = 0 // 定义列表下内边距
   _definitionListPaddingLeft: number = 0 // 定义列表左内边距
   _definitionListTermToDescriptionSpacing: number = 8 // 定义列表术语和定义行之间间距,与纯库默认值对齐
-  _definitionListTermTextFontWeight: FontWeight = FontWeight.Bold // 定义列表术语文本字体粗细
+  _definitionListTermTextFontWeight: FontWeight | number = 600 // 定义列表术语文本字体粗细，默认 600 对齐纯库 Semibold
   _definitionListTermTextFontStyle: FontStyle = FontStyle.Italic // 定义列表术语文本字体样式,与纯库默认值对齐
   _definitionListDescriptionItemSpacing: number = 8 // 定义列表定义行之间间距,与纯库默认值对齐
   _definitionListDescriptionIndent: number = 8 // 定义列表定义行左缩进距离,与纯库默认值对齐
@@ -56,7 +56,7 @@ export class DescListData extends BaseMDData {
     this._definitionListTermToDescriptionSpacing = value
   }
 
-  public set definitionListTermTextFontWeight(value: FontWeight) {
+  public set definitionListTermTextFontWeight(value: FontWeight | number) {
     this._definitionListTermTextFontWeight = value
   }
 

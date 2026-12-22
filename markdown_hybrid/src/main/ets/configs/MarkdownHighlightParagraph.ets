@@ -92,9 +92,13 @@ export class MarkdownHighlightParagraph {
    * @returns 是否设置成功 false表示已经设置过或设置失败（未找到nodeHash）
    */
   setParagraphHighlight(nodeHash: string, color: number): boolean {
-    this.selectedParagraphItem = nodeHash
-    this.selectedParagraphItemColor = color
-    return this.cjHighlightParagraph.setParagraphHighlight(nodeHash, color)
+    const result = this.cjHighlightParagraph.setParagraphHighlight(nodeHash, color)
+    // 与纯仓颉库一致：仅设置成功时才更新当前高亮段落状态（重复设置返回 false 不改状态）
+    if (result) {
+      this.selectedParagraphItem = nodeHash
+      this.selectedParagraphItemColor = color
+    }
+    return result
   }
 
   /**

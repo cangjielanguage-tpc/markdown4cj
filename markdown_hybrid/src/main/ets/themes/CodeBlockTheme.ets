@@ -142,7 +142,7 @@ export class CodeBlockTheme {
   /**
    * 代码块类型文本字体粗细
    */
-  private codeBlockTypeTextFontWeight?: FontWeight = undefined
+  private codeBlockTypeTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 代码块类型文本字体
@@ -212,7 +212,7 @@ export class CodeBlockTheme {
   /**
    * 代码块代码复制文本字体粗细
    */
-  private codeBlockCopyTextFontWeight?: FontWeight = undefined
+  private codeBlockCopyTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 代码块代码复制文本字体
@@ -277,7 +277,7 @@ export class CodeBlockTheme {
   /**
    * 代码块代码全屏文本字体粗细
    */
-  private codeBlockFullScreenTextFontWeight?: FontWeight = undefined
+  private codeBlockFullScreenTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 代码块代码全屏文本字体
@@ -317,7 +317,7 @@ export class CodeBlockTheme {
   /**
    * 代码块代码行号文本字体粗细
    */
-  private codeBlockLineNumberTextFontWeight?: FontWeight = undefined
+  private codeBlockLineNumberTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 代码块代码行号文本字体
@@ -372,7 +372,7 @@ export class CodeBlockTheme {
   /**
    * 代码块文本字体粗细
    */
-  private codeBlockTextFontWeight?: FontWeight = undefined
+  private codeBlockTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 代码块文本字体
@@ -679,7 +679,7 @@ export class CodeBlockTheme {
    *
    * @param weight 代码块类型文本字体粗细
    */
-  setCodeBlockTypeTextFontWeight(weight: FontWeight): CodeBlockTheme {
+  setCodeBlockTypeTextFontWeight(weight: FontWeight | number): CodeBlockTheme {
     this.codeBlockTypeTextFontWeight = weight
     return this
   }
@@ -819,7 +819,7 @@ export class CodeBlockTheme {
    *
    * @param weight 代码块代码复制文本字体粗细
    */
-  setCodeBlockCopyTextFontWeight(weight: FontWeight): CodeBlockTheme {
+  setCodeBlockCopyTextFontWeight(weight: FontWeight | number): CodeBlockTheme {
     this.codeBlockCopyTextFontWeight = weight
     return this
   }
@@ -949,7 +949,7 @@ export class CodeBlockTheme {
    *
    * @param weight 代码块代码全屏文本字体粗细
    */
-  setCodeBlockFullScreenTextFontWeight(weight: FontWeight): CodeBlockTheme {
+  setCodeBlockFullScreenTextFontWeight(weight: FontWeight | number): CodeBlockTheme {
     this.codeBlockFullScreenTextFontWeight = weight
     return this
   }
@@ -1029,7 +1029,7 @@ export class CodeBlockTheme {
    *
    * @param weight 代码块代码行号文本字体粗细
    */
-  setCodeBlockLineNumberTextFontWeight(weight: FontWeight): CodeBlockTheme {
+  setCodeBlockLineNumberTextFontWeight(weight: FontWeight | number): CodeBlockTheme {
     this.codeBlockLineNumberTextFontWeight = weight
     return this
   }
@@ -1139,7 +1139,7 @@ export class CodeBlockTheme {
    *
    * @param weight 代码块文本字体粗细
    */
-  setCodeBlockTextFontWeight(weight: FontWeight): CodeBlockTheme {
+  setCodeBlockTextFontWeight(weight: FontWeight | number): CodeBlockTheme {
     this.codeBlockTextFontWeight = weight
     return this
   }
@@ -1512,7 +1512,7 @@ export class CodeBlockTheme {
    *
    * @returns codeBlockTypeTextFontWeight
    */
-  getCodeBlockTypeTextFontWeight(): FontWeight | undefined {
+  getCodeBlockTypeTextFontWeight(): FontWeight | number | undefined {
     return this.codeBlockTypeTextFontWeight
   }
 
@@ -1638,7 +1638,7 @@ export class CodeBlockTheme {
    *
    * @returns codeBlockCopyTextFontWeight
    */
-  getCodeBlockCopyTextFontWeight(): FontWeight | undefined {
+  getCodeBlockCopyTextFontWeight(): FontWeight | number | undefined {
     return this.codeBlockCopyTextFontWeight
   }
 
@@ -1755,7 +1755,7 @@ export class CodeBlockTheme {
    *
    * @returns codeBlockFullScreenTextFontWeight
    */
-  getCodeBlockFullScreenTextFontWeight(): FontWeight | undefined {
+  getCodeBlockFullScreenTextFontWeight(): FontWeight | number | undefined {
     return this.codeBlockFullScreenTextFontWeight
   }
 
@@ -1827,7 +1827,7 @@ export class CodeBlockTheme {
    *
    * @returns codeBlockLineNumberTextFontWeight
    */
-  getCodeBlockLineNumberTextFontWeight(): FontWeight | undefined {
+  getCodeBlockLineNumberTextFontWeight(): FontWeight | number | undefined {
     return this.codeBlockLineNumberTextFontWeight
   }
 
@@ -1926,7 +1926,7 @@ export class CodeBlockTheme {
    *
    * @returns codeBlockTextFontWeight
    */
-  getCodeBlockTextFontWeight(): FontWeight | undefined {
+  getCodeBlockTextFontWeight(): FontWeight | number | undefined {
     return this.codeBlockTextFontWeight
   }
 

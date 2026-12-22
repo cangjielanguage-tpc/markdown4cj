@@ -835,6 +835,7 @@ export class MarkdownTheme {
    * @useinstead LinkTheme#setLinkTextFontSize
    */
   setIsLinkSize(isLinkSize: boolean): MarkdownTheme {
+    this.isLinkSize = isLinkSize
     if (isLinkSize) {
       if (this.markdownThemeLink.getLinkTextFontSize() == undefined) {
         this.markdownThemeLink.setLinkTextFontSize(14.0)
@@ -889,9 +890,8 @@ export class MarkdownTheme {
    * @useinstead LinkTheme#setLinkTextDecorationType
    */
   setIsLinkUnderlined(isLinkUnderlined: boolean): MarkdownTheme {
-    if (isLinkUnderlined) { // 显示下划线
-      this.markdownThemeLink.setLinkTextDecorationType(TextDecorationType.Underline)
-    } else { // 不显示下划线
+    // 与纯仓颉库一致：仅关闭时写入 None；开启时不覆盖（默认即 Underline）
+    if (!isLinkUnderlined) {
       this.markdownThemeLink.setLinkTextDecorationType(TextDecorationType.None)
     }
     return this
@@ -1082,10 +1082,10 @@ export class MarkdownTheme {
    *
    * @param linkRectToolImageButtonBackgroundColor 空心圆角矩形图片格式链接控件背景颜色 - 默认0xFFFFFFFF
    * @deprecated since 1.4.0
-   * @useinstead LinkTheme#setLinkRectToolIconBackgroundColor
+   * @useinstead LinkTheme#setLinkRectToolIconButtonBackgroundColor
    */
   setLinkRectToolImageButtonBackgroundColor(linkRectToolImageButtonBackgroundColor: number): MarkdownTheme {
-    this.markdownThemeLink.setLinkRectToolIconBackgroundColor(linkRectToolImageButtonBackgroundColor)
+    this.markdownThemeLink.setLinkRectToolIconButtonBackgroundColor(linkRectToolImageButtonBackgroundColor)
     return this
   }
 
@@ -1308,7 +1308,7 @@ export class MarkdownTheme {
    */
   setOrderedListItemPrefixBold(orderedListItemPrefixBold: boolean): MarkdownTheme {
     if (orderedListItemPrefixBold) {
-      this.markdownThemeOrderedList.setOrderedListMarkerTextFontWeight(FontWeight.Bold)
+      this.markdownThemeOrderedList.setOrderedListMarkerTextFontWeight(600)
     } else {
       this.markdownThemeOrderedList.setOrderedListMarkerTextFontWeight(FontWeight.Normal)
     }
@@ -1534,28 +1534,30 @@ export class MarkdownTheme {
   }
 
   /**
-   * 设置代码块复制、全屏图片文字是否显示
+   * 设置代码块复制、全屏图片文本是否隐藏
    *
-   * @param codeBlockIconTextHide 代码块复制、全屏图片文字是否显示 - true：显示；false：不显示。默认true
+   * @param codeBlockIconTextHide 代码块复制、全屏图片文本是否隐藏 - true：隐藏；false：显示。默认false
    * @deprecated since 1.4.0
    * @useinstead CodeBlockTheme#setCodeBlockFullScreenTextIsShow
    *             CodeBlockTheme#setCodeBlockCopyTextIsShow
    */
   setCodeBlockIconTextHide(codeBlockIconTextHide: boolean): MarkdownTheme {
-    this.markdownThemeCodeBlock.setCodeBlockFullScreenTextIsShow(codeBlockIconTextHide)
-    this.markdownThemeCodeBlock.setCodeBlockCopyTextIsShow(codeBlockIconTextHide)
+    // 与纯仓颉库一致：入参为“是否隐藏”，需取反后写入 *IsShow 字段
+    this.markdownThemeCodeBlock.setCodeBlockFullScreenTextIsShow(!codeBlockIconTextHide)
+    this.markdownThemeCodeBlock.setCodeBlockCopyTextIsShow(!codeBlockIconTextHide)
     return this
   }
 
   /**
-   * 设置代码块代码行号是否显示
+   * 设置代码块代码行号是否隐藏
    *
-   * @param codeBlockLineNumberHide 代码块代码行号是否显示 - true：显示；false：不显示。默认true
+   * @param codeBlockLineNumberHide 代码块代码行号是否隐藏 - true：隐藏；false：显示。默认false
    * @deprecated since 1.4.0
    * @useinstead CodeBlockTheme#setCodeBlockLineNumberIsShow
    */
   setCodeBlockLineNumberHide(codeBlockLineNumberHide: boolean): MarkdownTheme {
-    this.markdownThemeCodeBlock.setCodeBlockLineNumberIsShow(codeBlockLineNumberHide)
+    // 与纯仓颉库一致：入参为“是否隐藏”，需取反后写入 *IsShow 字段
+    this.markdownThemeCodeBlock.setCodeBlockLineNumberIsShow(!codeBlockLineNumberHide)
     return this
   }
 
@@ -1580,6 +1582,18 @@ export class MarkdownTheme {
    */
   setCodeMultilineMargin(codeMultilineMargin: number): MarkdownTheme {
     this.markdownThemeCodeBlock.setCodeBlockMargin({ left: codeMultilineMargin })
+    return this
+  }
+
+  /**
+   * 设置代码块右边距
+   *
+   * @param codeMultilineRightMargin 代码块右边距 - 默认8.0vp
+   * @deprecated since 1.4.0
+   * @useinstead CodeBlockTheme#setCodeBlockPadding
+   */
+  setCodeMultilineRightMargin(codeMultilineRightMargin: number): MarkdownTheme {
+    this.markdownThemeCodeBlock.setCodeBlockPadding({ right: codeMultilineRightMargin })
     return this
   }
 
@@ -1826,9 +1840,6 @@ export class MarkdownTheme {
    * @useinstead HeadingTheme#setTextFontSizeForEachHeading
    */
   setHeadingTextSizeMultipliers(headingTextSizeMultipliers: Array<number>): MarkdownTheme {
-    if (headingTextSizeMultipliers.length != 6) {
-      return this
-    }
     this.markdownThemeHeading.setTextFontSizeForEachHeading(headingTextSizeMultipliers)
     return this
   }
@@ -2272,10 +2283,11 @@ export class MarkdownTheme {
    *
    * @param latexMathTextSize 数学公式文本大小 - 默认16.0fp
    * @deprecated since 1.4.0
-   * @useinstead LatexMathTheme#setLatexMathDefaultTextFontSize
+   * @useinstead LatexMathTheme#setLatexMathTextSize
    */
   setLatexMathTextSize(latexMathTextSize: number): MarkdownTheme {
-    this.markdownThemeLatexMath.setLatexMathDefaultTextFontSize(latexMathTextSize)
+    // 与纯仓颉库一致：写入 latexMathTextSize，而非未加载状态文本尺寸
+    this.markdownThemeLatexMath.setLatexMathTextSize(latexMathTextSize)
     return this
   }
 
@@ -3304,7 +3316,7 @@ export class MarkdownTheme {
    */
   setTableScrollBarShow(tableScrollBarShow: boolean): MarkdownTheme {
     if (tableScrollBarShow) {
-      this.markdownThemeTable.setTableScrollBarState(BarState.Auto)
+      this.markdownThemeTable.setTableScrollBarState(BarState.On)
     } else {
       this.markdownThemeTable.setTableScrollBarState(BarState.Off)
     }
@@ -3320,6 +3332,18 @@ export class MarkdownTheme {
    */
   setTableScrollBarColor(tableScrollBarColor: number): MarkdownTheme {
     this.markdownThemeTable.setTableScrollBarColor(tableScrollBarColor)
+    return this
+  }
+
+  /**
+   * 设置代码块深浅色
+   *
+   * @param isDark 是否是深色 - true：深色；false：浅色。默认false
+   * @deprecated since 1.4.0
+   * @useinstead CodeBlockTheme#setCodeBlockIsDark
+   */
+  setCodeBlockIsDark(isDark: boolean): MarkdownTheme {
+    this.markdownThemeCodeBlock.setCodeBlockIsDark(isDark)
     return this
   }
 
@@ -3500,6 +3524,30 @@ export class MarkdownTheme {
    */
   setOpenGestureSwipe(openGestureSwipe: boolean): MarkdownTheme {
     this.markdownThemeGlobal.setOpenGestureSwipe(openGestureSwipe)
+    return this
+  }
+
+  /**
+   * 设置是否启用标题段落出现动画
+   *
+   * @param enable 是否启用 - 默认false
+   * @deprecated since 1.4.0
+   * @useinstead GlobalTheme#setParagraphHeadingAnimationEnabled
+   */
+  setParagraphHeadingAnimationEnabled(enable: boolean): MarkdownTheme {
+    this.markdownThemeGlobal.setParagraphHeadingAnimationEnabled(enable)
+    return this
+  }
+
+  /**
+   * 设置标题段落出现动画时长
+   *
+   * @param duration 动画时长（毫秒） - 默认300
+   * @deprecated since 1.4.0
+   * @useinstead GlobalTheme#setParagraphHeadingAnimationDuration
+   */
+  setParagraphHeadingAnimationDuration(duration: number): MarkdownTheme {
+    this.markdownThemeGlobal.setParagraphHeadingAnimationDuration(duration)
     return this
   }
 

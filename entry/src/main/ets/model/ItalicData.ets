@@ -3,7 +3,7 @@ import { BaseMDData } from "./BaseMDData"
 export class ItalicData extends BaseMDData {
   _italicTextFontColor: number | undefined = undefined // 斜体文本颜色
   _italicTextFontSize: number | undefined = undefined // 斜体文本尺寸
-  _italicTextFontWeight: FontWeight | undefined = undefined // 斜体文本字体粗细
+  _italicTextFontWeight: FontWeight | number | undefined = undefined // 斜体文本字体粗细
   _italicTextFontFamily: string | undefined = undefined // 斜体文本字体
   _italicTextLineHeight: number | undefined = undefined // 斜体文本行高
   _italicTextLetterSpacing: number | undefined = undefined // 斜体文本字符间距
@@ -16,7 +16,7 @@ export class ItalicData extends BaseMDData {
     this._italicTextFontSize = value
   }
 
-  public set italicTextFontWeight(value: FontWeight| undefined) {
+  public set italicTextFontWeight(value: FontWeight | number | undefined) {
     this._italicTextFontWeight = value
   }
 

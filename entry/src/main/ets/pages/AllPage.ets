@@ -48,7 +48,7 @@ struct AllPage {
   @State isMarkdownParserSync: boolean = false // 是否同步解析Markdown文本
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
-  @State isOnCopy: boolean = false // 是否打开长按复制粘贴效果
+  @State isOnCopy: boolean = true // 是否打开长按复制粘贴效果
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State blockMarginTop: number = 0 // markdown全局上外边距
@@ -80,7 +80,7 @@ struct AllPage {
   // ---------------- 专有
   // 代码深浅色模式列表
   isDarkList: Array<boolean> = booleanListGeneralData
-  @State isDark: boolean = true // 代码深浅色模式
+  @State isDark: boolean = false // 代码深浅色模式
   @State allData: AllData = new AllData() // 配置数据内容
 
   @State isExpanded1: boolean = false // 控制展开/折叠状态

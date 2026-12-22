@@ -26,7 +26,7 @@ export class VideoData extends BaseMDData {
   _videoTimeTextFontColor: number | undefined = undefined // 视频时间文本颜色
   _videoTimeTextFontSize: number = 14 // 视频时间文本尺寸
   _videoTimeTextFontStyle: FontStyle = FontStyle.Normal // 视频时间文本字体样式
-  _videoTimeTextFontWeight: FontWeight = FontWeight.Normal // 视频时间文本字体粗细
+  _videoTimeTextFontWeight: FontWeight | number = FontWeight.Normal // 视频时间文本字体粗细
   _videoTimeTextFontFamily: string = 'HarmonyOS Sans' // 视频时间文本字体
   _videoTimeTextLineHeight: number = 22 // 视频时间文本行高,与纯库默认值对齐
   _videoTimeTextMarginRight: number = 10 // 视频时间文本居右边距
@@ -46,10 +46,10 @@ export class VideoData extends BaseMDData {
   _videoReleaseButtonIconWidth: number = 18 // 视频发布按钮图标宽度
   _videoReleaseButtonIconHeight: number = 18 // 视频发布按钮图标高度
   _videoReleaseButtonText: string = "发布视频" // 视频发布按钮默认文本内容
-  _videoReleaseButtonTextFontColor: number | undefined = undefined // 视频发布按钮文本颜色
+  _videoReleaseButtonTextFontColor: number = 0xE6000000 // 视频发布按钮文本颜色，与纯仓颉 demo 默认值对齐
   _videoReleaseButtonTextFontSize: number = 16 // 视频发布按钮文本尺寸
   _videoReleaseButtonTextFontStyle: FontStyle = FontStyle.Normal // 视频发布按钮文本字体样式
-  _videoReleaseButtonTextFontWeight: FontWeight = FontWeight.Medium // 视频发布按钮文本字体粗细,与纯库默认值对齐
+  _videoReleaseButtonTextFontWeight: FontWeight | number = FontWeight.Medium // 视频发布按钮文本字体粗细,与纯库默认值对齐
   _videoReleaseButtonTextFontFamily: string = 'HarmonyOS Sans' // 视频发布按钮文本字体
   _videoReleaseButtonTextLineHeight: number = 22 // 视频发布按钮文本行高,与纯库默认值对齐
   _videoDownloadButtonVisible: boolean = true // 视频下载按钮是否显示
@@ -65,10 +65,10 @@ export class VideoData extends BaseMDData {
   _videoDownloadButtonIconWidth: number = 18 // 视频下载按钮图标宽度
   _videoDownloadButtonIconHeight: number = 18 // 视频下载按钮图标高度
   _videoDownloadButtonText: string = "下载视频" // 视频下载按钮默认文本内容
-  _videoDownloadButtonTextFontColor: number | undefined = undefined // 视频下载按钮文本颜色
+  _videoDownloadButtonTextFontColor: number = 0xE6000000 // 视频下载按钮文本颜色，与纯仓颉 demo 默认值对齐
   _videoDownloadButtonTextFontSize: number = 16 // 视频下载按钮文本尺寸
   _videoDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal // 视频下载按钮文本字体样式
-  _videoDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium // 视频下载按钮文本字体粗细,与纯库默认值对齐
+  _videoDownloadButtonTextFontWeight: FontWeight | number = FontWeight.Medium // 视频下载按钮文本字体粗细,与纯库默认值对齐
   _videoDownloadButtonTextFontFamily: string = 'HarmonyOS Sans' // 视频下载按钮文本字体
   _videoDownloadButtonTextLineHeight: number = 22 // 视频下载按钮文本行高,与纯库默认值对齐
 
@@ -172,7 +172,7 @@ export class VideoData extends BaseMDData {
     this._videoTimeTextFontStyle = value
   }
 
-  public set videoTimeTextFontWeight(value: FontWeight) {
+  public set videoTimeTextFontWeight(value: FontWeight | number) {
     this._videoTimeTextFontWeight = value
   }
 
@@ -252,7 +252,7 @@ export class VideoData extends BaseMDData {
     this._videoReleaseButtonText = value
   }
 
-  public set videoReleaseButtonTextFontColor(value: number | undefined) {
+  public set videoReleaseButtonTextFontColor(value: number) {
     this._videoReleaseButtonTextFontColor = value
   }
 
@@ -264,7 +264,7 @@ export class VideoData extends BaseMDData {
     this._videoReleaseButtonTextFontStyle = value
   }
 
-  public set videoReleaseButtonTextFontWeight(value: FontWeight) {
+  public set videoReleaseButtonTextFontWeight(value: FontWeight | number) {
     this._videoReleaseButtonTextFontWeight = value
   }
 
@@ -328,7 +328,7 @@ export class VideoData extends BaseMDData {
     this._videoDownloadButtonText = value
   }
 
-  public set videoDownloadButtonTextFontColor(value: number | undefined) {
+  public set videoDownloadButtonTextFontColor(value: number) {
     this._videoDownloadButtonTextFontColor = value
   }
 
@@ -340,7 +340,7 @@ export class VideoData extends BaseMDData {
     this._videoDownloadButtonTextFontStyle = value
   }
 
-  public set videoDownloadButtonTextFontWeight(value: FontWeight) {
+  public set videoDownloadButtonTextFontWeight(value: FontWeight | number) {
     this._videoDownloadButtonTextFontWeight = value
   }
 

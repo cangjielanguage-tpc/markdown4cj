@@ -62,7 +62,7 @@ struct StrikethroughPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -113,9 +113,9 @@ struct StrikethroughPage {
   @State // 删除线文本字体样式
   strikethroughTextFontStyle: FontStyle | undefined = undefined
   // 删除线文本字体粗细列表
-  strikethroughTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  strikethroughTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 删除线文本字体粗细
-  strikethroughTextFontWeight: FontWeight | undefined = undefined
+  strikethroughTextFontWeight: FontWeight | number | undefined = undefined
   // 删除线文本字体列表
   strikethroughTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 删除线文本字体

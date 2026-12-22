@@ -51,7 +51,7 @@ struct DescListDetailsPage {
   isMarkdownParserSync: boolean = false
   // 是否打开长按复制粘贴效果
   @State
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // Markdown块上边距
   @State
   blockMarginTop: number = 0
@@ -116,7 +116,7 @@ struct DescListDetailsPage {
   definitionListTermToDescriptionSpacing: number = 8 // 定义列表术语和定义行之间间距,与纯库默认值对齐
   // 定义列表术语文本字体粗细
   @State
-  definitionListTermTextFontWeight: FontWeight = FontWeight.Bold
+  definitionListTermTextFontWeight: FontWeight | number = 600 // 定义列表术语文本字体粗细，默认 600 对齐纯库 Semibold
   // 定义列表术语文本字体样式
   @State
   definitionListTermTextFontStyle: FontStyle = FontStyle.Italic // 定义列表术语文本字体样式,与纯库默认值对齐

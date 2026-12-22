@@ -60,7 +60,7 @@ struct VideoPage {
   @State isMarkdownParserSync: boolean = false // 是否同步解析Markdown文本
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
-  @State isOnCopy: boolean = false // 是否打开长按复制粘贴效果
+  @State isOnCopy: boolean = true // 是否打开长按复制粘贴效果
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State blockMarginTop: number = 0 // markdown全局上外边距
@@ -165,8 +165,8 @@ struct VideoPage {
   videoTimeTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State videoTimeTextFontStyle: FontStyle = FontStyle.Normal // 视频时间文本字体样式
   // 视频时间文本字体粗细列表
-  videoTimeTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State videoTimeTextFontWeight: FontWeight = FontWeight.Normal // 视频时间文本字体粗细
+  videoTimeTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State videoTimeTextFontWeight: FontWeight | number = FontWeight.Normal // 视频时间文本字体粗细
   // 视频时间文本字体列表
   videoTimeTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State videoTimeTextFontFamily: string = 'HarmonyOS Sans' // 视频时间文本字体
@@ -227,7 +227,7 @@ struct VideoPage {
   @State videoReleaseButtonText: string = "发布视频" // 视频发布按钮默认文本内容
   // 视频发布按钮文本颜色列表
   videoReleaseButtonTextFontColorList: Array<number | undefined> = colorListGeneralData
-  @State videoReleaseButtonTextFontColor: number | undefined = undefined // 视频发布按钮文本颜色
+  @State videoReleaseButtonTextFontColor: number = 0xE6000000 // 视频发布按钮文本颜色，与纯仓颉 demo 默认值对齐
   // 视频发布按钮文本尺寸列表
   videoReleaseButtonTextFontSizeList: Array<number> = textSizeListGeneralData
   @State videoReleaseButtonTextFontSize: number = 16 // 视频发布按钮文本尺寸
@@ -235,8 +235,8 @@ struct VideoPage {
   videoReleaseButtonTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State videoReleaseButtonTextFontStyle: FontStyle = FontStyle.Normal // 视频发布按钮文本字体样式
   // 视频发布按钮文本字体粗细列表
-  videoReleaseButtonTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State videoReleaseButtonTextFontWeight: FontWeight = FontWeight.Medium // 视频发布按钮文本字体粗细
+  videoReleaseButtonTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State videoReleaseButtonTextFontWeight: FontWeight | number = FontWeight.Medium // 视频发布按钮文本字体粗细
   // 视频发布按钮文本字体列表
   videoReleaseButtonTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State videoReleaseButtonTextFontFamily: string = 'HarmonyOS Sans' // 视频发布按钮文本字体
@@ -285,7 +285,7 @@ struct VideoPage {
   @State videoDownloadButtonText: string = "下载视频" // 视频下载按钮默认文本内容
   // 视频下载按钮文本颜色列表
   videoDownloadButtonTextFontColorList: Array<number | undefined> = colorListGeneralData
-  @State videoDownloadButtonTextFontColor: number | undefined = undefined // 视频下载按钮文本颜色
+  @State videoDownloadButtonTextFontColor: number = 0xE6000000 // 视频下载按钮文本颜色，与纯仓颉 demo 默认值对齐
   // 视频下载按钮文本尺寸列表
   videoDownloadButtonTextFontSizeList: Array<number> = textSizeListGeneralData
   @State videoDownloadButtonTextFontSize: number = 16 // 视频下载按钮文本尺寸
@@ -293,8 +293,8 @@ struct VideoPage {
   videoDownloadButtonTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State videoDownloadButtonTextFontStyle: FontStyle = FontStyle.Normal // 视频下载按钮文本字体样式
   // 视频下载按钮文本字体粗细列表
-  videoDownloadButtonTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State videoDownloadButtonTextFontWeight: FontWeight = FontWeight.Medium // 视频下载按钮文本字体粗细
+  videoDownloadButtonTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State videoDownloadButtonTextFontWeight: FontWeight | number = FontWeight.Medium // 视频下载按钮文本字体粗细
   // 视频下载按钮文本字体列表
   videoDownloadButtonTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State videoDownloadButtonTextFontFamily: string = 'HarmonyOS Sans' // 视频下载按钮文本字体

@@ -45,7 +45,7 @@ struct AudioDetailsPage {
   @State // 是否同步解析Markdown文本
   isMarkdownParserSync: boolean = false
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   @State // Markdown块上边距
   blockMarginTop: number = 0 // 与纯库默认值对齐
   @State // Markdown块右边距
@@ -154,7 +154,7 @@ struct AudioDetailsPage {
   @State // 音频按钮文本字体样式
   audioButtonTextFontStyle: FontStyle = FontStyle.Normal
   @State // 音频按钮文本字体粗细
-  audioButtonTextFontWeight: FontWeight = FontWeight.Medium
+  audioButtonTextFontWeight: FontWeight | number = FontWeight.Medium
   @State // 音频按钮文本字体
   audioButtonTextFontFamily: string = 'HarmonyOS Sans'
   @State // 音频按钮文本行高
@@ -166,7 +166,7 @@ struct AudioDetailsPage {
   @State // 音频标题文本字体样式
   audioTitleTextFontStyle: FontStyle = FontStyle.Normal
   @State // 音频标题文本字体粗细
-  audioTitleTextFontWeight: FontWeight = FontWeight.Bold // 与纯库默认值对齐
+  audioTitleTextFontWeight: FontWeight | number = FontWeight.Bold // 与纯库默认值对齐
   @State // 音频标题文本字体
   audioTitleTextFontFamily: string = 'HarmonyOS Sans'
   @State // 音频标题文本行高
@@ -178,7 +178,7 @@ struct AudioDetailsPage {
   @State // 音频类型文本字体样式
   audioTypeTextFontStyle: FontStyle = FontStyle.Normal
   @State // 音频类型文本字体粗细
-  audioTypeTextFontWeight: FontWeight = FontWeight.Normal
+  audioTypeTextFontWeight: FontWeight | number = FontWeight.Normal
   @State // 音频类型文本字体
   audioTypeTextFontFamily: string = 'HarmonyOS Sans'
   @State // 音频类型文本行高

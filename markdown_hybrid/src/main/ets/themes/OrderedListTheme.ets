@@ -82,7 +82,7 @@ export class OrderedListTheme {
   /**
    * 有序列表列表编号文本字体粗细
    */
-  private orderedListMarkerTextFontWeight?: FontWeight = undefined
+  private orderedListMarkerTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 有序列表列表编号文本字体
@@ -229,7 +229,7 @@ export class OrderedListTheme {
    *
    * @param weight 列表编号文本字体粗细
    */
-  setOrderedListMarkerTextFontWeight(weight: FontWeight): OrderedListTheme {
+  setOrderedListMarkerTextFontWeight(weight: FontWeight | number): OrderedListTheme {
     this.orderedListMarkerTextFontWeight = weight
     return this
   }
@@ -394,7 +394,7 @@ export class OrderedListTheme {
    *
    * @returns orderedListMarkerTextFontWeight
    */
-  getOrderedListMarkerTextFontWeight(): FontWeight | undefined {
+  getOrderedListMarkerTextFontWeight(): FontWeight | number | undefined {
     return this.orderedListMarkerTextFontWeight
   }
 

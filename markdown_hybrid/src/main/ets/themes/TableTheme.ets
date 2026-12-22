@@ -157,7 +157,7 @@ export class TableTheme {
   /**
    * 表格标题文本字体粗细
    */
-  private tableTitleTextFontWeight?: FontWeight = undefined
+  private tableTitleTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 表格标题文本字体
@@ -192,7 +192,7 @@ export class TableTheme {
   /**
    * 表格内容文本字体粗细
    */
-  private tableContentTextFontWeight?: FontWeight = undefined
+  private tableContentTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 表格内容文本字体
@@ -237,7 +237,7 @@ export class TableTheme {
   /**
    * 表格头标题文本字体粗细
    */
-  private tableHeadTitleTextFontWeight?: FontWeight = undefined
+  private tableHeadTitleTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 表格头标题文本字体样式
@@ -544,7 +544,7 @@ export class TableTheme {
    *
    * @param weight 表格标题文本字体粗细
    */
-  setTableTitleTextFontWeight(weight: FontWeight): TableTheme {
+  setTableTitleTextFontWeight(weight: FontWeight | number): TableTheme {
     this.tableTitleTextFontWeight = weight
     return this
   }
@@ -614,7 +614,7 @@ export class TableTheme {
    *
    * @param weight 表格内容文本字体粗细
    */
-  setTableContentTextFontWeight(weight: FontWeight): TableTheme {
+  setTableContentTextFontWeight(weight: FontWeight | number): TableTheme {
     this.tableContentTextFontWeight = weight
     return this
   }
@@ -924,7 +924,7 @@ export class TableTheme {
    *
    * @returns tableTitleTextFontWeight
    */
-  getTableTitleTextFontWeight(): FontWeight | undefined {
+  getTableTitleTextFontWeight(): FontWeight | number | undefined {
     return this.tableTitleTextFontWeight
   }
 
@@ -987,7 +987,7 @@ export class TableTheme {
    *
    * @returns tableContentTextFontWeight
    */
-  getTableContentTextFontWeight(): FontWeight | undefined {
+  getTableContentTextFontWeight(): FontWeight | number | undefined {
     return this.tableContentTextFontWeight
   }
 
@@ -1118,7 +1118,7 @@ export class TableTheme {
    *
    * @param weight 字体粗细
    */
-  setTableHeadTitleTextFontWeight(weight: FontWeight): TableTheme {
+  setTableHeadTitleTextFontWeight(weight: FontWeight | number): TableTheme {
     this.tableHeadTitleTextFontWeight = weight
     return this
   }
@@ -1128,7 +1128,7 @@ export class TableTheme {
    *
    * @returns 字体粗细
    */
-  getTableHeadTitleTextFontWeight(): FontWeight | undefined {
+  getTableHeadTitleTextFontWeight(): FontWeight | number | undefined {
     return this.tableHeadTitleTextFontWeight
   }
 
@@ -1225,6 +1225,18 @@ export class TableTheme {
    */
   getTableHeadCopyIcon(): Resource | undefined {
     return this.tableHeadCopyIcon
+  }
+
+  /**
+   * 设置表格头复制图标尺寸
+   *
+   * @param width 宽度，默认24.0
+   * @param height 高度，默认24.0
+   */
+  setTableHeadCopyIconSize(width: number = 24.0, height: number = 24.0): TableTheme {
+    this.tableHeadCopyIconWidth = width
+    this.tableHeadCopyIconHeight = height
+    return this
   }
 
   /**

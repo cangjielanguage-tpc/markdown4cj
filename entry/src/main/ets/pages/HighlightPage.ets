@@ -62,7 +62,7 @@ struct HighlightPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // markdown全局上外边距
@@ -115,9 +115,9 @@ struct HighlightPage {
   @State // 高亮文本字体样式
   highlightTextFontStyle: FontStyle | undefined = undefined
   // 高亮文本字体粗细列表
-  highlightTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  highlightTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 高亮文本字体粗细
-  highlightTextFontWeight: FontWeight = FontWeight.Bold
+  highlightTextFontWeight: FontWeight | number | undefined = undefined
   // 高亮文本字体列表
   highlightTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 高亮文本字体

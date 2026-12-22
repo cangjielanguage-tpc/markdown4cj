@@ -52,19 +52,19 @@ struct FootnoteDetailsPage {
   isMarkdownParserSync: boolean = false
   // 是否打开长按复制粘贴效果
   @State
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // Markdown块上边距
   @State
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   // Markdown块右边距
   @State
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   // Markdown块下边距
   @State
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   // Markdown块左边距
   @State
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   // Markdown块间距样式字符串
   @State
   markdownBlockSpacing: number = 8
@@ -117,22 +117,22 @@ struct FootnoteDetailsPage {
   footnoteRefTextFontColor: number | undefined = undefined
   // 脚注引用文本尺寸
   @State
-  footnoteRefTextFontSize: number = 14
+  footnoteRefTextFontSize: number | undefined = undefined
   // 脚注引用文本字体样式
   @State
-  footnoteRefTextFontStyle: FontStyle = FontStyle.Normal
+  footnoteRefTextFontStyle: FontStyle | undefined = undefined
   // 脚注引用文本字体粗细
   @State
-  footnoteRefTextFontWeight: FontWeight = FontWeight.Normal
+  footnoteRefTextFontWeight: FontWeight | number | undefined = undefined
   // 脚注引用文本字体
   @State
-  footnoteRefTextFontFamily: string = 'HarmonyOS Sans'
+  footnoteRefTextFontFamily: string | undefined = undefined
   // 脚注引用文本行高
   @State
-  footnoteRefTextLineHeight: number = 22
+  footnoteRefTextLineHeight: number | undefined = undefined
   // 脚注引用文本字符间距
   @State
-  footnoteRefTextLetterSpacing: number = 0
+  footnoteRefTextLetterSpacing: number | undefined = undefined
   // 脚注引用文本装饰线类型
   @State
   footnoteRefTextDecorationType: TextDecorationType = TextDecorationType.Underline
@@ -360,12 +360,25 @@ struct FootnoteDetailsPage {
     if (this.footnoteRefTextFontColor !== undefined) {
       footnoteRefTheme.setFootnoteRefTextFontColor(this.footnoteRefTextFontColor)
     }
-    footnoteRefTheme.setFootnoteRefTextFontSize(this.footnoteRefTextFontSize)
-    footnoteRefTheme.setFootnoteRefTextFontStyle(this.footnoteRefTextFontStyle)
-    footnoteRefTheme.setFootnoteRefTextFontWeight(this.footnoteRefTextFontWeight)
-    footnoteRefTheme.setFootnoteRefTextFontFamily(this.footnoteRefTextFontFamily)
-    footnoteRefTheme.setFootnoteRefTextLineHeight(this.footnoteRefTextLineHeight)
-    footnoteRefTheme.setFootnoteRefTextLetterSpacing(this.footnoteRefTextLetterSpacing)
+    // 字体相关字段默认不设置，与纯仓颉 demo 保持一致（未设置时沿用段落/当前文本样式）
+    if (this.footnoteRefTextFontSize !== undefined) {
+      footnoteRefTheme.setFootnoteRefTextFontSize(this.footnoteRefTextFontSize)
+    }
+    if (this.footnoteRefTextFontStyle !== undefined) {
+      footnoteRefTheme.setFootnoteRefTextFontStyle(this.footnoteRefTextFontStyle)
+    }
+    if (this.footnoteRefTextFontWeight !== undefined) {
+      footnoteRefTheme.setFootnoteRefTextFontWeight(this.footnoteRefTextFontWeight)
+    }
+    if (this.footnoteRefTextFontFamily !== undefined) {
+      footnoteRefTheme.setFootnoteRefTextFontFamily(this.footnoteRefTextFontFamily)
+    }
+    if (this.footnoteRefTextLineHeight !== undefined) {
+      footnoteRefTheme.setFootnoteRefTextLineHeight(this.footnoteRefTextLineHeight)
+    }
+    if (this.footnoteRefTextLetterSpacing !== undefined) {
+      footnoteRefTheme.setFootnoteRefTextLetterSpacing(this.footnoteRefTextLetterSpacing)
+    }
     footnoteRefTheme.setFootnoteRefTextDecorationType(this.footnoteRefTextDecorationType)
     if (this.footnoteRefTextDecorationColor !== undefined) {
       footnoteRefTheme.setFootnoteRefTextDecorationColor(this.footnoteRefTextDecorationColor)

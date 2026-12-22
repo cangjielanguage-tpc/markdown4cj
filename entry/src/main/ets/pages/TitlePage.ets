@@ -55,7 +55,7 @@ struct TitlePage {
   @State isMarkdownParserSync: boolean = false // 是否同步解析Markdown文本
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
-  @State isOnCopy: boolean = false // 是否打开长按复制粘贴效果
+  @State isOnCopy: boolean = true // 是否打开长按复制粘贴效果
   // markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State blockMarginTop: number = 0 // markdown全局上外边距
@@ -124,8 +124,8 @@ struct TitlePage {
   heading1TextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State heading1TextFontStyle: FontStyle = FontStyle.Normal // 一级标题文本字体样式
   // 一级标题文本字体粗细列表
-  heading1TextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State heading1TextFontWeight: FontWeight = FontWeight.Bold // 一级标题文本字体粗细
+  heading1TextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State heading1TextFontWeight: FontWeight | number = 600 // 一级标题文本字体粗细，默认 600 对齐纯库 Semibold
   // 一级标题文本字体列表
   heading1TextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State heading1TextFontFamily: string = 'HarmonyOS Sans' // 一级标题文本字体
@@ -181,8 +181,8 @@ struct TitlePage {
   heading2TextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State heading2TextFontStyle: FontStyle = FontStyle.Normal // 二级标题文本字体样式
   // 二级标题文本字体粗细列表
-  heading2TextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State heading2TextFontWeight: FontWeight = FontWeight.Bold // 二级标题文本字体粗细
+  heading2TextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State heading2TextFontWeight: FontWeight | number = 600 // 二级标题文本字体粗细，默认 600 对齐纯库 Semibold
   // 二级标题文本字体列表
   heading2TextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State heading2TextFontFamily: string = 'HarmonyOS Sans' // 二级标题文本字体
@@ -238,8 +238,8 @@ struct TitlePage {
   heading3TextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State heading3TextFontStyle: FontStyle = FontStyle.Normal // 三级标题文本字体样式
   // 三级标题文本字体粗细列表
-  heading3TextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State heading3TextFontWeight: FontWeight = FontWeight.Bold // 三级标题文本字体粗细
+  heading3TextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State heading3TextFontWeight: FontWeight | number = 600 // 三级标题文本字体粗细，默认 600 对齐纯库 Semibold
   // 三级标题文本字体列表
   heading3TextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State heading3TextFontFamily: string = 'HarmonyOS Sans' // 三级标题文本字体
@@ -286,8 +286,8 @@ struct TitlePage {
   heading4TextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State heading4TextFontStyle: FontStyle = FontStyle.Normal // 四级标题文本字体样式
   // 四级标题文本字体粗细列表
-  heading4TextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State heading4TextFontWeight: FontWeight = FontWeight.Bold // 四级标题文本字体粗细
+  heading4TextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State heading4TextFontWeight: FontWeight | number = 600 // 四级标题文本字体粗细，默认 600 对齐纯库 Semibold
   // 四级标题文本字体列表
   heading4TextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State heading4TextFontFamily: string = 'HarmonyOS Sans' // 四级标题文本字体
@@ -334,8 +334,8 @@ struct TitlePage {
   heading5TextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State heading5TextFontStyle: FontStyle = FontStyle.Normal // 五级标题文本字体样式
   // 五级标题文本字体粗细列表
-  heading5TextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State heading5TextFontWeight: FontWeight = FontWeight.Bold // 五级标题文本字体粗细
+  heading5TextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State heading5TextFontWeight: FontWeight | number = 600 // 五级标题文本字体粗细，默认 600 对齐纯库 Semibold
   // 五级标题文本字体列表
   heading5TextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State heading5TextFontFamily: string = 'HarmonyOS Sans' // 五级标题文本字体
@@ -382,8 +382,8 @@ struct TitlePage {
   heading6TextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State heading6TextFontStyle: FontStyle = FontStyle.Normal // 六级标题文本字体样式
   // 六级标题文本字体粗细列表
-  heading6TextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
-  @State heading6TextFontWeight: FontWeight = FontWeight.Bold // 六级标题文本字体粗细
+  heading6TextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
+  @State heading6TextFontWeight: FontWeight | number = 600 // 六级标题文本字体粗细，默认 600 对齐纯库 Semibold
   // 六级标题文本字体列表
   heading6TextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State heading6TextFontFamily: string = 'HarmonyOS Sans' // 六级标题文本字体

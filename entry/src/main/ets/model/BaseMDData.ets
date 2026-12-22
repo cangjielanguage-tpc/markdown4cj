@@ -9,7 +9,7 @@ export class BaseMDData {
   _parseThrottleMs: number = 200 // 解析节流间隔（ms），enableParseThrottle为true时生效，0表示不节流
   _textNumber: number = 10 // 增量每次增量文本数量
   _isMarkdownParserSync: boolean = false // 是否同步解析Markdown文本
-  _isOnCopy: boolean = false // 是否打开长按复制粘贴效果
+  _isOnCopy: boolean = true // 是否打开长按复制粘贴效果
   _stageContext: Context | undefined = undefined // markdown上下文 - 互操作
   _blockMarginTop: number = 0 // markdown全局上外边距
   _blockMarginRight: number = 0 // markdown全局右外边距

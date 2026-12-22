@@ -22,7 +22,7 @@ export class FootnoteRefTheme {
   /**
    * 脚注引用文本字体粗细
    */
-  private footnoteRefTextFontWeight?: FontWeight = undefined
+  private footnoteRefTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 脚注引用文本字体
@@ -114,7 +114,7 @@ export class FootnoteRefTheme {
    *
    * @param weight 脚注引用文本字体粗细
    */
-  setFootnoteRefTextFontWeight(weight: FontWeight): FootnoteRefTheme {
+  setFootnoteRefTextFontWeight(weight: FontWeight | number): FootnoteRefTheme {
     this.footnoteRefTextFontWeight = weight
     return this
   }
@@ -251,7 +251,7 @@ export class FootnoteRefTheme {
    *
    * @returns footnoteRefTextFontWeight
    */
-  getFootnoteRefTextFontWeight(): FontWeight | undefined {
+  getFootnoteRefTextFontWeight(): FontWeight | number | undefined {
     return this.footnoteRefTextFontWeight
   }
 

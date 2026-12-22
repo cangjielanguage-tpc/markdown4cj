@@ -9,7 +9,6 @@ import {
   MarkdownHighlightParagraph,
   MarkdownExposureEvent,
   MarkdownScrollController,
-  MarkdownNodeViewString,
   ImageFitType
 } from '@cangjie-tpc/markdown_hybrid'
 import hilog from '@ohos.hilog'
@@ -60,13 +59,6 @@ export struct CJMarkdownWrap {
    */
   @Prop
   enableTableCopy: boolean = false
-
-  // ===== 全文复制 =====
-  /**
-   * 全文文本对象
-   */
-  @State
-  nodeViewString: MarkdownNodeViewString = new MarkdownNodeViewString()
 
   // ===== 超链接曝光 =====
   /**
@@ -128,9 +120,6 @@ export struct CJMarkdownWrap {
     config.setImageCallback(this.imageCallback.bind(this))
     config.setCodeCopyCallback(this.codeCopyCallback.bind(this))
     config.setCodeFullScreenCallback(this.codeFullScreenCallback.bind(this))
-
-    // 全文复制
-    config.setNodeString(this.nodeViewString)
 
     // 段落高亮
     if (this.highlightParagraph !== undefined) {
@@ -209,13 +198,6 @@ export struct CJMarkdownWrap {
       this.scroller = new MarkdownScroller()
     }
     return this.scroller
-  }
-
-  /**
-   * 获取全文复制文本
-   */
-  getAllText(): string {
-    return this.nodeViewString.toString()
   }
 
   // ===== 回调方法 =====

@@ -57,7 +57,7 @@ export class DefinitionListTheme {
   /**
    * 定义列表术语文本字体粗细
    */
-  private definitionListTermTextFontWeight?: FontWeight = undefined
+  private definitionListTermTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 定义列表术语文本字体样式
@@ -159,7 +159,7 @@ export class DefinitionListTheme {
    *
    * @param weight 文本字体粗细
    */
-  setDefinitionListTermTextFontWeight(weight: FontWeight): DefinitionListTheme {
+  setDefinitionListTermTextFontWeight(weight: FontWeight | number): DefinitionListTheme {
     this.definitionListTermTextFontWeight = weight
     return this
   }
@@ -289,7 +289,7 @@ export class DefinitionListTheme {
    *
    * @returns definitionListTermTextFontWeight
    */
-  getDefinitionListTermTextFontWeight(): FontWeight | undefined {
+  getDefinitionListTermTextFontWeight(): FontWeight | number | undefined {
     return this.definitionListTermTextFontWeight
   }
 

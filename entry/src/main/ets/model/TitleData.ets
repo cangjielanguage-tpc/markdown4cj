@@ -17,7 +17,7 @@ export class TitleData extends BaseMDData {
   _heading1TextFontColor: number | undefined = undefined // 一级标题文本颜色
   _heading1TextFontSize: number = 20 // 一级标题文本尺寸,与纯库默认值对齐
   _heading1TextFontStyle: FontStyle = FontStyle.Normal // 一级标题文本字体样式
-  _heading1TextFontWeight: FontWeight = FontWeight.Bold // 一级标题文本字体粗细
+  _heading1TextFontWeight: FontWeight | number = 600 // 一级标题文本字体粗细，默认 600 对齐纯库 Semibold
   _heading1TextFontFamily: string = 'HarmonyOS Sans' // 一级标题文本字体
   _heading1TextLineHeight: number = 22 // 一级标题文本行高,与纯库默认值对齐
   _heading1TextLetterSpacing: number = 0 // 一级标题文本字符间距
@@ -38,7 +38,7 @@ export class TitleData extends BaseMDData {
   _heading2TextFontColor: number | undefined = undefined // 二级标题文本颜色
   _heading2TextFontSize: number = 17 // 二级标题文本尺寸,与纯库默认值对齐
   _heading2TextFontStyle: FontStyle = FontStyle.Normal // 二级标题文本字体样式
-  _heading2TextFontWeight: FontWeight = FontWeight.Bold // 二级标题文本字体粗细
+  _heading2TextFontWeight: FontWeight | number = 600 // 二级标题文本字体粗细，默认 600 对齐纯库 Semibold
   _heading2TextFontFamily: string = 'HarmonyOS Sans' // 二级标题文本字体
   _heading2TextLineHeight: number = 22 // 二级标题文本行高,与纯库默认值对齐
   _heading2TextLetterSpacing: number = 0 // 二级标题文本字符间距
@@ -59,7 +59,7 @@ export class TitleData extends BaseMDData {
   _heading3TextFontColor: number | undefined = undefined // 三级标题文本颜色
   _heading3TextFontSize: number = 16 // 三级标题文本尺寸,与纯库默认值对齐
   _heading3TextFontStyle: FontStyle = FontStyle.Normal // 三级标题文本字体样式
-  _heading3TextFontWeight: FontWeight = FontWeight.Bold // 三级标题文本字体粗细
+  _heading3TextFontWeight: FontWeight | number = 600 // 三级标题文本字体粗细，默认 600 对齐纯库 Semibold
   _heading3TextFontFamily: string = 'HarmonyOS Sans' // 三级标题文本字体
   _heading3TextLineHeight: number = 22 // 三级标题文本行高,与纯库默认值对齐
   _heading3TextLetterSpacing: number = 0 // 三级标题文本字符间距
@@ -77,7 +77,7 @@ export class TitleData extends BaseMDData {
   _heading4TextFontColor: number | undefined = undefined // 四级标题文本颜色
   _heading4TextFontSize: number = 15 // 四级标题文本尺寸,与纯库默认值对齐
   _heading4TextFontStyle: FontStyle = FontStyle.Normal // 四级标题文本字体样式
-  _heading4TextFontWeight: FontWeight = FontWeight.Bold // 四级标题文本字体粗细
+  _heading4TextFontWeight: FontWeight | number = 600 // 四级标题文本字体粗细，默认 600 对齐纯库 Semibold
   _heading4TextFontFamily: string = 'HarmonyOS Sans' // 四级标题文本字体
   _heading4TextLineHeight: number = 22 // 四级标题文本行高,与纯库默认值对齐
   _heading4TextLetterSpacing: number = 0 // 四级标题文本字符间距
@@ -95,7 +95,7 @@ export class TitleData extends BaseMDData {
   _heading5TextFontColor: number | undefined = undefined // 五级标题文本颜色
   _heading5TextFontSize: number = 15 // 五级标题文本尺寸
   _heading5TextFontStyle: FontStyle = FontStyle.Normal // 五级标题文本字体样式
-  _heading5TextFontWeight: FontWeight = FontWeight.Bold // 五级标题文本字体粗细
+  _heading5TextFontWeight: FontWeight | number = 600 // 五级标题文本字体粗细，默认 600 对齐纯库 Semibold
   _heading5TextFontFamily: string = 'HarmonyOS Sans' // 五级标题文本字体
   _heading5TextLineHeight: number = 22 // 五级标题文本行高,与纯库默认值对齐
   _heading5TextLetterSpacing: number = 0 // 五级标题文本字符间距
@@ -113,7 +113,7 @@ export class TitleData extends BaseMDData {
   _heading6TextFontColor: number | undefined = undefined // 六级标题文本颜色
   _heading6TextFontSize: number = 13 // 六级标题文本尺寸,与纯库默认值对齐
   _heading6TextFontStyle: FontStyle = FontStyle.Normal // 六级标题文本字体样式
-  _heading6TextFontWeight: FontWeight = FontWeight.Bold // 六级标题文本字体粗细
+  _heading6TextFontWeight: FontWeight | number = 600 // 六级标题文本字体粗细，默认 600 对齐纯库 Semibold
   _heading6TextFontFamily: string = 'HarmonyOS Sans' // 六级标题文本字体
   _heading6TextLineHeight: number = 22 // 六级标题文本行高
   _heading6TextLetterSpacing: number = 0 // 六级标题文本字符间距
@@ -172,7 +172,7 @@ export class TitleData extends BaseMDData {
     this._heading1TextFontStyle = value
   }
 
-  public set heading1TextFontWeight(value: FontWeight) {
+  public set heading1TextFontWeight(value: FontWeight | number) {
     this._heading1TextFontWeight = value
   }
 
@@ -249,7 +249,7 @@ export class TitleData extends BaseMDData {
     this._heading2TextFontStyle = value
   }
 
-  public set heading2TextFontWeight(value: FontWeight) {
+  public set heading2TextFontWeight(value: FontWeight | number) {
     this._heading2TextFontWeight = value
   }
 
@@ -326,7 +326,7 @@ export class TitleData extends BaseMDData {
     this._heading3TextFontStyle = value
   }
 
-  public set heading3TextFontWeight(value: FontWeight) {
+  public set heading3TextFontWeight(value: FontWeight | number) {
     this._heading3TextFontWeight = value
   }
 
@@ -391,7 +391,7 @@ export class TitleData extends BaseMDData {
     this._heading4TextFontStyle = value
   }
 
-  public set heading4TextFontWeight(value: FontWeight) {
+  public set heading4TextFontWeight(value: FontWeight | number) {
     this._heading4TextFontWeight = value
   }
 
@@ -456,7 +456,7 @@ export class TitleData extends BaseMDData {
     this._heading5TextFontStyle = value
   }
 
-  public set heading5TextFontWeight(value: FontWeight) {
+  public set heading5TextFontWeight(value: FontWeight | number) {
     this._heading5TextFontWeight = value
   }
 
@@ -521,7 +521,7 @@ export class TitleData extends BaseMDData {
     this._heading6TextFontStyle = value
   }
 
-  public set heading6TextFontWeight(value: FontWeight) {
+  public set heading6TextFontWeight(value: FontWeight | number) {
     this._heading6TextFontWeight = value
   }
 

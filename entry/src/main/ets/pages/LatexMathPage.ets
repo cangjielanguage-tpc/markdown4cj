@@ -60,23 +60,23 @@ struct LatexMathPage {
   // 是否打开长按复制粘贴效果列表
   isOnCopyList: Array<boolean> = booleanListGeneralData
   @State // 是否打开长按复制粘贴效果
-  isOnCopy: boolean = false
+  isOnCopy: boolean = true
   // Markdown全局上外边距列表
   blockMarginTopList: Array<number> = marginListGeneralData
   @State // Markdown全局上外边距
-  blockMarginTop: number = 8
+  blockMarginTop: number = 0
   // Markdown全局右外边距列表
   blockMarginRightList: Array<number> = marginListGeneralData
   @State // Markdown全局右外边距
-  blockMarginRight: number = 8
+  blockMarginRight: number = 0
   // Markdown全局下外边距列表
   blockMarginBottomList: Array<number> = marginListGeneralData
   @State // Markdown全局下外边距
-  blockMarginBottom: number = 8
+  blockMarginBottom: number = 0
   // Markdown全局左外边距列表
   blockMarginLeftList: Array<number> = marginListGeneralData
   @State // Markdown全局左外边距
-  blockMarginLeft: number = 8
+  blockMarginLeft: number = 0
   // 模块间上下间距列表
   markdownBlockSpacingList: Array<number> = marginListGeneralData
   @State // 模块间上下间距
@@ -137,19 +137,19 @@ struct LatexMathPage {
   // 数学公式未加载状态文本颜色列表
   latexMathDefaultTextFontColorList: Array<number | undefined> = colorListGeneralData
   @State // 数学公式未加载状态文本颜色
-  latexMathDefaultTextFontColor: number | undefined = undefined
+  latexMathDefaultTextFontColor: number = 0xFFFF0000 // 与纯仓颉 demo 默认值对齐
   // 数学公式未加载状态文本尺寸列表
   latexMathDefaultTextFontSizeList: Array<number> = textSizeListGeneralData
   @State // 数学公式未加载状态文本尺寸
-  latexMathDefaultTextFontSize: number = 14
+  latexMathDefaultTextFontSize: number = 16
   // 数学公式未加载状态文本字体样式列表
   latexMathDefaultTextFontStyleList: Array<FontStyle> = fontStyleListGeneraData
   @State // 数学公式未加载状态文本字体样式
   latexMathDefaultTextFontStyle: FontStyle = FontStyle.Normal
   // 数学公式未加载状态文本字体粗细列表
-  latexMathDefaultTextFontWeightList: Array<FontWeight> = fontWeightListGeneraData
+  latexMathDefaultTextFontWeightList: Array<FontWeight | number> = fontWeightListGeneraData
   @State // 数学公式未加载状态文本字体粗细
-  latexMathDefaultTextFontWeight: FontWeight = FontWeight.Normal
+  latexMathDefaultTextFontWeight: FontWeight | number = FontWeight.Normal
   // 数学公式未加载状态文本字体列表
   latexMathDefaultTextFontFamilyList: Array<string> = textTypefaceListGeneralData
   @State // 数学公式未加载状态文本字体
@@ -157,7 +157,7 @@ struct LatexMathPage {
   // 数学公式文本大小列表
   latexMathTextSizeList: Array<number> = textSizeListGeneralData
   @State // 数学公式文本大小
-  latexMathTextSize: number = 14
+  latexMathTextSize: number = 16
   // 数学公式背景色列表
   latexMathBackgroundColorList: Array<number | undefined> = colorListGeneralData
   @State // 数学公式背景色
@@ -165,7 +165,7 @@ struct LatexMathPage {
   // 数学公式文本颜色列表
   latexMathTextColorList: Array<number | undefined> = colorListGeneralData
   @State // 数学公式文本颜色
-  latexMathTextColor: number | undefined = undefined
+  latexMathTextColor: number = 0xFF000000 // 与纯仓颉 demo 默认值对齐
   // 数学公式生成图片格式列表
   latexMathColorFormatList: Array<number> =
     [LatexMathColorFormat.COLOR_FORMAT_BGRA_8888, LatexMathColorFormat.COLOR_FORMAT_RGB_565]

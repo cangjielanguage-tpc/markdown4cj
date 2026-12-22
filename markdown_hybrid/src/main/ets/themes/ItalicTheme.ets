@@ -15,7 +15,7 @@ export class ItalicTheme {
   /**
    * 斜体文本字体粗细
    */
-  private italicTextFontWeight?: FontWeight = undefined
+  private italicTextFontWeight?: FontWeight | number = undefined
 
   /**
    * 斜体文本字体
@@ -57,7 +57,7 @@ export class ItalicTheme {
    *
    * @param weight 斜体文本字体粗细
    */
-  setItalicTextFontWeight(weight: FontWeight): ItalicTheme {
+  setItalicTextFontWeight(weight: FontWeight | number): ItalicTheme {
     this.italicTextFontWeight = weight
     return this
   }
@@ -115,7 +115,7 @@ export class ItalicTheme {
    *
    * @returns italicTextFontWeight
    */
-  getItalicTextFontWeight(): FontWeight | undefined {
+  getItalicTextFontWeight(): FontWeight | number | undefined {
     return this.italicTextFontWeight
   }
 

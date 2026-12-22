@@ -4,7 +4,7 @@ export class HTMLData extends BaseMDData {
   _htmlUnderlineTextFontColor: number | undefined = undefined // HTML下划线文本颜色
   _htmlUnderlineTextFontSize: number | undefined = undefined // HTML下划线文本尺寸
   _htmlUnderlineTextFontStyle: FontStyle | undefined = undefined // HTML下划线文本字体样式
-  _htmlUnderlineTextFontWeight: FontWeight | undefined = undefined // HTML下划线文本字体粗细
+  _htmlUnderlineTextFontWeight: FontWeight | number | undefined = undefined // HTML下划线文本字体粗细
   _htmlUnderlineTextFontFamily: string | undefined = undefined // HTML下划线文本字体
   _htmlUnderlineTextLineHeight: number | undefined = undefined // HTML下划线文本行高
   _htmlUnderlineTextLetterSpacing: number | undefined = undefined // HTML下划线文本字符间距
@@ -23,7 +23,7 @@ export class HTMLData extends BaseMDData {
     this._htmlUnderlineTextFontStyle = value
   }
 
-  public set htmlUnderlineTextFontWeight(value: FontWeight | undefined) {
+  public set htmlUnderlineTextFontWeight(value: FontWeight | number | undefined) {
     this._htmlUnderlineTextFontWeight = value
   }
 
