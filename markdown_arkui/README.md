@@ -723,7 +723,7 @@ struct DemoPage {
    git clone -b markdown_arkui-6.1.1 https://gitcode.com/Cangjie-TPC/markdown4cj.git
    ```
 
-2. 下载依赖 HAR：`ohpm install` 时由 `oh-package.json5` 的 `hooks.preInstall` 自动执行 `scripts/pre_har_install.mjs`，从 GitCode 下载 4 个预编译依赖 HAR（`prism_hybrid` v2.0.2 / `markdown_parser_hybrid` v2.0.4 / `codeformat_hybrid` v2.0.1 / `formula_hybrid` v2.0.1）到 `markdown_arkui/har` 目录，并按 SHA256 校验；已存在且校验通过的文件自动跳过。也可以手动执行：
+2. 下载依赖 HAR：`ohpm install` 时由 `oh-package.json5` 的 `hooks.preInstall` 自动执行 `scripts/pre_har_install.mjs`，从 GitCode 下载 4 个预编译依赖 HAR（`prism_hybrid` v2.0.4 / `markdown_parser_hybrid` v2.0.4 / `codeformat_hybrid` v2.0.1 / `formula_hybrid` v2.0.1）到 `markdown_arkui/har` 目录，并按 SHA256 校验；已存在且校验通过的文件自动跳过。也可以手动执行：
 
    ```bash
    node ./scripts/pre_har_install.mjs
@@ -764,7 +764,7 @@ markdown依赖三方库：
 
 | 编号 | 依赖三方库                | 版本号            |
 |----|----------------------|----------------|
-| 1  | **prism_hybrid**     | v2.0.2-hybrid  |
+| 1  | **prism_hybrid**     | v2.0.4-hybrid  |
 | 2  | **codeformat_hybrid**| v2.0.1-hybrid  |
 | 3  | **markdown_parser_hybrid** | v2.0.4-markdown-parser-hybrid |
 | 4  | **formula_hybrid**   | v2.0.1-hybrid  |
