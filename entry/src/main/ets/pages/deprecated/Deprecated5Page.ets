@@ -118,6 +118,9 @@ struct Deprecated5Page {
   // 代码块左边距列表
   codeMultilineMarginList: Array<number> = marginListGeneralData
   @State codeMultilineMargin: number = 8 // 代码块左边距
+  // 代码块右边距列表
+  codeMultilineRightMarginList: Array<number> = marginListGeneralData
+  @State codeMultilineRightMargin: number = 8 // 代码块右边距
   // 代码块字体列表
   codeBlockTypefaceList: Array<string> = ["HarmonyOS Sans", "HarmonyOS Sans SC", "monospace"]
   @State codeBlockTypeface: string = "HarmonyOS Sans" // 代码块字体
@@ -319,6 +322,12 @@ struct Deprecated5Page {
             allData: this.codeMultilineMargin
           })
           BaseTabComponent({
+            titleStr: "代码块右边距 - ",
+            typeEnum: TypeEnum.IS_NUMBER,
+            allListData: this.codeMultilineRightMarginList,
+            allData: this.codeMultilineRightMargin
+          })
+          BaseTabComponent({
             titleStr: "代码块字体 - ",
             typeEnum: TypeEnum.IS_STRING,
             allListData: this.codeBlockTypefaceList,
@@ -458,6 +467,7 @@ struct Deprecated5Page {
                     this.deprecatedData._codeBlockIconTextHide = this.codeBlockIconTextHide
                     this.deprecatedData._codeBlockBackgroundColor = this.codeBlockBackgroundColor
                     this.deprecatedData._codeMultilineMargin = this.codeMultilineMargin
+                    this.deprecatedData._codeMultilineRightMargin = this.codeMultilineRightMargin
                     this.deprecatedData._codeBlockTypeface = this.codeBlockTypeface
                     this.deprecatedData._codeBlockTextSize = this.codeBlockTextSize
                     this.deprecatedData._codeBlockLineHeight = this.codeBlockLineHeight

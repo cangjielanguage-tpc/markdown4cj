@@ -176,6 +176,8 @@ export class DeprecatedData {
   _codeBlockBackgroundColor: ResourceColor | undefined = undefined
   // 代码块左边距
   _codeMultilineMargin: number = 8
+  // 代码块右边距
+  _codeMultilineRightMargin: number = 8
   // 代码块字体
   _codeBlockTypeface: string = "HarmonyOS Sans"
   // 代码块代码文本大小

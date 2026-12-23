@@ -50,6 +50,7 @@ struct Deprecated5DetailsPage {
   @State codeBlockLineNumberHide: boolean = true
   @State codeBlockBackgroundColor: ResourceColor | undefined = undefined
   @State codeMultilineMargin: number = 8
+  @State codeMultilineRightMargin: number = 8
   @State codeBlockTypeface: string = "HarmonyOS Sans"
   @State codeBlockTextSize: number = 13
   @State codeBlockLineHeight: number = 22
@@ -101,6 +102,7 @@ struct Deprecated5DetailsPage {
       this.codeBlockLineNumberHide = deprecatedData._codeBlockLineNumberHide
       this.codeBlockBackgroundColor = deprecatedData._codeBlockBackgroundColor
       this.codeMultilineMargin = deprecatedData._codeMultilineMargin
+      this.codeMultilineRightMargin = deprecatedData._codeMultilineRightMargin
       this.codeBlockTypeface = deprecatedData._codeBlockTypeface
       this.codeBlockTextSize = deprecatedData._codeBlockTextSize
       this.codeBlockLineHeight = deprecatedData._codeBlockLineHeight
@@ -231,6 +233,7 @@ struct Deprecated5DetailsPage {
       theme.setCodeBlockBackgroundColor(this.codeBlockBackgroundColor.valueOf() as number)
     }
     theme.setCodeMultilineMargin(this.codeMultilineMargin)
+    theme.setCodeMultilineRightMargin(this.codeMultilineRightMargin)
     theme.setCodeBlockTypeface(this.codeBlockTypeface)
     theme.setCodeBlockTextSize(this.codeBlockTextSize)
     theme.setCodeBlockLineHeight(this.codeBlockLineHeight)
