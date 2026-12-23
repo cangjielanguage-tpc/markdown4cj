@@ -4058,6 +4058,15 @@ export class MarkdownTheme {
   setCodeMultilineMargin(codeMultilineMargin: number): MarkdownTheme
 
   /**
+   * 设置代码块右边距
+   * @param codeMultilineRightMargin 代码块右边距 - 默认8.0vp
+   * @return MarkdownTheme
+   * @deprecated since 1.4.0
+   * @useinstead CodeBlockTheme#setCodeBlockPadding
+   */
+  setCodeMultilineRightMargin(codeMultilineRightMargin: number): MarkdownTheme
+
+  /**
    * 设置代码块字体
    * @param codeBlockTypeface 代码块字体 - 默认"HarmonyOS Sans"
    * @return MarkdownTheme
