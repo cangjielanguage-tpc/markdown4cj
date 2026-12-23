@@ -254,7 +254,7 @@ markdown依赖三方库：
 |----|--------------|----------------|
 | 1  | stdx         | v1.1.3.1       |
 | 2  | commonmark4cj | v1.1.4-alpha.01 |
-| 3  | prism4cj     | v1.0.6         |
+| 3  | prism4cj     | v1.0.8         |
 | 4  | formula      | v2.0.0         |
 | 5  | codeformat   | v1.0.7         |
 | 6  | markdown_parser | v1.0.2      |
