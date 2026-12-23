@@ -87,6 +87,12 @@ class CJMarkdownComponent {
     func setPlugin(): Markdown {
         let markdownBuilder: MarkdownBuilder = Markdown.builder()
         if (let Some(v) <- plugin) {
+            // 关闭setext时自定义插件链也需最先挂载ATX-only标题解析插件，与纯库 createMarkdownPluginChain 条件一致
+            if (let Some(w) <- cfg) {
+                if (!w.setextEnabled) {
+                    markdownBuilder.usePlugin(CustomHeadingParserPlugin(false))
+                }
+            }
             if (v.isBlockAudioPlugin) {
                 markdownBuilder.usePlugin(BlockAudioPlugin.create())
             }

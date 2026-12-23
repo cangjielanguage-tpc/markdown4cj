@@ -421,12 +421,8 @@ public class CJMarkdownAudioTheme {
      * @param fitType 图标缩放类型
      */
     public func setAudioIconFitType(fitType: Int64): Unit {
-        audioIconFitType = match (fitType) {
-            case 0 => ImageFit.Contain
-            case 1 => ImageFit.Cover
-            case 2 => ImageFit.Fill
-            case _ => ImageFit.Cover
-        }
+        // ETS侧传入的是ArkUI ImageFit枚举数值，统一走convertImageFitType按运行时数值映射
+        audioIconFitType = convertImageFitType(fitType)
     }
     /**
      * 设置音频标题文本和类型文本间距

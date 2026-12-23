@@ -255,16 +255,18 @@ func convertFontWeight(weight: Int64): FontWeight {
 }
 
 /**
- * 将Int64转换为BorderStyle
+ * 将Int64转换为BorderStyle（ArkUI运行时BorderStyle枚举数值 -> 仓颉BorderStyle）
  *
- * @param style 字体样式代码
- * @return BorderStyle枚举值
+ * 注意：ArkUI的BorderStyle运行时数值为 Dotted=0、Dashed=1、Solid=2（与d.ts声明顺序一致）
+ *
+ * @param style 边框样式代码（ETS侧 BorderStyle 枚举数值）
+ * @return BorderStyle枚举值，未识别的值回退为 BorderStyle.Solid
  */
 func convertBorderStyle(style: Int64): BorderStyle {
     match (style) {
-        case 0 => BorderStyle.Solid
+        case 0 => BorderStyle.Dotted
         case 1 => BorderStyle.Dashed
-        case 2 => BorderStyle.Dotted
+        case 2 => BorderStyle.Solid
         case _ => BorderStyle.Solid
     }
 }
@@ -331,16 +333,33 @@ func convertBarState(style: Int64): BarState {
 }
 
 /**
- * 将Int64转换为ImageFit
+ * 将Int64转换为ImageFit（ArkUI运行时ImageFit枚举数值 -> 仓颉ImageFit）
  *
- * @param imageFitType 图片缩放类型
- * @return ImageFit枚举值
+ * 注意：ArkUI的ImageFit运行时数值并非d.ts中的声明顺序，官方枚举值为：
+ * Fill=0、Contain=1、Cover=2、Auto=3、None=5、ScaleDown=6、TOP_START=7、TOP=8、TOP_END=9、
+ * START=10、CENTER=11、END=12、BOTTOM_START=13、BOTTOM=14、BOTTOM_END=15（MATRIX=16等暂不支持）
+ * 说明：ImageTheme使用的自定义ImageFitType枚举（Contain=0/Cover=1/Fill=2）不走本函数。
+ *
+ * @param imageFitType 图片缩放类型（ETS侧 ImageFit 枚举数值）
+ * @return ImageFit枚举值，未识别的值回退为 ImageFit.Contain
  */
 func convertImageFitType(imageFitType: Int64): ImageFit {
     match (imageFitType) {
-        case 0 => ImageFit.Contain
-        case 1 => ImageFit.Cover
-        case 2 => ImageFit.Fill
+        case 0 => ImageFit.Fill
+        case 1 => ImageFit.Contain
+        case 2 => ImageFit.Cover
+        case 3 => ImageFit.Auto
+        case 5 => ImageFit.None
+        case 6 => ImageFit.ScaleDown
+        case 7 => ImageFit.TOP_START
+        case 8 => ImageFit.TOP
+        case 9 => ImageFit.TOP_END
+        case 10 => ImageFit.START
+        case 11 => ImageFit.CENTER
+        case 12 => ImageFit.END
+        case 13 => ImageFit.BOTTOM_START
+        case 14 => ImageFit.BOTTOM
+        case 15 => ImageFit.BOTTOM_END
         case _ => ImageFit.Contain
     }
 }
