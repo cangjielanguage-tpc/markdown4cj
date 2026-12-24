@@ -75,6 +75,7 @@
     "pages/ImageThemeCustomAllNet12ComparePage",
     "pages/VideoThemeDefaultComparePage",
     "pages/TableThemeCustom08ComparePage",
-    "pages/CodeBlockFencedSyntaxHighlightComparePage"
+    "pages/CodeBlockFencedSyntaxHighlightComparePage",
+    "pages/TableThemeCustomSelfComparePage"
   ]
 }

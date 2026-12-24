@@ -1,4 +1,4 @@
-import { router } from '@kit.ArkUI'
+﻿import { router } from '@kit.ArkUI'
 import { font } from '@kit.ArkUI'
 import { setGlobalContext } from 'libohos_app_cangjie_entry.so'
 import { getFileContextStr } from '../utils/FileUtils'
@@ -633,7 +633,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-1、视频对比(写死配置)")
+            Button("1、视频对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -645,7 +645,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-2、有序列表对比(写死配置)")
+            Button("2、有序列表对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -657,7 +657,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-3、链接图片化对比(写死配置)")
+            Button("3、链接图片化对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -669,7 +669,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-4、行内图片对比(写死配置)")
+            Button("4、行内图片对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -681,7 +681,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-5、Banner对比(写死配置)")
+            Button("5、Banner对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -693,7 +693,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-6、HTML对比(不加载HtmlPlugin)")
+            Button("6、HTML对比(不加载HtmlPlugin)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -705,7 +705,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-7、围栏代码无高亮对比(写死配置)")
+            Button("7、围栏代码无高亮对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -717,7 +717,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-8、ImageTheme自定义对比(写死配置)")
+            Button("8、ImageTheme自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -729,7 +729,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-9、ImageTheme自定义对比-本地相对路径(写死配置)")
+            Button("9、ImageTheme自定义对比-本地相对路径(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -741,7 +741,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-10、链接图片主题自定义对比(写死配置)")
+            Button("10、链接图片主题自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -753,7 +753,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-11、链接默认主题对比(写死配置)")
+            Button("11、链接默认主题对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -765,7 +765,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-12、有序列表TaskList对比(写死配置)")
+            Button("12、有序列表TaskList对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -777,7 +777,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-13、数学公式主题自定义对比(写死配置)")
+            Button("13、数学公式主题自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -789,7 +789,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-14、图片网络图默认主题对比(写死配置)")
+            Button("14、图片网络图默认主题对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -801,7 +801,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-15、ImageTheme自定义对比-全属性生效(写死配置)")
+            Button("15、ImageTheme自定义对比-全属性生效(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -813,7 +813,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-16、脚注主题自定义对比(写死配置)")
+            Button("16、脚注主题自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -825,7 +825,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-17、BlockQuote主题自定义对比(写死配置)")
+            Button("17、BlockQuote主题自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -837,7 +837,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-18、表格默认主题对比(MarkdownTheme_default)")
+            Button("18、表格默认主题对比(MarkdownTheme_default)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -849,7 +849,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-19、段落主题自定义对比(写死配置)")
+            Button("19、段落主题自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -861,7 +861,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-20、视频默认主题对比(MarkdownTheme_default)")
+            Button("20、视频默认主题对比(MarkdownTheme_default)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -873,7 +873,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-21、表格主题自定义对比(写死配置)")
+            Button("21、表格主题自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -885,7 +885,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-22、图片对比-不加载ImageCollectPlugin(写死配置)")
+            Button("22、图片对比-不加载ImageCollectPlugin(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -897,7 +897,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-23、有序列表主题自定义对比(写死配置)")
+            Button("23、有序列表主题自定义对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -909,7 +909,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-24、ImageTheme自定义对比-全属性生效-本地相对路径(写死配置)")
+            Button("24、ImageTheme自定义对比-全属性生效-本地相对路径(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -921,7 +921,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-25、视频VideoTheme默认对比(VideoTheme_default)")
+            Button("25、视频VideoTheme默认对比(VideoTheme_default)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -933,7 +933,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-26、表格主题自定义对比-混合表格(写死配置)")
+            Button("26、表格主题自定义对比-混合表格(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -945,7 +945,19 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-27、ImageTheme自定义对比-全属性生效-网络图片多style(写死配置)")
+            Button("27、表格主题自定义对比-TableTheme对象-混合表格(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/TableThemeCustomSelfComparePage' }))
+          }
+
+          ListItem() {
+            Button("28、ImageTheme自定义对比-全属性生效-网络图片多style(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
@@ -957,7 +969,7 @@ struct IndexPage {
           }
 
           ListItem() {
-            Button("47-28、围栏代码有高亮对比(写死配置)")
+            Button("29、围栏代码有高亮对比(写死配置)")
               .height(40)
               .width('80%')
               .type(ButtonType.Capsule)
