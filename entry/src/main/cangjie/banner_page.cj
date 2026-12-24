@@ -196,6 +196,13 @@ class BannerPage {
         }
     }
 
+    protected override func aboutToDisappear(): Unit {
+        // 兜底：桥接层卸载链 unloadFunc() 不传 id，宏生成的 removeHybridPage(id) 失效，
+        // 页面实例永久留在 CJPageEntry.entries_ 进程级注册表（实测 ~2.5MB/页，GC 0 回收）。
+        // 注册 key 即本页面实例的 id()（宏生成 load() 的返回值），销毁时主动移除自己防整页对象图被钉住。
+        CJPageEntry.getInstance().removeHybridPage(this.id())
+    }
+
     public func build() {
         Column {
             Text("点击文件名加载:")

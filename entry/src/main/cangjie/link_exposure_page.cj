@@ -126,6 +126,8 @@ class LinkExposurePage {
     }
 
     protected override func aboutToDisappear(): Unit {
+        // 兜底：桥接层卸载链不传 id，需主动从 CJPageEntry 注册表移除自身，防整页对象图被钉住泄漏
+        CJPageEntry.getInstance().removeHybridPage(this.id())
         MarkdownLinkExposureRegistry.clear()
     }
 
