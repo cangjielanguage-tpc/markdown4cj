@@ -64,6 +64,8 @@
     "pages/ImageThemeCustomAllNet12ComparePage",
     "pages/VideoThemeDefaultComparePage",
     "pages/TableThemeCustom08ComparePage",
+    "pages/TableThemeCustomSelfComparePage",
+    "pages/LinkThemeIllegalComparePage",
     "pages/ImagePage",
     "pages/ImageDetailsPage",
     "pages/FootnotePage",

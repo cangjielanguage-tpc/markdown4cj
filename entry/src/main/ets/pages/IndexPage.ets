@@ -1,4 +1,4 @@
-import { itemListComponent, titleComponent } from '../component/BaseComponent'
+﻿import { itemListComponent, titleComponent } from '../component/BaseComponent'
 import { font } from '@kit.ArkUI'
 
 @Entry
@@ -371,7 +371,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "42、视频对比(写死配置)",
+              "1、视频对比(写死配置)",
               0xFFFF9800,
               "pages/VideoComparePage"
             )
@@ -379,7 +379,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "43、有序列表对比(写死配置)",
+              "2、有序列表对比(写死配置)",
               0xFFFF9800,
               "pages/OrderedListComparePage"
             )
@@ -387,7 +387,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "44、链接图片化对比(写死配置)",
+              "3、链接图片化对比(写死配置)",
               0xFFFF9800,
               "pages/LinkComparePage"
             )
@@ -395,7 +395,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "45、行内图片对比(写死配置)",
+              "4、行内图片对比(写死配置)",
               0xFFFF9800,
               "pages/ImageInLineComparePage"
             )
@@ -403,7 +403,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "46、Banner对比(写死配置)",
+              "5、Banner对比(写死配置)",
               0xFFFF9800,
               "pages/BannerComparePage"
             )
@@ -411,7 +411,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "47、HTML对比(不加载HtmlPlugin)",
+              "6、HTML对比(不加载HtmlPlugin)",
               0xFFFF9800,
               "pages/HTMLComparePage"
             )
@@ -419,7 +419,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "48、围栏代码无高亮对比(写死配置)",
+              "7、围栏代码无高亮对比(写死配置)",
               0xFFFF9800,
               "pages/CodeBlockFencedNotSyntaxHighlightComparePage"
             )
@@ -427,7 +427,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "49、ImageTheme自定义对比(写死配置)",
+              "8、ImageTheme自定义对比(写死配置)",
               0xFFFF9800,
               "pages/ImageThemeCustomSelfComparePage"
             )
@@ -435,7 +435,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "50、ImageTheme自定义对比-本地相对路径(写死配置)",
+              "9、ImageTheme自定义对比-本地相对路径(写死配置)",
               0xFFFF9800,
               "pages/ImageThemeCustomSelfImage06ComparePage"
             )
@@ -443,7 +443,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "51、链接图片主题自定义对比(写死配置)",
+              "10、链接图片主题自定义对比(写死配置)",
               0xFFFF9800,
               "pages/LinkThemeCustomComparePage"
             )
@@ -451,7 +451,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "52、链接默认主题对比(写死配置)",
+              "11、链接默认主题对比(写死配置)",
               0xFFFF9800,
               "pages/LinkThemeDefaultComparePage"
             )
@@ -459,7 +459,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "53、有序列表TaskList对比(写死配置)",
+              "12、有序列表TaskList对比(写死配置)",
               0xFFFF9800,
               "pages/OrderedListTaskListComparePage"
             )
@@ -467,7 +467,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "54、数学公式主题自定义对比(写死配置)",
+              "13、数学公式主题自定义对比(写死配置)",
               0xFFFF9800,
               "pages/LatexMathComparePage"
             )
@@ -475,7 +475,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "55、图片网络图默认主题对比(写死配置)",
+              "14、图片网络图默认主题对比(写死配置)",
               0xFFFF9800,
               "pages/ImageStyleNetComparePage"
             )
@@ -483,7 +483,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "56、ImageTheme自定义对比-全属性生效(写死配置)",
+              "15、ImageTheme自定义对比-全属性生效(写死配置)",
               0xFFFF9800,
               "pages/ImageThemeCustomAllComparePage"
             )
@@ -491,7 +491,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "57、脚注主题自定义对比(写死配置)",
+              "16、脚注主题自定义对比(写死配置)",
               0xFFFF9800,
               "pages/FootnoteThemeCustomAllComparePage"
             )
@@ -499,7 +499,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "58、BlockQuote主题自定义对比(写死配置)",
+              "17、BlockQuote主题自定义对比(写死配置)",
               0xFFFF9800,
               "pages/BlockQuoteThemeCustomSelfComparePage"
             )
@@ -507,7 +507,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "59、表格默认主题对比(MarkdownTheme_default)",
+              "18、表格默认主题对比(MarkdownTheme_default)",
               0xFFFF9800,
               "pages/TableDefaultComparePage"
             )
@@ -515,7 +515,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "60、段落主题自定义对比(写死配置)",
+              "19、段落主题自定义对比(写死配置)",
               0xFFFF9800,
               "pages/ParagraphThemeCustomAllComparePage"
             )
@@ -523,7 +523,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "61、视频默认主题对比(MarkdownTheme_default)",
+              "20、视频默认主题对比(MarkdownTheme_default)",
               0xFFFF9800,
               "pages/VideoDefaultComparePage"
             )
@@ -531,7 +531,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "62、表格主题自定义对比(写死配置)",
+              "21、表格主题自定义对比(写死配置)",
               0xFFFF9800,
               "pages/TableThemeCustomComparePage"
             )
@@ -539,7 +539,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "63、图片对比-不加载ImageCollectPlugin(写死配置)",
+              "22、图片对比-不加载ImageCollectPlugin(写死配置)",
               0xFFFF9800,
               "pages/NotLoadImageCollectComparePage"
             )
@@ -547,7 +547,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "64、有序列表主题自定义对比(写死配置)",
+              "23、有序列表主题自定义对比(写死配置)",
               0xFFFF9800,
               "pages/OrderedListThemeCustomComparePage"
             )
@@ -555,7 +555,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "65、ImageTheme自定义对比-全属性生效-本地相对路径(写死配置)",
+              "24、ImageTheme自定义对比-全属性生效-本地相对路径(写死配置)",
               0xFFFF9800,
               "pages/ImageThemeCustomAllImage06ComparePage"
             )
@@ -563,7 +563,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "66、视频VideoTheme默认对比(VideoTheme_default)",
+              "25、视频VideoTheme默认对比(VideoTheme_default)",
               0xFFFF9800,
               "pages/VideoThemeDefaultComparePage"
             )
@@ -571,7 +571,7 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "67、表格主题自定义对比-混合表格(写死配置)",
+              "26、表格主题自定义对比-混合表格(写死配置)",
               0xFFFF9800,
               "pages/TableThemeCustom08ComparePage"
             )
@@ -579,7 +579,15 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "68、ImageTheme自定义对比-全属性生效-网络图片多style(写死配置)",
+              "27、表格主题自定义对比-TableTheme对象-混合表格(写死配置)",
+              0xFFFF9800,
+              "pages/TableThemeCustomSelfComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "28、ImageTheme自定义对比-全属性生效-网络图片多style(写死配置)",
               0xFFFF9800,
               "pages/ImageThemeCustomAllNet12ComparePage"
             )
@@ -587,9 +595,17 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
-              "69、围栏代码有高亮对比(写死配置)",
+              "29、围栏代码有高亮对比(写死配置)",
               0xFFFF9800,
               "pages/CodeBlockFencedSyntaxHighlightComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "30、链接图片主题非法参数对比(写死配置)",
+              0xFFFF9800,
+              "pages/LinkThemeIllegalComparePage"
             )
           }
 
