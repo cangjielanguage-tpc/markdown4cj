@@ -321,7 +321,7 @@ class CJMarkdownComponent {
                 markdownConfiguration.setLatexImageCallbackCallback(v) // 设置数学公式图片点击事件
             }
             if (let Some(v) <- w.latexStrCallback) {
-                markdownConfiguration.setLatexStrCallback(v) // 设置数学公式数据处理事件
+                markdownConfiguration.setLatexStrCallback(wrapLatexStrCallback(v)) // 设置数学公式数据处理事件（切回JS线程调用ArkTS回调）
             }
             if (let Some(v) <- w.tocIndexCallback) {
                 markdownConfiguration.setTocIndexCallback(v) // 设置TOC跳转指定位置

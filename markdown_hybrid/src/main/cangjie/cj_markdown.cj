@@ -56,6 +56,56 @@ public func registerImgPreprocessCallback(context: JSContext, callInfo: JSCallIn
     context.undefined().toJSValue()
 }
 
+class latexStrCbRet {
+    var value: String = ""
+    var sem: Semaphore = Semaphore(1)
+}
+
+/**
+ * 包装 ArkTS 侧数学公式字符串预处理回调
+ *
+ * 纯仓颉库在 spawn 后台线程中调用 latexStrCallback，而 ArkTS 回调持有的 JS 引用只能在
+ * ArkTS 线程访问（跨线程会抛 Thread mismatch 异常，被渲染层 catch 吞掉后导致公式图片生成失败）。
+ * 这里通过 postJSTask 把调用切回 ArkTS 线程，并用信号量同步等待返回结果；回调异常或任务提交失败时
+ * 回退为公式原文，保证调用线程不会永久阻塞。
+ *
+ * @param arktsCB ArkTS 侧传入的回调包装
+ * @return 可在后台线程安全调用的仓颉回调
+ */
+func wrapLatexStrCallback(arktsCB: (String) -> String): (String) -> String {
+    if (let Some(context) <- ctx) {
+        let wrapped: (String) -> String = {
+            formula =>
+                let ret: latexStrCbRet = latexStrCbRet()
+                ret.value = formula // 兜底：回调未执行或异常时返回公式原文
+                ret.sem.acquire()
+                try {
+                    context.postJSTask {
+                        try {
+                            context.newScope() {
+                                ret.value = arktsCB(formula)
+                            }
+                        } catch (e: Exception) {
+                            // 回调异常时保持公式原文兜底值
+                        } finally {
+                            // 无论回调正常或异常都必须释放信号量，避免调用线程永久阻塞
+                            ret.sem.release()
+                        }
+                    }
+                } catch (e: Exception) {
+                    // 任务提交失败时释放信号量，避免调用线程死锁
+                    ret.sem.release()
+                }
+                ret.sem.acquire()
+                let retValue = ret.value
+                ret.sem.release()
+                retValue
+        }
+        return wrapped
+    }
+    return arktsCB
+}
+
 /**
  * 获取加载仓颉页面互操作函数
  *
