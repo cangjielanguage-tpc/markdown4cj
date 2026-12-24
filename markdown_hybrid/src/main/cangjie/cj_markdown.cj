@@ -307,16 +307,16 @@ func convertFontWeight(weight: Int64): FontWeight {
 /**
  * 将Int64转换为BorderStyle（ArkUI运行时BorderStyle枚举数值 -> 仓颉BorderStyle）
  *
- * 注意：ArkUI的BorderStyle运行时数值为 Dotted=0、Dashed=1、Solid=2（与d.ts声明顺序一致）
+ * 注意：ArkUI运行时实际数值为 Solid=0、Dashed=1、Dotted=2（与d.ts声明顺序 Dotted/Dashed/Solid 不一致，以运行时为准）
  *
  * @param style 边框样式代码（ETS侧 BorderStyle 枚举数值）
  * @return BorderStyle枚举值，未识别的值回退为 BorderStyle.Solid
  */
 func convertBorderStyle(style: Int64): BorderStyle {
     match (style) {
-        case 0 => BorderStyle.Dotted
+        case 0 => BorderStyle.Solid
         case 1 => BorderStyle.Dashed
-        case 2 => BorderStyle.Solid
+        case 2 => BorderStyle.Dotted
         case _ => BorderStyle.Solid
     }
 }
