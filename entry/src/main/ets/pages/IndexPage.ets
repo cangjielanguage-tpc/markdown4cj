@@ -980,6 +980,18 @@ struct IndexPage {
               .onClick(() => router.pushUrl({ url: 'pages/CodeBlockFencedSyntaxHighlightComparePage' }))
           }
 
+          ListItem() {
+            Button("30、链接图片主题非法参数对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LinkThemeIllegalComparePage' }))
+          }
+
         }
         .alignListItem(ListItemAlign.Center)
       }
