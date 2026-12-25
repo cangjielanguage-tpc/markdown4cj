@@ -15,7 +15,7 @@ const ARTIFACTS = [
     {
         name: 'markdown.har',
         url: 'https://gitcode.com/Cangjie-TPC/markdown4cj/releases/download/v2.0.1/markdown_6.1.1-v2.0.1.har',
-        sha256: '46f1455a051aea6a06574c5d3239fef5a49ff405ff469b236d15e8ac4b4e5f15'
+        sha256: 'b0b5967364c1fc52aa68593cb14b00e5c33b01b5958c9bee298b1b066f127ee1'
     }
 ];
 
