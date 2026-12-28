@@ -993,6 +993,30 @@ struct IndexPage {
           }
 
           ListItem() {
+            Button("31、HTML行内标签对比(加载HtmlPlugin)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/HTMLInlineComparePage' }))
+          }
+
+          ListItem() {
+            Button("32、组合代码块对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/CodeListComparePage' }))
+          }
+
+          ListItem() {
             // OOM 泄漏本地验证入口（临时验证用，验证后随整组页面一起删除）
             Button("1、链接图片压测(泄漏验证)")
               .height(40)
