@@ -992,6 +992,19 @@ struct IndexPage {
               .onClick(() => router.pushUrl({ url: 'pages/LinkThemeIllegalComparePage' }))
           }
 
+          ListItem() {
+            // OOM 泄漏本地验证入口（临时验证用，验证后随整组页面一起删除）
+            Button("1、链接图片压测(泄漏验证)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFF9C27B0)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LinkImageStressTestPage' }))
+          }
+
         }
         .alignListItem(ListItemAlign.Center)
       }

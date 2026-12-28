@@ -122,6 +122,9 @@ public class MarkdownComponent {
     // 根 List 的唯一 id（.id() 用）
     // 子组件 onVisibleAreaChange 已考虑所有祖先裁剪，不再需要查询 List rect
     var listRootId: String = ""
+    // interopOnSizeChange 的 Registry 中转键：真实回调存 MarkdownSizeChangeRegistry（aboutToDisappear 注销），
+    // shim 闭包只捕获此 id，避免捕获组件状态导致整页对象图被桥接层钉住（泄漏修复）
+    var sizeChangeId: Int64 = 0
     @State
     var lastViewIndex: Int64 = 0 // 最后一条数据的位置
 
@@ -161,12 +164,16 @@ public class MarkdownComponent {
         // 注册根 List 的唯一 id
         listRootId = MarkdownLinkExposureRegistry.generateListId()
         MarkdownLinkExposureRegistry.setListRootId(listRootId)
+        // 分配尺寸回调 Registry 键（build 中 interopOnSizeChange 使用，aboutToDisappear 注销）
+        sizeChangeId = MarkdownSizeChangeRegistry.allocateId()
     }
 
     protected override func aboutToDisappear(): Unit {
         isAlive.store(false)
         throttleTimer?.cancel()
         throttleTimer = None
+        // 尺寸回调真实回调出 Registry（shim 残余的轻量闭包触发时 dispatch 未命中即静默丢弃）
+        MarkdownSizeChangeRegistry.unregister(sizeChangeId)
         MarkdownRefreshRegistry.clear()
         MarkdownLinkExposureRegistry.clearData()
         MarkdownHighlightRegistry.clear()
@@ -287,7 +294,7 @@ public class MarkdownComponent {
                         stickyHolder.setY(scroller.currentOffset().yOffset)
                     }
             })
-            .interopOnSizeChange({
+            .interopOnSizeChange(sizeChangeId, {
                 oldWidth, oldHeight, newWidth, newHeight =>
                     if (componentWidth != newWidth) {
                         componentWidth = newWidth
@@ -322,7 +329,7 @@ public class MarkdownComponent {
                 )
             }
             .nestedScroll(NestedScrollOptions(NestedScrollMode.PARENT_FIRST, NestedScrollMode.PARENT_FIRST))
-            .interopOnSizeChange({
+            .interopOnSizeChange(sizeChangeId, {
                 oldWidth, oldHeight, newWidth, newHeight =>
                     if (componentWidth != newWidth) {
                         componentWidth = newWidth

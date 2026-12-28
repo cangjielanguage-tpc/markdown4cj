@@ -246,14 +246,118 @@ extend Span {
     }
 }
 
+/**
+ * 组件尺寸变化回调注册表（interopOnSizeChange 泄漏修复中转层）
+ * 修复前：注册进 ArkTS 侧 shim 的闭包直接捕获组件状态（componentWidth 等 @State），
+ * shim 累积闭包且无注销路径（真机 F 组实测 ~1.94MB/轮被钉，GC 0 回收），页面销毁后整图不可回收。
+ * 修复后：shim 闭包只捕获 Int64 id（百字节级，即使桥接层累积也无量级危害），
+ * 真实回调存本 Registry，组件 aboutToDisappear 时 unregister（与 MarkdownRefreshRegistry 同款生命周期模式）。
+ */
+public class MarkdownSizeChangeRegistry {
+    private static let map: HashMap<Int64, (Float64, Float64, Float64, Float64) -> Unit> = HashMap<Int64, (Float64, Float64, Float64, Float64) -> Unit>()
+    // id 全局自增分配器（组件重建频度下无溢出风险）
+    private static var seq: Int64 = 0
+
+    public static func allocateId(): Int64 {
+        seq += 1
+        return seq
+    }
+
+    public static func register(id: Int64, callback: (Float64, Float64, Float64, Float64) -> Unit): Unit {
+        map[id] = callback
+    }
+
+    public static func unregister(id: Int64): Unit {
+        map.remove(id)
+    }
+
+    public static func dispatch(id: Int64, oldWidth: Float64, oldHeight: Float64, newWidth: Float64, newHeight: Float64): Unit {
+        match (map.get(id)) {
+            case Some(cb) => cb(oldWidth, oldHeight, newWidth, newHeight)
+            case _ => () // 已注销/未注册（页面销毁后 shim 残余回调触发）：静默丢弃
+        }
+    }
+}
+
+/**
+ * 段落选择菜单回调注册表（interopBindSelectionMenu 泄漏修复中转层）
+ * 修复前：menu builder 闭包 bind(customSelectionMenu, this) 直接捕获段落组件 this，
+ * options 的 onMenuShow/onMenuHide 闭包捕获组件成员（needHideMenu/startDelay），
+ * 全部存进 ArkTS 侧 shim 且无注销路径，每段落 3 处注册各钉一份段落对象图。
+ * 修复后：shim 闭包与轻量 options 只捕获 Int64 id，真实回调存本 Registry，
+ * 段落 aboutToDisappear 时注销（与 MarkdownSizeChangeRegistry 同款生命周期模式）。
+ */
+public class MenuCallbackEntry {
+    var content: Option<() -> Unit> = None // 长按菜单内容 builder
+    var onMenuShow: Option<(Int64, Int64) -> Unit> = None // 菜单显示回调（selectionStart/End）
+    var onMenuHide: Option<() -> Unit> = None // 菜单隐藏回调
+}
+
+public class MarkdownMenuCallbackRegistry {
+    private static let map: HashMap<Int64, MenuCallbackEntry> = HashMap<Int64, MenuCallbackEntry>()
+    // id 全局自增分配器（TEXT/IMAGE/MIXED 各占一个，段落重建频度下无溢出风险）
+    private static var seq: Int64 = 0
+
+    public static func allocateId(): Int64 {
+        seq += 1
+        return seq
+    }
+
+    public static func register(id: Int64, content: () -> Unit): Unit {
+        let entry = MenuCallbackEntry()
+        entry.content = Some(content)
+        map[id] = entry
+    }
+
+    public static func registerOnShow(id: Int64, callback: (Int64, Int64) -> Unit): Unit {
+        if (let Some(entry) <- map.get(id)) {
+            entry.onMenuShow = Some(callback)
+        }
+    }
+
+    public static func registerOnHide(id: Int64, callback: () -> Unit): Unit {
+        if (let Some(entry) <- map.get(id)) {
+            entry.onMenuHide = Some(callback)
+        }
+    }
+
+    public static func unregister(id: Int64): Unit {
+        map.remove(id)
+    }
+
+    public static func dispatchContent(id: Int64): Unit {
+        if (let Some(entry) <- map.get(id)) {
+            if (let Some(cb) <- entry.content) {
+                cb()
+            }
+        }
+    }
+
+    public static func dispatchShow(id: Int64, start: Int64, end: Int64): Unit {
+        if (let Some(entry) <- map.get(id)) {
+            if (let Some(cb) <- entry.onMenuShow) {
+                cb(start, end)
+            }
+        }
+    }
+
+    public static func dispatchHide(id: Int64): Unit {
+        if (let Some(entry) <- map.get(id)) {
+            if (let Some(cb) <- entry.onMenuHide) {
+                cb()
+            }
+        }
+    }
+}
+
 extend Column {
     /**
-     * 注册onSizeChange回调
-     * 回调内直接读4个Float64（不走CJSizeOptions），省去每次回调2个JS临时对象的构造与
-     * 额外的互操作往返；globalThis类对象查找走getInteropGlobalClass缓存
+     * 注册onSizeChange回调（泄漏修复版：真实回调进 MarkdownSizeChangeRegistry，
+     * shim 闭包只捕获 Int64 id；回调内仍直读4个Float64，互操作性能特征不变）
      */
-    func interopOnSizeChange(callback: (Float64, Float64, Float64, Float64) -> Unit): Column {
+    func interopOnSizeChange(id: Int64, callback: (Float64, Float64, Float64, Float64) -> Unit): Column {
         try {
+            MarkdownSizeChangeRegistry.register(id, callback)
             let ctx = getCtx()
             let column = getInteropGlobalClass("Column")
             let callBackFunc = ctx.function {
@@ -262,10 +366,12 @@ extend Column {
                     let oldHeight = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "height"))
                     let newWidth = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "width"))
                     let newHeight = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "height"))
-                    callback(oldWidth, oldHeight, newWidth, newHeight).toJSValue(ctx)
+                    MarkdownSizeChangeRegistry.dispatch(id, oldWidth, oldHeight, newWidth, newHeight)
+                    getCtx().undefined().toJSValue()
             }
             column.callMethod("onSizeChange", [callBackFunc.toJSValue()])
         } catch (e: Exception) {
+            Hilog.error(1, "MD-Interop", "Column.interopOnSizeChange 注册失败: ${e.message}")
         }
         return this
     }
@@ -273,10 +379,12 @@ extend Column {
 
 extend List {
     /**
-     * 注册onSizeChange回调（与Column.interopOnSizeChange同构：直读Float64+类查找缓存）
+     * 注册onSizeChange回调（泄漏修复版：与 Column.interopOnSizeChange 同构，
+     * 真实回调进 MarkdownSizeChangeRegistry，shim 闭包只捕获 Int64 id）
      */
-    func interopOnSizeChange(callback: (Float64, Float64, Float64, Float64) -> Unit): List {
+    func interopOnSizeChange(id: Int64, callback: (Float64, Float64, Float64, Float64) -> Unit): List {
         try {
+            MarkdownSizeChangeRegistry.register(id, callback)
             let ctx = getCtx()
             let list = getInteropGlobalClass("List")
             let callBackFunc = ctx.function {
@@ -285,10 +393,12 @@ extend List {
                     let oldHeight = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "height"))
                     let newWidth = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "width"))
                     let newHeight = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "height"))
-                    callback(oldWidth, oldHeight, newWidth, newHeight).toJSValue(ctx)
+                    MarkdownSizeChangeRegistry.dispatch(id, oldWidth, oldHeight, newWidth, newHeight)
+                    getCtx().undefined().toJSValue()
             }
             list.callMethod("onSizeChange", [callBackFunc.toJSValue()])
         } catch (e: Exception) {
+            Hilog.error(1, "MD-Interop", "List.interopOnSizeChange 注册失败: ${e.message}")
         }
         return this
     }
@@ -308,15 +418,27 @@ extend Text {
         return this
     }
 
+    /**
+     * 注册选择菜单（泄漏修复版：真实 builder/show/hide 回调进 MarkdownMenuCallbackRegistry，
+     * 传给 shim 的闭包与轻量 options 只捕获 Int64 id，不携带组件对象图）
+     */
     func interopBindSelectionMenu(
+        id: Int64,
         spanType: TextSpanType,
         content: () -> Unit,
         responseType: TextResponseType,
         options!: SelectionMenuOptions = SelectionMenuOptions()
     ): Text {
         try {
+            MarkdownMenuCallbackRegistry.register(id, content)
+            if (let Some(cb) <- options.onMenuShow) {
+                MarkdownMenuCallbackRegistry.registerOnShow(id, cb)
+            }
+            if (let Some(cb) <- options.onMenuHide) {
+                MarkdownMenuCallbackRegistry.registerOnHide(id, cb)
+            }
             let argFunc1 = getCtx().function({ context: JSContext, callInfo: JSCallInfo =>
-                content()
+                MarkdownMenuCallbackRegistry.dispatchContent(id)
                 getCtx().undefined().toJSValue()
             }).toJSValue()
             let argObject1: JSObject = getCtx().object()
@@ -336,19 +458,32 @@ extend Text {
                 case _ => 3.toJSValue(contextTmp)
             }
 
+            // 轻量 options：闭包只捕获 id，替代捕获组件成员的原闭包进 shim
+            let lightOptions = SelectionMenuOptions(
+                onMenuShow: { selectionStart: Int64, selectionEnd: Int64 =>
+                    MarkdownMenuCallbackRegistry.dispatchShow(id, selectionStart, selectionEnd)
+                },
+                onMenuHide: { =>
+                    MarkdownMenuCallbackRegistry.dispatchHide(id)
+                }
+            )
             let textTmp = getInteropGlobalClass("Text")
             jsObjApiCall(textTmp, "bindSelectionMenu", { ctx =>
-                [sType, argObject1.toJSValue(), rType, options.toJSValue(ctx)]
+                [sType, argObject1.toJSValue(), rType, lightOptions.toJSValue(ctx)]
             })
-        } catch (e: Exception) {}
+        } catch (e: Exception) {
+            Hilog.error(1, "MD-Interop", "interopBindSelectionMenu 注册失败: ${e.message}")
+        }
         return this
     }
 
     /**
-     * 注册onSizeChange回调（与Column.interopOnSizeChange同构：直读Float64+类查找缓存）
+     * 注册onSizeChange回调（泄漏修复版：与 Column.interopOnSizeChange 同构，
+     * 真实回调进 MarkdownSizeChangeRegistry，shim 闭包只捕获 Int64 id）
      */
-    func interopOnSizeChange(callback: (Float64, Float64, Float64, Float64) -> Unit): Text {
+    func interopOnSizeChange(id: Int64, callback: (Float64, Float64, Float64, Float64) -> Unit): Text {
         try {
+            MarkdownSizeChangeRegistry.register(id, callback)
             let ctx = getCtx()
             let text = getInteropGlobalClass("Text")
             let callBackFunc = ctx.function {
@@ -357,10 +492,12 @@ extend Text {
                     let oldHeight = Float64.fromJSValue(ctx, callInfo[0].getProperty(ctx, "height"))
                     let newWidth = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "width"))
                     let newHeight = Float64.fromJSValue(ctx, callInfo[1].getProperty(ctx, "height"))
-                    callback(oldWidth, oldHeight, newWidth, newHeight).toJSValue(ctx)
+                    MarkdownSizeChangeRegistry.dispatch(id, oldWidth, oldHeight, newWidth, newHeight)
+                    getCtx().undefined().toJSValue()
             }
             text.callMethod("onSizeChange", [callBackFunc.toJSValue()])
         } catch (e: Exception) {
+            Hilog.error(1, "MD-Interop", "Text.interopOnSizeChange 注册失败: ${e.message}")
         }
         return this
     }

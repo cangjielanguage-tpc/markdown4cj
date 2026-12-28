@@ -68,9 +68,17 @@ class MarkdownParagraphComponent {
     // 会随父结构切换（如ListItem→TaskListItem）跨组件重建且nodeHash不变，
     // 注册/注销携带同一owner身份，使旧组件销毁时的注销不会误删新组件已覆盖注册的回调
     var registryOwnerId: Int64 = 0
+    // 选择菜单 Registry 中转键（TEXT/IMAGE/MIXED 三个 spanType 各一个；
+    // aboutToAppear 分配、aboutToDisappear 注销，防 shim 累积捕获组件的菜单闭包）
+    var menuTextId: Int64 = 0
+    var menuImageId: Int64 = 0
+    var menuMixedId: Int64 = 0
 
     protected override func aboutToAppear(): Unit {
         registryOwnerId = MarkdownRefreshRegistry.allocateOwner()
+        menuTextId = MarkdownMenuCallbackRegistry.allocateId()
+        menuImageId = MarkdownMenuCallbackRegistry.allocateId()
+        menuMixedId = MarkdownMenuCallbackRegistry.allocateId()
         MarkdownRefreshRegistry.register(paragraphNodeView.nodeHash, registryOwnerId, refreshParagraphData)
         refreshParagraphData(paragraphNodeView)
         // 段落Text的唯一id：用nodeHash保证流式复用同一节点时id稳定
@@ -93,6 +101,10 @@ class MarkdownParagraphComponent {
 
     protected override func aboutToDisappear(): Unit {
         isAlive = false
+        // 菜单真实回调出 Registry（shim 残余的轻量闭包触发时 dispatch 未命中即静默丢弃）
+        MarkdownMenuCallbackRegistry.unregister(menuTextId)
+        MarkdownMenuCallbackRegistry.unregister(menuImageId)
+        MarkdownMenuCallbackRegistry.unregister(menuMixedId)
         // 释放span异步资源（链接图标/行内图片/行内公式的PixelMap）
         releaseSpanListPixelMaps(paragraphNodeViewList)
         MarkdownRefreshRegistry.unregister(paragraphNodeView.nodeHash, registryOwnerId)
@@ -579,6 +591,7 @@ class MarkdownParagraphComponent {
             }
         })
         .interopBindSelectionMenu(
+            menuTextId,
             TextSpanType.TEXT,
             bind(customSelectionMenu, this),
             TextResponseType.LONG_PRESS,
@@ -593,6 +606,7 @@ class MarkdownParagraphComponent {
             )
         )
         .interopBindSelectionMenu(
+            menuImageId,
             TextSpanType.IMAGE,
             bind(nullSelectionMenu, this),
             TextResponseType.LONG_PRESS,
@@ -607,6 +621,7 @@ class MarkdownParagraphComponent {
             )
         )
         .interopBindSelectionMenu(
+            menuMixedId,
             TextSpanType.MIXED,
             bind(customSelectionMenu, this),
             TextResponseType.LONG_PRESS,

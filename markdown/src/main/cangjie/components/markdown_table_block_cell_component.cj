@@ -62,8 +62,10 @@ class MarkdownTableBlockCellComponent {
     var blockImageCardComponent: (String, String, String) -> Unit = CustomBlockImageBuilder  //自定义卡片布局块级图片
     @BuilderParam
     var blockLinkCardComponent: (String, String, String) -> Unit = CustomBlockLinkBuilder  //自定义卡片布局行内链接
+    var sizeChangeId: Int64 = 0 // interopOnSizeChange 的 Registry 中转键（aboutToAppear 分配、aboutToDisappear 注销，防 shim 累积闭包钉住组件图）
 
     protected override func aboutToAppear(): Unit {
+        sizeChangeId = MarkdownSizeChangeRegistry.allocateId()
         MarkdownRefreshRegistry.register(tableBlockCellNodeView.nodeHash, refreshTableBlockCellData)
         // 构建时一次性决定是否注册曝光相关回调（registry在MarkdownComponent.aboutToAppear已设置，子组件aboutToAppear时一定可见）
         // 默认未设置elementExposureCallback → cellHasExposure=false → 600个cell完全跳过id/onVisibleAreaChange/onAreaChange注册
@@ -81,6 +83,8 @@ class MarkdownTableBlockCellComponent {
         isAlive = false
         // 释放span异步资源（链接图标/行内图片/行内公式的PixelMap，含TableCellPart嵌套span）
         releaseTableCellSpanPixelMaps(tableBlockCellNodeViewList)
+        // 尺寸回调真实回调出 Registry（shim 残余轻量闭包触发时 dispatch 未命中即静默丢弃）
+        MarkdownSizeChangeRegistry.unregister(sizeChangeId)
         MarkdownRefreshRegistry.unregister(tableBlockCellNodeView.nodeHash)
         if (tableBlockCellExposureVisible) {
             MarkdownLinkExposureRegistry.unregister(tableBlockCellNodeView.nodeHash)
@@ -180,7 +184,7 @@ class MarkdownTableBlockCellComponent {
         .borderStyle(tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableBorderStyle)
         .borderColor(tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableBorderColor)
         .constraintSize(minWidth: currentColumnWidth().vp, maxWidth: tableBlockCellMarkdownConfiguration.markdownTheme.tableTheme.tableMaxCellWidth.vp)
-        .interopOnSizeChange({
+        .interopOnSizeChange(sizeChangeId, {
             oldWidth, oldHeight, newWidth, newHeight =>
                 if (oldWidth == newWidth) {
                     return

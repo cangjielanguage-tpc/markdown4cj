@@ -46,6 +46,7 @@ class MarkdownTableBlockComponent {
     @State
     var stickyOffset: Float64 = 0.0 // 吸顶偏移量
     var tablePaddingTopNum: Float64 = 0.0 // tablePaddingTop的数值
+    var sizeChangeId: Int64 = 0 // interopOnSizeChange 的 Registry 中转键（aboutToAppear 分配、aboutToDisappear 注销，防 shim 累积闭包钉住组件图）
     var tableBorderTopNum: Float64 = 0.0 // tableBorderWidth的数值
     var blockMarginTopNum: Float64 = 0.0 // globalTheme.blockMarginTop的数值
     var prevEvenWidth: Float64 = 0.0 // 上次的evenWidth（componentWidth/列数），用于判断是否需要重置列宽
@@ -62,6 +63,7 @@ class MarkdownTableBlockComponent {
 
 
     protected override func aboutToAppear(): Unit {
+        sizeChangeId = MarkdownSizeChangeRegistry.allocateId()
         MarkdownRefreshRegistry.register(tableBlockNodeView.nodeHash, refreshTableBlockData)
         cellWidthTracker.onWidthUpdated = { => this.applyColumnWidths() }
         useOffsetSticky = stickyHolder.getEnabled()
@@ -74,6 +76,7 @@ class MarkdownTableBlockComponent {
     }
 
     protected override func aboutToDisappear(): Unit {
+        MarkdownSizeChangeRegistry.unregister(sizeChangeId)
         MarkdownRefreshRegistry.unregister(tableBlockNodeView.nodeHash)
         cellWidthTracker.onWidthUpdated = None
         if (tableBlockMarkdownConfiguration.markdownTheme.tableTheme.tableStickyHeader && useOffsetSticky) {
@@ -130,7 +133,7 @@ class MarkdownTableBlockComponent {
                         .borderColor(tableBlockMarkdownConfiguration.markdownTheme.tableTheme.tableBorderColor)
                         .offset(x: 0.0, y: stickyOffset)
                         .zIndex(1)
-                        .interopOnSizeChange({
+                        .interopOnSizeChange(sizeChangeId, {
                             oldWidth, oldHeight, newWidth, newHeight =>
                                 stickyContentHeight = newHeight
                                 onTableAreaChanged()
