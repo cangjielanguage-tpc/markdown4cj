@@ -27,7 +27,8 @@ export struct MarkdownCodeBlockTextItem {
               getPrismNodes(block),
               (node: PrismNode) => {
                 Span(node.text)
-                  .fontColor(node.color ?? this.data.defaultFontColor)
+                  // 无类型token兜底链对齐仓颉codeTextColor：token色 → 用户配置的代码文本色 → prism主题默认色
+                  .fontColor(node.color ?? this.codeBlockTheme.codeBlockTextFontColor ?? this.data.defaultFontColor)
                   .letterSpacing(this.codeBlockTheme.codeBlockTextLetterSpacing)
               },
               (node: PrismNode, nodeIdx: number) => `${nodeIdx}-${node.text}-${node.color}`

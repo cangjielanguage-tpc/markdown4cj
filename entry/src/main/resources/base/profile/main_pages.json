@@ -66,6 +66,8 @@
     "pages/TableThemeCustom08ComparePage",
     "pages/TableThemeCustomSelfComparePage",
     "pages/LinkThemeIllegalComparePage",
+    "pages/HTMLInlineComparePage",
+    "pages/CodeListComparePage",
     "pages/ImagePage",
     "pages/ImageDetailsPage",
     "pages/FootnotePage",

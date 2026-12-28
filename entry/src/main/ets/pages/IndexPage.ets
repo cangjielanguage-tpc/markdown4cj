@@ -611,6 +611,22 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
+              "31、HTML行内标签对比(加载HtmlPlugin)",
+              0xFFFF9800,
+              "pages/HTMLInlineComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
+              "32、组合代码块对比(写死配置)",
+              0xFFFF9800,
+              "pages/CodeListComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
               "【已废弃接口】",
               0xFFFF0000,
               "pages/deprecated/DeprecatedIndexPage"
