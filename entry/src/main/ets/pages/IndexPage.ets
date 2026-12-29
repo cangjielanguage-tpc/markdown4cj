@@ -627,6 +627,14 @@ struct IndexPage {
 
           ListItem() {
             itemListComponent(
+              "33、链接曝光Threshold0对比(写死配置)",
+              0xFFFF9800,
+              "pages/LinkExposureThreshold0ComparePage"
+            )
+          }
+
+          ListItem() {
+            itemListComponent(
               "【已废弃接口】",
               0xFFFF0000,
               "pages/deprecated/DeprecatedIndexPage"
