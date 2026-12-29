@@ -80,6 +80,7 @@
     "pages/LinkThemeIllegalComparePage",
     "pages/HTMLInlineComparePage",
     "pages/CodeListComparePage",
+    "pages/LinkExposureThreshold0ComparePage",
     "pages/LinkImageStressTestPage",
     "pages/LinkImageStressTargetPage"
   ]

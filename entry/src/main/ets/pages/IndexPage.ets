@@ -1017,6 +1017,18 @@ struct IndexPage {
           }
 
           ListItem() {
+            Button("33、链接曝光Threshold0对比(写死配置)")
+              .height(40)
+              .width('80%')
+              .type(ButtonType.Capsule)
+              .fontColor(0xFFFFFFFF)
+              .backgroundColor(0xFFFF9800)
+              .margin({ top: 5, bottom: 5 })
+              .fontSize(16)
+              .onClick(() => router.pushUrl({ url: 'pages/LinkExposureThreshold0ComparePage' }))
+          }
+
+          ListItem() {
             // OOM 泄漏本地验证入口（临时验证用，验证后随整组页面一起删除）
             Button("1、链接图片压测(泄漏验证)")
               .height(40)
