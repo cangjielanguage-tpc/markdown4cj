@@ -38,6 +38,12 @@ class HighlightParagraphPage {
     @State @Watch[onConfigChanged] var cfg_markdownBlockSpacing: String = "8"
     @State @Watch[onConfigChanged] var cfg_isLineBreak: String = "false"
     @State @Watch[onConfigChanged] var cfg_backgroundColor: String = "#00000000"
+    // 长按复制按压背景色：长按未触发弹窗时段落前的背景色（undefined=不设置，用库默认值）
+    @State @Watch[onConfigChanged] var cfg_beforeSelectedBackgroundColor: String = "undefined"
+    // 长按复制按压背景色：长按放手后选中文字的背景色（undefined=不设置，用库默认值）
+    @State @Watch[onConfigChanged] var cfg_selectedBackgroundColor: String = "undefined"
+    // 自定义高亮实例注入：开启时创建独立实例经 setMarkdownHighlightParagraph 注入配置，验证配置注入链路
+    @State @Watch[onConfigChanged] var cfg_customHighlightInstance: String = "false"
     @State var cfg_openGestureSwipeTest: String = "false"
     @State @Watch[onConfigChanged] var cfg_openGestureSwipe: String = "false"
     @State @Watch[onConfigChanged] var cfg_isDark: String = "false"
@@ -69,8 +75,12 @@ class HighlightParagraphPage {
     var markdownHighlightParagraph: MarkdownHighlightParagraph = MarkdownHighlightParagraph.create()
     var allParagraphNodeHashList: ArrayList<String> = ArrayList<String>() // 存放所有段落的nodehash
     var nodeHashIndex: Int64 = -1
+    var defaultHighlightParagraph: ?MarkdownHighlightParagraph = None // 原默认高亮实例（aboutToAppear捕获，关闭注入时恢复）
+    var isCustomHighlightInjected: Bool = false // 当前是否已注入自定义实例（仅在开关翻转时切换，避免其他配置变更重建实例丢失状态）
 
     protected override func aboutToAppear(): Unit {
+        // 捕获配置自带的默认高亮实例，供关闭注入时恢复
+        defaultHighlightParagraph = markdownConfiguration.getMarkdownHighlightParagraph()
         markdownConfiguration.setMarkdownTheme(MarkdownTheme.createDefault())
         updateConfig()
     }
@@ -153,6 +163,35 @@ class HighlightParagraphPage {
         if (cfg_backgroundColor != "undefined") {
             globalTheme.backgroundColor = parseColor(cfg_backgroundColor)
         }
+        // 长按复制按压背景色配置（对齐ArkTS侧ParagraphDetailsPage）：
+        // undefined 传 None 恢复库默认；否则应用所选颜色（内部写入Registry静态供渲染侧读取）
+        let highlightParagraph = markdownConfiguration.getMarkdownHighlightParagraph()
+        if (cfg_beforeSelectedBackgroundColor == "undefined") {
+            highlightParagraph.setBeforeSelectedParagraphBackgroundColor(Option<Color>.None)
+        } else {
+            highlightParagraph.setBeforeSelectedParagraphBackgroundColor(parseColor(cfg_beforeSelectedBackgroundColor))
+        }
+        if (cfg_selectedBackgroundColor == "undefined") {
+            highlightParagraph.setSelectedParagraphBackgroundColor(Option<Color>.None)
+        } else {
+            highlightParagraph.setSelectedParagraphBackgroundColor(parseColor(cfg_selectedBackgroundColor))
+        }
+        // 自定义高亮实例注入用例（覆盖 MarkdownConfiguration.setMarkdownHighlightParagraph）：
+        // 仅在开关翻转时执行，避免其他配置变更触发updateConfig时重建实例、丢失已累积的高亮集合状态；
+        // 注入后各按钮/查询经getMarkdownHighlightParagraph()拿到的即注入实例（选中集合独立，验证实例隔离）
+        let wantCustomInstance = parseBool(cfg_customHighlightInstance)
+        if (wantCustomInstance != isCustomHighlightInjected) {
+            isCustomHighlightInjected = wantCustomInstance
+            if (wantCustomInstance) {
+                markdownConfiguration.setMarkdownHighlightParagraph(MarkdownHighlightParagraph.create())
+                Hilog.error(111, "test", "--------> 已注入自定义高亮实例（选中集合应为空）")
+            } else {
+                if (let Some(defaultInstance) <- defaultHighlightParagraph) {
+                    markdownConfiguration.setMarkdownHighlightParagraph(defaultInstance)
+                }
+                Hilog.error(111, "test", "--------> 已恢复默认高亮实例")
+            }
+        }
         theme.setIsDark(parseBool(cfg_isDark))
     }
 
@@ -233,6 +272,9 @@ class HighlightParagraphPage {
                                 ConfigTabSelector(title: "模块间间距 - ", options: marginList, defaultValue: "8", configKey: "", currentValue: cfg_markdownBlockSpacing, onSelect: { v => cfg_markdownBlockSpacing = v })
                                 ConfigTabSelector(title: "软换行是否换行 - ", options: booleanList, defaultValue: "false", configKey: "", currentValue: cfg_isLineBreak, onSelect: { v => cfg_isLineBreak = v })
                                 ConfigTabSelector(title: "背景颜色 - ", options: colorList, defaultValue: "#00000000", configKey: "", currentValue: cfg_backgroundColor, onSelect: { v => cfg_backgroundColor = v })
+                                ConfigTabSelector(title: "当前长按未触发弹窗时段落前的背景色 - ", options: colorList, defaultValue: "undefined", configKey: "", currentValue: cfg_beforeSelectedBackgroundColor, onSelect: { v => cfg_beforeSelectedBackgroundColor = v })
+                                ConfigTabSelector(title: "当前长按放手后选中文字的背景色 - ", options: colorList, defaultValue: "undefined", configKey: "", currentValue: cfg_selectedBackgroundColor, onSelect: { v => cfg_selectedBackgroundColor = v })
+                                ConfigTabSelector(title: "自定义高亮实例注入 - ", options: booleanList, defaultValue: "false", configKey: "", currentValue: cfg_customHighlightInstance, onSelect: { v => cfg_customHighlightInstance = v })
                                 ConfigTabSelector(title: "响应滑动测试 - ", options: booleanList, defaultValue: "false", configKey: "", currentValue: cfg_openGestureSwipeTest, onSelect: { v => cfg_openGestureSwipeTest = v })
                                 ConfigTabSelector(title: "控件响应滑动 - ", options: booleanList, defaultValue: "false", configKey: "", currentValue: cfg_openGestureSwipe, onSelect: { v => cfg_openGestureSwipe = v })
                             }
@@ -314,6 +356,78 @@ class HighlightParagraphPage {
                                 evt =>
                                     Hilog.error(111, "test", "--------> 清除所有背景")
                                     markdownHighlightParagraph.clearAllParagraphHighlights()
+                            }
+                    }
+                    .width(100.percent)
+                    .backgroundColor(0xFFF5F5F5)
+
+                    // 多段同亮演练 + 查询类用例：覆盖 setParagraphHighlight多段同时高亮语义、
+                    // getSelectedParagraphItemList / isSelectedParagraphItem /
+                    // getBeforeSelectedParagraphBackgroundColor / getSelectedParagraphBackgroundColor
+                    Row {
+                        Button("多段同亮")
+                            .shape(ButtonType.ROUNDED_RECTANGLE)
+                            .stateEffect(true)
+                            .margin(3).padding(2)
+                            .layoutWeight(1)
+                            .onClick {
+                                evt =>
+                                    Hilog.error(111, "test", "--------> 多段同亮")
+                                    if (allParagraphNodeHashList.size < 3) {
+                                        return // 段落不足3条时跳过，避免下标越界
+                                    }
+                                    let highlightParagraph = markdownConfiguration.getMarkdownHighlightParagraph()
+                                    markdownHighlightParagraph = highlightParagraph
+                                    // 不清除旧高亮，依次高亮前3段：验证多段同时保持高亮，
+                                    // 且所有已高亮段落统一刷新为最后一次设置的颜色（对齐ArkTS取色语义）；
+                                    // 返回值首次应全为true，重复点击应全为false（幂等）
+                                    let r0 = highlightParagraph.setParagraphHighlight(allParagraphNodeHashList[0], Color(0xFFFA8072))
+                                    let r1 = highlightParagraph.setParagraphHighlight(allParagraphNodeHashList[1], Color(0xFFFFD700))
+                                    let r2 = highlightParagraph.setParagraphHighlight(allParagraphNodeHashList[2], Color(0xFF7EC0EE))
+                                    Hilog.error(111, "test", "--------> 多段同亮返回值：${r0},${r1},${r2}；可点「查询高亮状态」确认集合为3条")
+                            }
+
+                        Button("查询高亮状态")
+                            .shape(ButtonType.ROUNDED_RECTANGLE)
+                            .stateEffect(true)
+                            .margin(3).padding(2)
+                            .layoutWeight(1)
+                            .onClick {
+                                evt =>
+                                    let highlightParagraph = markdownConfiguration.getMarkdownHighlightParagraph()
+                                    markdownHighlightParagraph = highlightParagraph
+                                    // getSelectedParagraphItemList：读取当前高亮段落集合
+                                    let selectedList = highlightParagraph.getSelectedParagraphItemList()
+                                    var listText = ""
+                                    for (item in selectedList) {
+                                        listText += item + ","
+                                    }
+                                    Hilog.error(111, "test", "--------> 已高亮段落集合(${selectedList.size}条)：${listText}")
+                                    // isSelectedParagraphItem：逐条校验已高亮段落（多段同亮后应逐条为true）
+                                    for (item in selectedList) {
+                                        Hilog.error(111, "test", "--------> isSelectedParagraphItem(${item})：${highlightParagraph.isSelectedParagraphItem(item)}")
+                                    }
+                            }
+
+                        Button("查询按压背景色")
+                            .shape(ButtonType.ROUNDED_RECTANGLE)
+                            .stateEffect(true)
+                            .margin(3).padding(2)
+                            .layoutWeight(1)
+                            .onClick {
+                                evt =>
+                                    let highlightParagraph = markdownConfiguration.getMarkdownHighlightParagraph()
+                                    markdownHighlightParagraph = highlightParagraph
+                                    // getBeforeSelectedParagraphBackgroundColor：回读长按未触发弹窗时段落前的背景色（toUInt32输出ARGB十进制值）
+                                    match (highlightParagraph.getBeforeSelectedParagraphBackgroundColor()) {
+                                        case Some(c) => Hilog.error(111, "test", "--------> 长按前背景色：${c.toUInt32()}")
+                                        case None => Hilog.error(111, "test", "--------> 长按前背景色：未设置")
+                                    }
+                                    // getSelectedParagraphBackgroundColor：回读长按放手后选中文字的背景色
+                                    match (highlightParagraph.getSelectedParagraphBackgroundColor()) {
+                                        case Some(c) => Hilog.error(111, "test", "--------> 长按选中背景色：${c.toUInt32()}")
+                                        case None => Hilog.error(111, "test", "--------> 长按选中背景色：未设置")
+                                    }
                             }
                     }
                     .width(100.percent)
