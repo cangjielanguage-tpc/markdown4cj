@@ -245,51 +245,13 @@ class MarkdownParagraphComponent {
 
     /**
      * 获取段落纯文本内容
-     * 递归拼接段落内文本、链接标题、换行等，用于长按回调与划选复制
+     * 委托共享函数拼接段落内文本、链接标题、换行等（标题组件同款），用于长按回调与划选复制
      *
      * @param node 段落节点
      * @return 段落纯文本内容
      */
     func getParagraphTextContent(node: NodeView): String {
-        var result = StringBuilder()
-        if (node.footnoteID.isSome()) {
-            result.append("[^")
-            result.append(node.footnoteID.getOrThrow())
-            result.append("]: ")
-        }
-        for (child in node.children) {
-            appendNodeTextContent(child, result)
-        }
-        return result.toString()
-    }
-
-    /**
-     * 递归拼接单个节点的纯文本内容
-     *
-     * @param node 当前节点
-     * @param builder 字符串构建器
-     */
-    func appendNodeTextContent(node: NodeView, builder: StringBuilder): Unit {
-        let nodeType = node.nodeType
-        if (nodeType == "Text" || nodeType == "Code" || nodeType == "Footnote") {
-            builder.append(node.nodeText)
-        } else if (nodeType == "SoftLineBreak") {
-            builder.append("\n")
-        } else if (nodeType == "HardLineBreak") {
-            builder.append("\n")
-        } else if (nodeType == "Link" || nodeType == "HeadLink") {
-            if (node.linkTitle.isSome()) {
-                builder.append(node.linkTitle.getOrThrow())
-            } else {
-                for (child in node.children) {
-                    appendNodeTextContent(child, builder)
-                }
-            }
-        } else if (node.children.size > 0) {
-            for (child in node.children) {
-                appendNodeTextContent(child, builder)
-            }
-        }
+        return getBlockNodeTextContent(node)
     }
 
     /**

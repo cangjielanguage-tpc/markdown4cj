@@ -36,6 +36,25 @@ class MarkdownHeadingComponent {
     @State
     var hasHeadingHighlight: Bool = false // 标题是否处于高亮状态
     @State
+    var headingTextContent: String = "" // 标题纯文本内容（用于长按回调与划选复制）
+    @State
+    var headingSelectionStart: Int32 = -1 // 标题文本划选起始位置，-1表示未划选
+    @State
+    var headingSelectionEnd: Int32 = -1 // 标题文本划选结束位置，-1表示未划选
+    @State
+    var headingLongPressBackgroundColor: Color = COLOR_TRANSPARENT // 当前长按背景色
+    @State
+    var headingSelectedBackgroundColor: Color = COLOR_FF4A90E2 // 当前选中文本背景色
+    @State
+    var headingIsLongPressed: Bool = false // 当前是否处于长按状态
+    @State
+    var needHideMenu: Bool = false // 是否需要隐藏菜单，同时关闭划选文字效果
+    var headingSelectionMenuTimer: ?Timer = None // 选区菜单自动隐藏定时器
+    // 选择菜单 Registry 中转键（TEXT/MIXED 各一个；aboutToAppear 分配、aboutToDisappear 注销，
+    // 防 shim 累积捕获组件的菜单闭包；与段落同款，标题无独立图片span绑定，对齐ArkTS侧仅TEXT/MIXED）
+    var menuTextId: Int64 = 0
+    var menuMixedId: Int64 = 0
+    @State
     var spanRenderSerial: Int64 = 0 // Span异步资源刷新触发器（触发build重跑后ForEach按节点spanRenderVersion逐项diff，仅数据变化的item重建）
     // 链接曝光：URL列表缓存 + 当前可见状态（与MarkdownParagraphComponent同款）
     // onVisibleAreaChange 缓存 ratio + scheduleExposure，evaluateExposure 用 ratio 判定可见性
@@ -52,6 +71,8 @@ class MarkdownHeadingComponent {
 
     protected override func aboutToAppear(): Unit {
         registryOwnerId = MarkdownRefreshRegistry.allocateOwner()
+        menuTextId = MarkdownMenuCallbackRegistry.allocateId()
+        menuMixedId = MarkdownMenuCallbackRegistry.allocateId()
         MarkdownRefreshRegistry.register(headingNodeView.nodeHash, registryOwnerId, refreshHeadingData)
         refreshHeadingData(headingNodeView)
         // 标题Text的唯一id
@@ -73,6 +94,9 @@ class MarkdownHeadingComponent {
 
     protected override func aboutToDisappear(): Unit {
         isAlive = false
+        // 菜单真实回调出 Registry（shim 残余的轻量闭包触发时 dispatch 未命中即静默丢弃）
+        MarkdownMenuCallbackRegistry.unregister(menuTextId)
+        MarkdownMenuCallbackRegistry.unregister(menuMixedId)
         // 释放span异步资源（链接图标/行内图片/行内公式的PixelMap）
         releaseSpanListPixelMaps(headingNodeViewList)
         MarkdownRefreshRegistry.unregister(headingNodeView.nodeHash, registryOwnerId)
@@ -81,6 +105,11 @@ class MarkdownHeadingComponent {
             headingExposureVisible = false
         }
         MarkdownHighlightRegistry.unregister(headingNodeView.nodeHash, registryOwnerId)
+        // 组件销毁时清理选区菜单隐藏定时器
+        if (headingSelectionMenuTimer.isSome()) {
+            headingSelectionMenuTimer.getOrThrow().cancel()
+            headingSelectionMenuTimer = None
+        }
     }
 
     /**
@@ -185,13 +214,160 @@ class MarkdownHeadingComponent {
     }
 
     /**
-     * 获取标题背景色：高亮时用高亮色，否则用默认背景色
+     * 获取标题背景色：长按选中时用长按色，高亮时用高亮色，否则用默认背景色
+     * （与段落 getParagraphBackground 同优先级合成）
      */
     func getHeadingBackground(): Color {
+        if (headingIsLongPressed) {
+            return headingLongPressBackgroundColor
+        }
         if (hasHeadingHighlight) {
             return headingHighlightColor
         }
         return headingBackgroundColor(headingNodeView.headingLevel, headingMarkdownConfiguration.markdownTheme, headingNodeView)
+    }
+
+    /**
+     * 获取长按但未触发选中弹窗时的标题背景色
+     * 使用 MarkdownHighlightParagraph 中的配置（经Registry静态中转，@Prop拷贝后实例脱钩），
+     * 未配置时使用默认浅灰色；顺带同步选中背景色（与段落 getLongPressBeforeSelectedBackgroundColor 同构）
+     *
+     * @return 标题的背景色
+     */
+    func getLongPressBeforeSelectedBackgroundColor(): Color {
+        if (MarkdownHighlightRegistry.selectedBackgroundColor.isSome()) { // 设置选中的背景色
+            headingSelectedBackgroundColor = MarkdownHighlightRegistry.selectedBackgroundColor.getOrThrow()
+        } else {
+            headingSelectedBackgroundColor = COLOR_FF4A90E2 // 默认选中背景色
+        }
+        if (MarkdownHighlightRegistry.beforeSelectedBackgroundColor.isSome()) {
+            return MarkdownHighlightRegistry.beforeSelectedBackgroundColor.getOrThrow()
+        }
+        return COLOR_FFE0E0E0
+    }
+
+    /**
+     * 获取长按前标题默认背景色
+     * 使用 MarkdownHighlightParagraph 中的配置（经Registry静态中转），未配置时使用当前背景色
+     *
+     * @return 长按前标题默认背景色
+     */
+    func getLongPressBeforeBackgroundColor(): Color {
+        if (MarkdownHighlightRegistry.beforeSelectedBackgroundColor.isSome()) {
+            return MarkdownHighlightRegistry.beforeSelectedBackgroundColor.getOrThrow()
+        }
+        return getHeadingBackground()
+    }
+
+    /**
+     * 处理长按标题开始
+     * 按下时设置为长按背景色
+     */
+    func handleHeadingLongPressStart(): Unit {
+        headingLongPressBackgroundColor = getLongPressBeforeSelectedBackgroundColor()
+        headingIsLongPressed = true
+    }
+
+    /**
+     * 处理长按标题结束
+     * 先标记为非长按状态，再获取默认背景色，避免获取到长按背景色
+     */
+    func handleHeadingLongPressEnd(): Unit {
+        headingIsLongPressed = false
+        headingLongPressBackgroundColor = getLongPressBeforeBackgroundColor()
+    }
+
+    /**
+     * 处理长按标题取消
+     * 先标记为非长按状态，再获取默认背景色，避免获取到长按背景色
+     */
+    func handleHeadingLongPressCancel(): Unit {
+        headingIsLongPressed = false
+        headingLongPressBackgroundColor = getLongPressBeforeBackgroundColor()
+    }
+
+    /**
+     * 触发标题长按回调
+     * 优先回调外部自定义长按，未设置时无操作
+     */
+    func triggerHeadingLongPressCallback(): Unit {
+        if (let Some(cb) <- headingMarkdownConfiguration.customLongPressCallback) {
+            cb(headingTextContent)
+        }
+    }
+
+    /**
+     * 将选中的文本写入系统剪贴板并显示提示（与段落同构）
+     *
+     * @param selectedText 选中的文本
+     */
+    func copySelectedTextToClipboard(selectedText: String): Unit {
+        if (selectedText.isEmpty()) {
+            return
+        }
+        let pasteboardData = createData(MIMETYPE_TEXT_PLAIN, selectedText)
+        getSystemPasteboard().setData(pasteboardData)
+        PromptAction.showToast(message: "复制成功", duration: 2000)
+        if (let Some(cb) <- headingMarkdownConfiguration.textCopyCallback) {
+            cb(selectedText)
+        }
+    }
+
+    /**
+     * 获取选中的文本内容
+     *
+     * @return 选中的文本内容
+     */
+    func getSelectedTextContent(): String {
+        if (headingSelectionStart < 0 || headingSelectionEnd < 0 || headingSelectionStart >= headingSelectionEnd) {
+            return ""
+        }
+        let start = Int64(headingSelectionStart)
+        let end = Int64(headingSelectionEnd)
+        let contentLength = headingTextContent.size
+        if (start >= contentLength) {
+            return ""
+        }
+        let safeEnd = if (end > contentLength) { contentLength } else { end }
+        let tmpText = headingTextContent.toRuneArray()
+        return String(tmpText[start..safeEnd])
+    }
+
+    /**
+     * 显示自定义选区菜单（复制按钮）
+     * 由于仓颉 bindSelectionMenu 要求 Builder 无参，通过成员状态传递选中信息
+     */
+    @Builder
+    func customSelectionMenu(): Unit {
+        Row() {
+            Text("复制")
+                .fontSize(12.0)
+                .fontColor(COLOR_FF1E1E1E)
+                .onClick({ event: ClickEvent =>
+                    copySelectedTextToClipboard(getSelectedTextContent())
+                    headingSelectionStart = -1
+                    headingSelectionEnd = -1
+                })
+        }
+        .padding(10.0)
+        .backgroundColor(COLOR_WHITE)
+        .border(width: 1.0, color: COLOR_GRAY, radius: 5.0)
+    }
+
+    // 启动弹窗关闭判断延时（与段落同构：选区菜单3秒后自动隐藏）
+    func startDelay(): Unit {
+        if (headingSelectionMenuTimer.isSome()) {
+            headingSelectionMenuTimer.getOrThrow().cancel()
+        }
+        headingSelectionMenuTimer = Timer.once(300 * Duration.millisecond, { =>
+            if (needHideMenu) {
+                launch {
+                    headingSelectionStart = -1
+                    headingSelectionEnd = -1
+                    headingSelectionMenuTimer = None
+                }
+            }
+        })
     }
 
 
@@ -356,6 +532,66 @@ class MarkdownHeadingComponent {
                 v(str)
             }
         })
+        // 长按复制链路（对齐ArkTS侧MarkdownHeading，与段落同构）：
+        // .selection划选区 + .interopSelectedBackgroundColor选中文本背景色 + onTextSelectionChange划选时取消长按背景
+        .selection(headingSelectionStart, headingSelectionEnd)
+        .interopSelectedBackgroundColor(headingSelectedBackgroundColor)
+        .onTextSelectionChange({ start: Int32, end: Int32 =>
+            headingSelectionStart = start
+            headingSelectionEnd = end
+            // 划选时取消长按背景，避免视觉冲突
+            if (headingIsLongPressed) {
+                headingIsLongPressed = false
+                headingLongPressBackgroundColor = getHeadingBackground()
+            }
+        })
+        // 自定义长按选择菜单（TEXT/MIXED各绑一份，与段落同构；标题无独立图片span绑定，对齐ArkTS侧仅TEXT/MIXED）
+        .interopBindSelectionMenu(
+            menuTextId,
+            TextSpanType.TEXT,
+            bind(customSelectionMenu, this),
+            TextResponseType.LONG_PRESS,
+            options: SelectionMenuOptions(
+                onMenuShow: { selectionStart: Int64, selectionEnd: Int64 =>
+                    needHideMenu = false
+                },
+                onMenuHide: { =>
+                    needHideMenu = true
+                    startDelay()
+                }
+            )
+        )
+        .interopBindSelectionMenu(
+            menuMixedId,
+            TextSpanType.MIXED,
+            bind(customSelectionMenu, this),
+            TextResponseType.LONG_PRESS,
+            options: SelectionMenuOptions(
+                onMenuShow: { selectionStart: Int64, selectionEnd: Int64 =>
+                    needHideMenu = false
+                },
+                onMenuHide: { =>
+                    needHideMenu = true
+                    startDelay()
+                }
+            )
+        )
+        // 长按手势：按压背景色反馈 + 松手/取消复位；未启用长按复制时走自定义长按回调
+        .parallelGesture(
+            LongPressGesture(duration: 400)
+                .onAction({ event: GestureEvent =>
+                    handleHeadingLongPressStart()
+                })
+                .onActionEnd({ event: GestureEvent =>
+                    handleHeadingLongPressEnd()
+                    if (!headingMarkdownConfiguration.markdownTheme.globalTheme.isOnCopy) { // 不启用长按复制时使用自定义方法
+                        triggerHeadingLongPressCallback()
+                    }
+                })
+                .onActionCancel({ =>
+                    handleHeadingLongPressCancel()
+                })
+        )
         // 链接曝光：Text 的唯一 id
         .id(headingId)
         .onVisibleAreaChange(
@@ -559,6 +795,8 @@ class MarkdownHeadingComponent {
         } else {
             isOneLink = false
         }
+        // 更新标题纯文本内容，供长按回调与划选复制使用（与段落同构，共享拼接函数）
+        headingTextContent = getBlockNodeTextContent(headingNodeView)
         // span异步资源（链接图标/行内图片/行内公式）统一由容器发起解析，写回NodeView后通过onSpanAsyncUpdated触发刷新
         refreshSpanAsyncResources(
             headingNodeViewList,

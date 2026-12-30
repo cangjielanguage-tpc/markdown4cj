@@ -42,6 +42,56 @@ func isRawFileImageUrl(url: String): Bool {
 }
 
 /**
+ * 获取块级节点（段落/标题）子树的纯文本内容
+ * 脚注块带 "[^id]: " 前缀；供长按回调与划选复制使用（段落/标题组件共用）
+ *
+ * @param node 块级节点
+ * @return 纯文本内容
+ */
+func getBlockNodeTextContent(node: NodeView): String {
+    var result = StringBuilder()
+    if (node.footnoteID.isSome()) {
+        result.append("[^")
+        result.append(node.footnoteID.getOrThrow())
+        result.append("]: ")
+    }
+    for (child in node.children) {
+        appendNodeTextContent(child, result)
+    }
+    return result.toString()
+}
+
+/**
+ * 递归拼接单个节点的纯文本内容
+ * Text/Code/Footnote取节点文本，软/硬换行拼换行符，链接取标题文本或递归子节点
+ *
+ * @param node 当前节点
+ * @param builder 字符串构建器
+ */
+func appendNodeTextContent(node: NodeView, builder: StringBuilder): Unit {
+    let nodeType = node.nodeType
+    if (nodeType == "Text" || nodeType == "Code" || nodeType == "Footnote") {
+        builder.append(node.nodeText)
+    } else if (nodeType == "SoftLineBreak") {
+        builder.append("\n")
+    } else if (nodeType == "HardLineBreak") {
+        builder.append("\n")
+    } else if (nodeType == "Link" || nodeType == "HeadLink") {
+        if (node.linkTitle.isSome()) {
+            builder.append(node.linkTitle.getOrThrow())
+        } else {
+            for (child in node.children) {
+                appendNodeTextContent(child, builder)
+            }
+        }
+    } else if (node.children.size > 0) {
+        for (child in node.children) {
+            appendNodeTextContent(child, builder)
+        }
+    }
+}
+
+/**
  * 判断软换行是否换行
  *
  * @param isLineBreak 软换行是否需要换行
